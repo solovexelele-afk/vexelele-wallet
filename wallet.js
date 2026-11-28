@@ -329,7 +329,7 @@ function lock() {
   render('unlock');
 }
 let idle;
-function bumpIdle() { clearTimeout(idle); if (S.keyPair) idle = setTimeout(() => { lock(); toast('Кошелёк заблокирован'); }, LOCK_MS); }
+function bumpIdle() { clearTimeout(idle); const ms = lockMs(); if (S.keyPair && ms) idle = setTimeout(() => { lock(); toast('Кошелёк заблокирован'); }, ms); }
 ['pointerdown', 'keydown'].forEach(e => addEventListener(e, bumpIdle, { passive: true }));
 
 /* популярные токены: показываются даже с нулевым балансом */
@@ -1591,6 +1591,25 @@ function recents() {
   }
   return out;
 }
+/* ---------- адресная книга (имена получателей, только на этом устройстве) ---------- */
+function contacts() { try { return JSON.parse(localStorage.getItem('vxw-contacts')) || []; } catch (e) { return []; } }
+function contactName(addr) { return (contacts().find(c => c.addr === addr) || {}).name; }
+function saveContact(addr, name) {
+  const l = contacts().filter(c => c.addr !== addr); l.unshift({ addr, name: String(name).slice(0, 24) });
+  try { localStorage.setItem('vxw-contacts', JSON.stringify(l.slice(0, 30))); } catch (e) {}
+}
+/* выбор получателя: сначала сохранённые контакты, затем недавние */
+function sendPickList() {
+  const out = [], seen = new Set();
+  for (const c of contacts()) { if (seen.has(c.addr)) continue; seen.add(c.addr); out.push(c); if (out.length >= 6) return out; }
+  for (const r of recents()) { if (seen.has(r.addr)) continue; seen.add(r.addr); out.push({ addr: r.addr, name: contactName(r.addr) || r.name }); if (out.length >= 6) break; }
+  return out;
+}
+/* ---------- авто-блокировка (минуты; 0 = никогда) ---------- */
+const LOCK_OPTS = [1, 5, 15, 30, 0];
+function lockMin() { try { const m = localStorage.getItem('vxw-lock'); return m == null ? 15 : +m; } catch (e) { return 15; } }
+function lockMs() { const m = lockMin(); return m > 0 ? m * 60000 : 0; }
+function lockLabel() { const m = lockMin(); return m > 0 ? m + ' мин' : 'Никогда'; }
 
 /* ---------- экран актива ---------- */
 V.asset = id => {
@@ -1734,7 +1753,7 @@ V.send = preset => {
       <div class="box-main"><small>Адрес</small><textarea id="to" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="UQ… или EQ…">${esc(d.to || '')}</textarea></div>
       <button class="pill" id="b-paste" type="button">Вставить</button>
     </div>
-    ${recents().length ? `<div class="recents">${recents().map(r => `<button type="button" class="chip-btn" data-to="${esc(r.addr)}">${esc(r.name)}</button>`).join('')}</div>` : ''}
+    ${sendPickList().length ? `<div class="recents">${sendPickList().map(r => `<button type="button" class="chip-btn" data-to="${esc(r.addr)}">${esc(r.name)}</button>`).join('')}</div>` : ''}
     <div class="box amount">
       <div class="box-main"><small>Сумма</small><input id="amt" inputmode="decimal" placeholder="0" value="${esc(d.amountInput || d.amount || '')}"></div>
       <button class="asset-pill" id="b-asset" type="button"><span class="ico sm">${assetLogo(cur)}</span><b>${esc(fiat ? 'USD' : cur.symbol)}</b>${ic('chevDown', 16)}</button>
@@ -1812,16 +1831,14 @@ V.send = preset => {
       if (toUnits(amount, cur.decimals).gt(new TW.utils.BN(cur.units))) return err(`Недостаточно ${cur.symbol}`);
       if (S.balance < +JETTON_GAS) return err(`Нужно ${JETTON_GAS} TON на газ, остаток вернётся`);
     }
-    let dest = to, inactive = false;
-    if (cur.id === 'TON') {
-      // неактивному кошельку отправляем без возврата, иначе TON отскочит и комиссия пропадёт
-      $('#b-next').disabled = true;
-      try { const acc = await get(`/v2/accounts/${encodeURIComponent(to)}`); inactive = acc.status !== 'active'; }
-      catch (e) { inactive = String(e.message).includes('404'); }
-      $('#b-next').disabled = false;
-      if (inactive && A.isUserFriendly && A.isBounceable) dest = A.toString(true, true, false, S.net === 'testnet');
-    }
-    S.draft = { asset: cur.id, symbol: cur.symbol, to: dest, shown: to, inactive, amount, amountInput: $('#amt').value.trim(), fiat, comment,
+    let dest = to, inactive = false, scamTo = false;
+    $('#b-next').disabled = true;
+    try { const acc = await get(`/v2/accounts/${encodeURIComponent(to)}`); inactive = acc.status !== 'active'; scamTo = !!acc.is_scam; }
+    catch (e) { inactive = String(e.message).includes('404'); }
+    $('#b-next').disabled = false;
+    // неактивному кошельку отправляем без возврата, иначе TON отскочит и комиссия пропадёт
+    if (cur.id === 'TON' && inactive && A.isUserFriendly && A.isBounceable) dest = A.toString(true, true, false, S.net === 'testnet');
+    S.draft = { asset: cur.id, symbol: cur.symbol, to: dest, shown: to, inactive, scamTo, amount, amountInput: $('#amt').value.trim(), fiat, comment,
       all: all && cur.id === 'TON' && Number(amount) === cur.balance };
     render('confirmSend');
   };
@@ -1837,8 +1854,9 @@ V.confirmSend = () => {
       <div class="tx-amt">${esc(d.amount)} ${esc(d.symbol)}</div>
       <p class="muted">${d.all ? 'весь баланс · ' : ''}на ${esc(short(d.to))}</p>
     </div>
+    ${d.scamTo ? '<div class="note scam-note"><b>Осторожно: адрес помечен как мошеннический.</b> Отправляй, только если точно знаешь получателя — вернуть перевод будет нельзя.</div>' : ''}
     <div class="sum">
-      <div><span>Кому</span><span>${esc(d.shown || d.to)}</span></div>
+      <div><span>Кому</span><span>${contactName(d.to) ? esc(contactName(d.to)) + ' · ' : ''}${esc(d.shown || d.to)}</span></div>
 
       <div><span>${d.all ? 'Отправляешь' : 'Сумма'}</span><span>${d.all ? 'весь баланс, ' : ''}${esc(d.amount)} ${esc(d.symbol)}${isTon ? uah(+d.amount) : ''}</span></div>
       ${d.comment ? `<div><span>Комментарий</span><span>${esc(d.comment)}</span></div>` : ''}
@@ -1850,8 +1868,15 @@ V.confirmSend = () => {
     <div class="note">Переводы в блокчейне <b>нельзя отменить</b>. Проверь адрес ещё раз.</div>
     <div class="err" id="err"></div>
     <button class="btn primary" id="b-go">Отправить ${esc(d.amount)} ${esc(d.symbol)}</button>
+    ${contactName(d.to) ? `<p class="muted">В адресной книге: ${esc(contactName(d.to))}</p>` : '<button class="btn" id="b-save">☆ Сохранить получателя</button>'}
   </div>`;
   $('#b-back').onclick = () => render('send');
+  const bSave = $('#b-save');
+  if (bSave) bSave.onclick = () => {
+    bSave.outerHTML = `<label class="field"><small class="lbl">Имя получателя</small><input id="cname" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Например, Биржа"></label><button class="btn" id="b-save2">Сохранить в книгу</button>`;
+    const inp = $('#cname'); if (inp) inp.focus();
+    $('#b-save2').onclick = () => { const n = $('#cname').value.trim(); if (!n) return; saveContact(d.to, n); toast('Сохранено в адресной книге'); render('confirmSend'); };
+  };
   estimateFee(d).then(fee => {
     if (S.view !== 'confirmSend') return;
     $('#fee').textContent = `${fmt(fee, 6)} TON${uah(fee)}`;
@@ -1937,6 +1962,8 @@ V.settings = () => {
     <div class="list">
       <button class="setting" id="b-tc"><span>Подключённые сайты</span><span class="setting-val">${tcSessions().length || ''}${ic('chev', 16)}</span></button>
       <button class="setting" id="b-wallets"><span>Кошельки</span><span class="setting-val">${esc(walletName())}${ic('chev', 16)}</span></button>
+      <button class="setting" id="b-book"><span>Адресная книга</span><span class="setting-val">${contacts().length || ''}${ic('chev', 16)}</span></button>
+      <button class="setting" id="b-lock"><span>Авто-блокировка</span><span class="setting-val">${lockLabel()}${ic('chev', 16)}</span></button>
       <button class="setting" id="b-hidescam"><span>Скрывать скам</span><span class="switch ${S.hideScam ? 'on' : ''}"></span></button>
       <button class="setting" id="b-theme"><span>Оформление</span><span class="setting-val">${S.theme === 'gray' ? 'Серое' : 'Стандартное'}${ic('chev', 16)}</span></button>
       <button class="setting" id="b-phrase"><span>Показать секретную фразу</span>${ic('chev', 16)}</button>
@@ -1947,6 +1974,12 @@ V.settings = () => {
   $('#b-back').onclick = () => render('home');
   $('#b-phrase').onclick = () => render('phrase');
   $('#b-wallets').onclick = () => render('wallets');
+  $('#b-book').onclick = () => render('book');
+  $('#b-lock').onclick = () => {
+    const next = LOCK_OPTS[(LOCK_OPTS.indexOf(lockMin()) + 1) % LOCK_OPTS.length];
+    try { localStorage.setItem('vxw-lock', String(next)); } catch (e) {}
+    bumpIdle(); render('settings');
+  };
   $('#b-tc').onclick = () => render('tcList');
   $('#b-hidescam').onclick = () => { S.hideScam = !S.hideScam; try { localStorage.setItem('vxw-hidescam', S.hideScam ? '1' : '0'); } catch (e) {} lastSig = ''; render('settings'); };
   $('#b-del').onclick = () => render('reset');
@@ -1957,6 +1990,23 @@ V.settings = () => {
     render('settings');
   };
   bindInstall();
+};
+
+V.book = () => {
+  const l = contacts();
+  app.innerHTML = `<div class="view">
+    <button class="back" id="b-back">${ic('back', 16)}Назад</button>
+    <h2>Адресная книга</h2>
+    ${l.length ? `<div class="list">${l.map((c, i) => `<div class="item"><div class="mid"><b>${esc(c.name)}</b><small>${esc(short(c.addr))}</small></div><button class="pill" data-del="${i}">Удалить</button></div>`).join('')}</div>`
+      : '<div class="empty">Пока пусто. Сохрани получателя на экране подтверждения перевода.</div>'}
+    <p class="muted">Имена и адреса хранятся только на этом устройстве.</p>
+  </div>`;
+  $('#b-back').onclick = () => render('settings');
+  app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    const l2 = contacts(); l2.splice(+b.dataset.del, 1);
+    try { localStorage.setItem('vxw-contacts', JSON.stringify(l2)); } catch (e) {}
+    render('book');
+  });
 };
 
 V.phrase = () => pinPad({
