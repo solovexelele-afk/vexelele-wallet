@@ -110,7 +110,8 @@ const I18N = {
   'Неверный пароль.': 'Wrong password.', 'не удалось рассчитать': 'could not calculate',
   'не удалось рассчитать, будет списана только плата сети': 'could not calculate; only the network fee will be charged',
   'Не удалось загрузить, попробуй ещё раз': 'Could not load, try again', 'тестовые TON, без стоимости': 'testnet TON, no value',
-  'только что': 'just now', 'UQ… или EQ…': 'UQ… or EQ…', 'например 5': 'e.g. 5', 'Например, Биржа': 'e.g. Exchange',
+  'только что': 'just now', 'UQ… или EQ…': 'UQ… or EQ…', 'UQ…, EQ… или имя.ton': 'UQ…, EQ… or name.ton', 'например 5': 'e.g. 5', 'Например, Биржа': 'e.g. Exchange',
+  'Наведи камеру на QR-код адреса или счёта к оплате': 'Point the camera at an address or payment QR code', 'Имя .ton не найдено': '.ton name not found',
   'Запросить сумму в TON (необязательно)': 'Request an amount in TON (optional)'
 };
 const I18N_RULES = [
@@ -1333,39 +1334,66 @@ function stopScan() {
   if (scanTimer) { clearTimeout(scanTimer); scanTimer = 0; }
   if (scanStream) { try { scanStream.getTracks().forEach(t => t.stop()); } catch (e) {} scanStream = null; }
 }
-async function startScan() {
+async function startScan(viewName, onText) {
   const err = $('#err');
-  let det; try { det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { if (err) err.textContent = 'Сканер недоступен. Вставь ссылку вручную'; return; }
+  let det; try { det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { if (err) err.textContent = 'Сканер недоступен. Вставь данные вручную'; return; }
   try { scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); }
-  catch (e) { if (err) err.textContent = 'Нет доступа к камере. Разреши доступ или вставь ссылку вручную'; return; }
-  const v = $('#cam'); if (!v || S.view !== 'tcScan') { stopScan(); return; }
+  catch (e) { if (err) err.textContent = 'Нет доступа к камере. Разреши доступ или введи вручную'; return; }
+  const v = $('#cam'); if (!v || S.view !== viewName) { stopScan(); return; }
   v.srcObject = scanStream; try { await v.play(); } catch (e) {}
   const tick = async () => {
-    if (S.view !== 'tcScan' || !scanStream) { stopScan(); return; }
-    try {
-      const codes = await det.detect(v);
-      for (const c of codes || []) {
-        let parsed = null; try { parsed = tcParse(c.rawValue || ''); } catch (e) {}
-        if (parsed) { stopScan(); S.tcPending = parsed; render('tcConnect'); return; }
-      }
-    } catch (e) {}
+    if (S.view !== viewName || !scanStream) { stopScan(); return; }
+    try { const codes = await det.detect(v); for (const c of codes || []) { if (onText(c.rawValue || '')) { stopScan(); return; } } } catch (e) {}
     scanTimer = setTimeout(tick, 300);
   };
   scanTimer = setTimeout(tick, 400);
 }
-V.tcScan = () => {
+function scanView(title, hint, back) {
   app.innerHTML = `<div class="view sheet">
-    <div class="sheet-head"><button class="round" id="b-back" aria-label="Назад">${ic('back', 18)}</button><h2>Сканировать QR</h2><span></span></div>
+    <div class="sheet-head"><button class="round" id="b-back" aria-label="Назад">${ic('back', 18)}</button><h2>${esc(title)}</h2><span></span></div>
     <div style="position:relative;width:100%;max-width:300px;margin:16px auto;aspect-ratio:1;border-radius:16px;overflow:hidden;background:#000">
       <video id="cam" playsinline muted style="width:100%;height:100%;object-fit:cover"></video>
       <div style="position:absolute;inset:14%;border:2px solid #fff;border-radius:12px"></div>
     </div>
-    <p class="muted">Наведи камеру на QR-код подключения на сайте</p>
+    <p class="muted">${esc(hint)}</p>
     <div class="err" id="err"></div>
   </div>`;
-  $('#b-back').onclick = () => { stopScan(); render('tcLink'); };
-  startScan();
+  $('#b-back').onclick = () => { stopScan(); render(back); };
+}
+V.tcScan = () => {
+  scanView('Сканировать QR', 'Наведи камеру на QR-код подключения на сайте', 'tcLink');
+  startScan('tcScan', raw => { let p = null; try { p = tcParse(raw); } catch (e) {} if (p) { S.tcPending = p; render('tcConnect'); return true; } return false; });
 };
+/* разбор QR получателя: адрес TON, ссылка ton://transfer или имя .ton */
+function parseToPayload(raw) {
+  raw = (raw || '').trim();
+  let addr = '', amount = '', comment = '';
+  const m = raw.match(/^(?:ton|tonkeeper):\/\/transfer\/([^/?]+)(\?.*)?$/i);
+  if (m) {
+    addr = decodeURIComponent(m[1]);
+    const q = new URLSearchParams((m[2] || '').replace(/^\?/, ''));
+    const nano = q.get('amount'); if (nano && /^\d+$/.test(nano)) amount = String(Number(nano) / 1e9);
+    comment = q.get('text') || q.get('comment') || '';
+  } else if (TW.utils.Address.isValid(raw)) addr = raw;
+  else if (/\.(ton|t\.me)$/i.test(raw)) addr = raw;
+  else return null;
+  return { addr, amount, comment };
+}
+V.scanTo = () => {
+  scanView('Сканировать QR', 'Наведи камеру на QR-код адреса или счёта к оплате', 'send');
+  startScan('scanTo', raw => {
+    const p = parseToPayload(raw); if (!p) return false;
+    const base = S.draft || {};
+    S.draft = Object.assign({}, base, { to: p.addr, amountInput: p.amount || base.amountInput || '', comment: p.comment || base.comment || '', fiat: false });
+    render('send'); return true;
+  });
+};
+/* разрешение имени .ton в адрес кошелька через TonAPI DNS */
+async function resolveTon(name) {
+  const r = await get(`/v2/dns/${encodeURIComponent(String(name).toLowerCase())}/resolve`);
+  const a = r && r.wallet && r.wallet.address;
+  return a ? friendly(a, true) : null;
+}
 V.tcConnect = () => {
   stopScan();
   const p = S.tcPending; if (!p) return render('tcList');
@@ -1638,7 +1666,7 @@ function historyHtml(only, emptyText) {
   const all = S.events.map((e, idx) => [e, idx]).filter(([e]) => !only || only(e));
   const scamCount = all.filter(([e]) => isScamEvent(e)).length;
   const list = S.hideScam ? all.filter(([e]) => !isScamEvent(e)) : all;
-  const head = `<div class="list-head"><span>Операции</span>${scamCount || S.hideScam ? `<button id="b-scam">${S.hideScam ? `Показать скам${scamCount ? ' · ' + scamCount : ''}` : 'Скрыть скам'}</button>` : ''}</div>`;
+  const head = `<div class="list-head"><span>Операции</span><span class="head-tools">${S.events.length ? '<button id="b-export">CSV</button>' : ''}${scamCount || S.hideScam ? `<button id="b-scam">${S.hideScam ? `Показать скам${scamCount ? ' · ' + scamCount : ''}` : 'Скрыть скам'}</button>` : ''}</span></div>`;
   const more = S.evMore ? `<button class="btn more" id="b-more">${S.evLoading ? 'Загружаю…' : 'Показать ещё'}</button>` : '';
   if (!list.length) return head + `<div class="empty">${emptyText || 'Пока нет операций. Нажми «Получить», чтобы пополнить кошелёк'}</div>` + more;
   return head + list.map(([e, idx]) => {
@@ -1668,6 +1696,33 @@ function historyHtml(only, emptyText) {
 
 function friendly(raw, bounce) {
   try { return new TW.utils.Address(raw).toString(true, true, bounce, S.net === 'testnet'); } catch (e) { return raw; }
+}
+/* выгрузка истории операций в CSV (файл на устройстве пользователя) */
+function csvCell(s) { s = String(s == null ? '' : s); return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
+function exportHistoryCsv() {
+  const en = lang() === 'en';
+  const rows = [en ? ['Date', 'Type', 'Amount', 'Token', 'Counterparty', 'Comment', 'Transaction']
+                   : ['Дата', 'Тип', 'Сумма', 'Токен', 'Контрагент', 'Комментарий', 'Транзакция']];
+  for (const e of S.events) {
+    if (S.hideScam && isScamEvent(e)) continue;
+    const a = e.actions && e.actions[0]; const t = a && (a.TonTransfer || a.JettonTransfer); if (!t) continue;
+    const incoming = ((t.recipient && t.recipient.address) || '').toLowerCase() === S.raw;
+    const other = incoming ? t.sender : t.recipient;
+    let otherAddr = (other && other.name) || '';
+    if (!otherAddr && other && other.address) { try { otherAddr = new TW.utils.Address(other.address).toString(true, true, true, S.net === 'testnet'); } catch (x) { otherAddr = other.address; } }
+    const dec = a.TonTransfer ? 9 : (t.jetton && t.jetton.decimals != null ? t.jetton.decimals : 9);
+    const val = Number(t.amount) / 10 ** dec;
+    const sym = a.TonTransfer ? 'TON' : ((t.jetton && t.jetton.symbol) || '');
+    const when = new Date(e.timestamp * 1000).toISOString().replace('T', ' ').slice(0, 16);
+    const type = en ? (incoming ? 'Received' : 'Sent') : (incoming ? 'Получено' : 'Отправлено');
+    rows.push([when, type, (incoming ? '+' : '-') + fmt(val, 9), sym, otherAddr, t.comment || '', e.event_id || '']);
+  }
+  const csv = '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'starlify-history.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
 V.tx = e => {
@@ -1883,7 +1938,8 @@ V.send = preset => {
       <button class="round" id="b-close" aria-label="Закрыть">${ic('x', 18)}</button>
     </div>
     <div class="box addr">
-      <div class="box-main"><small>Адрес</small><textarea id="to" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="UQ… или EQ…">${esc(d.to || '')}</textarea></div>
+      <div class="box-main"><small>Адрес</small><textarea id="to" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="UQ…, EQ… или имя.ton">${esc(d.to || '')}</textarea></div>
+      ${('BarcodeDetector' in window) ? '<button class="pill" id="b-scanto" type="button">QR</button>' : ''}
       <button class="pill" id="b-paste" type="button">Вставить</button>
     </div>
     ${sendPickList().length ? `<div class="recents">${sendPickList().map(r => `<button type="button" class="chip-btn" data-to="${esc(r.addr)}">${esc(r.name)}</button>`).join('')}</div>` : ''}
@@ -1923,7 +1979,9 @@ V.send = preset => {
     $('#left').classList.toggle('over', n > cur.balance);
     const tooSmall = cur.id === 'TON' && n > 0 && n < MIN_TON_SEND;
     $('#err').textContent = tooSmall ? `Минимум ${MIN_TON_SEND} TON` : '';
-    $('#b-next').disabled = !(TW.utils.Address.isValid($('#to').value.trim()) && n > 0 && n <= cur.balance && !tooSmall);
+    const toVal = $('#to').value.trim();
+    const okTo = TW.utils.Address.isValid(toVal) || /\.(ton|t\.me)$/i.test(toVal);
+    $('#b-next').disabled = !(okTo && n > 0 && n <= cur.balance && !tooSmall);
   };
   const keep = () => ({ to: $('#to').value.trim(), amountInput: $('#amt').value.trim(), comment: $('#cmt').value, fiat });
   $('#amt').oninput = () => { all = false; check(); };
@@ -1931,6 +1989,7 @@ V.send = preset => {
   $('#b-close').onclick = () => { S.draft = null; render('home'); };
   app.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { ta.value = b.dataset.to; grow(); check(); $('#amt').focus(); });
   $('#b-paste').onclick = async () => { try { ta.value = (await navigator.clipboard.readText()).trim(); grow(); check(); } catch (e) { toast('Браузер не дал прочитать буфер. Вставь вручную'); } };
+  { const bsc = $('#b-scanto'); if (bsc) bsc.onclick = () => { S.draft = Object.assign({}, keep(), { asset: cur.id }); render('scanTo'); }; }
   $('#b-asset').onclick = () => { $('#picker').hidden = false; };
   $('#b-pclose').onclick = () => { $('#picker').hidden = true; };
   app.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { S.draft = { ...keep(), amountInput: '', fiat: false, asset: b.dataset.pick }; V.send(); });
@@ -1949,9 +2008,18 @@ V.send = preset => {
   };
   check();
   $('#b-next').onclick = async () => {
-    const to = $('#to').value.trim(), comment = $('#cmt').value, amount = tokenAmount();
+    let to = $('#to').value.trim(); const comment = $('#cmt').value, amount = tokenAmount();
     const err = m => { $('#err').textContent = m; };
-    if (!TW.utils.Address.isValid(to)) return err('Неверный адрес');
+    let shownName = '';
+    if (!TW.utils.Address.isValid(to)) {
+      if (/\.(ton|t\.me)$/i.test(to)) {
+        $('#b-next').disabled = true;
+        const resolved = await resolveTon(to).catch(() => null);
+        $('#b-next').disabled = false;
+        if (!resolved) return err('Имя .ton не найдено');
+        shownName = to; to = resolved;
+      } else return err('Неверный адрес');
+    }
     const A = new TW.utils.Address(to);
     if (A.isUserFriendly && A.isTestOnly) return err('Это адрес тестовой сети');
     if (A.toString(false).toLowerCase() === S.raw) return err('Это твой собственный адрес');
@@ -1971,7 +2039,7 @@ V.send = preset => {
     $('#b-next').disabled = false;
     // неактивному кошельку отправляем без возврата, иначе TON отскочит и комиссия пропадёт
     if (cur.id === 'TON' && inactive && A.isUserFriendly && A.isBounceable) dest = A.toString(true, true, false, S.net === 'testnet');
-    S.draft = { asset: cur.id, symbol: cur.symbol, to: dest, shown: to, inactive, scamTo, amount, amountInput: $('#amt').value.trim(), fiat, comment,
+    S.draft = { asset: cur.id, symbol: cur.symbol, to: dest, shown: shownName || to, inactive, scamTo, amount, amountInput: $('#amt').value.trim(), fiat, comment,
       all: all && cur.id === 'TON' && Number(amount) === cur.balance };
     render('confirmSend');
   };
@@ -2191,6 +2259,7 @@ else if (st0.kind === 'pin' && st0.pub) openPublic().then(() => {
   render(act === 'send' ? 'send' : act === 'receive' ? 'receive' : 'home'); refresh();
 }).catch(() => render('unlock'));
 else render('unlock');   // старый кошелёк с паролем — один раз переводим на ПИН
+app.addEventListener('click', e => { const t = e.target; if (t && t.closest && t.closest('#b-export')) exportHistoryCsv(); });
 startLocalizer();   // перевод интерфейса на английский, если выбран язык EN
 setInterval(() => { if (S.view === 'home' && S.raw) refresh(); }, 30000);
 })();
