@@ -66,6 +66,11 @@ const I18N = {
   'Введи ПИН-код': 'Enter PIN', 'Пароль': 'Password', 'Чтобы показать секретную фразу': 'To show the recovery phrase',
   'Введи старый пароль один раз. После этого вход будет по ПИН-коду из 4 цифр.': 'Enter your old password once. After that you will sign in with a 4-digit PIN.',
   'Повтори ПИН-код': 'Repeat PIN', 'Введи те же 4 цифры ещё раз.': 'Enter the same 4 digits again.',
+  'Войти по отпечатку': 'Sign in with fingerprint', 'Вход по отпечатку / Face ID': 'Fingerprint / Face ID sign-in',
+  'Вход по отпечатку включён': 'Fingerprint sign-in enabled', 'Вход по отпечатку выключен': 'Fingerprint sign-in disabled',
+  'Это устройство не поддерживает вход по отпечатку': 'This device does not support fingerprint sign-in',
+  'Не удалось. Введи ПИН-код': 'Did not work. Enter your PIN', 'Подтверди ПИН-код': 'Confirm your PIN',
+  'Чтобы включить вход по отпечатку': 'To enable fingerprint sign-in', 'Неверный ПИН-код': 'Wrong PIN',
   '4 цифры. Нужен, чтобы открыть кошелёк и подтвердить перевод.': '4 digits. Needed to open the wallet and confirm a transfer.',
   'Новый кошелёк будет защищён тем же ПИН-кодом': 'The new wallet will be protected by the same PIN',
   'Придумай ПИН-код': 'Create a PIN', 'Теперь вход по ПИН-коду': 'Now you sign in with a PIN',
@@ -338,6 +343,68 @@ async function decryptWords(pass) {
   return td.decode(pt).split(' ');
 }
 
+/* ---------- вход по отпечатку / Face ID (WebAuthn PRF) ----------
+   Биометрия — только дополнительный способ: под ключом от отпечатка хранится
+   зашифрованный ПИН-код. Сам отпечаток и ключ никуда не уходят. ПИН всегда остаётся
+   запасным входом, поэтому доступ к кошельку потерять нельзя. */
+const BIO = 'vxw-bio';
+function bioData() { try { return JSON.parse(localStorage.getItem(BIO)); } catch (e) { return null; } }
+function bioEnabled() { return !!bioData(); }
+function bioDisable() { try { localStorage.removeItem(BIO); } catch (e) {} }
+async function bioSupported() {
+  try { return !!(window.PublicKeyCredential && navigator.credentials && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }
+  catch (e) { return false; }
+}
+async function bioPrf(credId, salt) {
+  try {
+    const assertion = await navigator.credentials.get({ publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      rpId: location.hostname,
+      allowCredentials: [{ type: 'public-key', id: credId }],
+      userVerification: 'required', timeout: 60000,
+      extensions: { prf: { eval: { first: salt } } }
+    } });
+    const res = assertion && assertion.getClientExtensionResults && assertion.getClientExtensionResults();
+    const first = res && res.prf && res.prf.results && res.prf.results.first;
+    return first ? new Uint8Array(first) : null;
+  } catch (e) { return null; }
+}
+async function bioEnable(pin) {
+  try { (await decryptWords(pin)).fill(''); } catch (e) { return 'Неверный ПИН-код'; }
+  const salt = crypto.getRandomValues(new Uint8Array(32));
+  let cred;
+  try {
+    cred = await navigator.credentials.create({ publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      rp: { name: 'Starlify Wallet', id: location.hostname },
+      user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'starlify-wallet', displayName: 'Starlify Wallet' },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
+      timeout: 60000, extensions: { prf: {} }
+    } });
+  } catch (e) { return 'Не удалось включить биометрию'; }
+  if (!cred) return 'Не удалось включить биометрию';
+  const credId = new Uint8Array(cred.rawId);
+  const secret = await bioPrf(credId, salt);
+  if (!secret) return 'Этот браузер не поддерживает биометрию для шифрования';
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await crypto.subtle.importKey('raw', secret, { name: 'AES-GCM' }, false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(pin)));
+  try { localStorage.setItem(BIO, JSON.stringify({ id: b64(credId), salt: b64(salt), iv: b64(iv), ct: b64(ct) })); }
+  catch (e) { return 'Не удалось сохранить'; }
+  return true;
+}
+async function bioUnlockPin() {
+  const d = bioData(); if (!d) return null;
+  const secret = await bioPrf(unb64(d.id), unb64(d.salt));
+  if (!secret) return null;
+  try {
+    const key = await crypto.subtle.importKey('raw', secret, { name: 'AES-GCM' }, false, ['decrypt']);
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(d.iv) }, key, unb64(d.ct));
+    return td.decode(pt);
+  } catch (e) { return null; }
+}
+
 /* ---------- W5 (wallet v5r1) ----------
    Стандартный кошелёк Tonkeeper с 2024 года. В TonWeb его нет, поэтому собран здесь
    по спецификации TON; код контракта взят из сети, хэш сверяется при запуске. */
@@ -595,6 +662,7 @@ function pinPad(opts) {
     <div class="dots" id="dots">${'<i></i>'.repeat(PIN_LEN)}</div>
     <div class="err" id="err"></div>
     <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('')}<span></span><button data-k="0">0</button><button data-k="del" aria-label="Стереть">${ic('del', 24)}</button></div>
+    ${opts.bio && bioEnabled() ? '<button class="btn" id="b-bio">Войти по отпечатку</button>' : ''}
     ${opts.forgot ? '<button class="btn danger" id="b-forgot">Забыл(а) ПИН-код</button>' : ''}
   </div>`;
   const dots = () => { const d = $('#dots'); if (d) d.querySelectorAll('i').forEach((x, i) => x.classList.toggle('on', i < pin.length)); };
@@ -628,6 +696,16 @@ function pinPad(opts) {
   pinKey = e => { if (/^\d$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('del'); };
   if (opts.back) $('#b-back').onclick = opts.back;
   if (opts.forgot) $('#b-forgot').onclick = opts.forgot;
+  if (opts.bio && bioEnabled()) {
+    const bb = $('#b-bio');
+    if (bb) bb.onclick = async () => {
+      $('#err').textContent = ''; bb.disabled = true;
+      const p = await bioUnlockPin(); bb.disabled = false;
+      if (!p) { $('#err').textContent = 'Не удалось. Введи ПИН-код'; return; }
+      const r = await opts.check(p);
+      if (r !== true && $('#err')) $('#err').textContent = typeof r === 'string' ? r : 'Неверный ПИН-код';
+    };
+  }
 }
 
 /* ---------- views ---------- */
@@ -808,7 +886,7 @@ V.unlock = () => {
   const st = loadStore();
   if (st && st.kind === 'pin') {
     return pinPad({
-      title: 'С возвращением', sub: 'Введи ПИН-код', throttle: true,
+      title: 'С возвращением', sub: 'Введи ПИН-код', throttle: true, bio: true,
       forgot: () => render('reset'),
       check: async pin => {
         let w;
@@ -2182,6 +2260,7 @@ V.settings = () => {
       <button class="setting" id="b-wallets"><span>Кошельки</span><span class="setting-val">${esc(walletName())}${ic('chev', 16)}</span></button>
       <button class="setting" id="b-book"><span>Адресная книга</span><span class="setting-val">${contacts().length || ''}${ic('chev', 16)}</span></button>
       <button class="setting" id="b-lock"><span>Авто-блокировка</span><span class="setting-val">${lockLabel()}${ic('chev', 16)}</span></button>
+      <button class="setting" id="b-bio"><span>Вход по отпечатку / Face ID</span><span class="switch ${bioEnabled() ? 'on' : ''}"></span></button>
       <button class="setting" id="b-hidescam"><span>Скрывать скам</span><span class="switch ${S.hideScam ? 'on' : ''}"></span></button>
       <button class="setting" id="b-theme"><span>Оформление</span><span class="setting-val">${S.theme === 'gray' ? 'Серое' : 'Стандартное'}${ic('chev', 16)}</span></button>
       <button class="setting" id="b-lang"><span>Язык</span><span class="setting-val">${lang() === 'en' ? 'English' : 'Русский'}${ic('chev', 16)}</span></button>
@@ -2200,6 +2279,14 @@ V.settings = () => {
     bumpIdle(); render('settings');
   };
   $('#b-tc').onclick = () => render('tcList');
+  $('#b-bio').onclick = async () => {
+    if (bioEnabled()) { bioDisable(); toast('Вход по отпечатку выключен'); render('settings'); return; }
+    if (!(await bioSupported())) { toast('Это устройство не поддерживает вход по отпечатку'); return; }
+    pinPad({
+      title: 'Подтверди ПИН-код', sub: 'Чтобы включить вход по отпечатку', throttle: true, back: () => render('settings'),
+      check: async pin => { const r = await bioEnable(pin); if (r === true) { render('settings'); toast('Вход по отпечатку включён'); return true; } return r; }
+    });
+  };
   $('#b-lang').onclick = () => { try { localStorage.setItem('vxw-lang', lang() === 'en' ? 'ru' : 'en'); } catch (e) {} location.reload(); };
   $('#b-hidescam').onclick = () => { S.hideScam = !S.hideScam; try { localStorage.setItem('vxw-hidescam', S.hideScam ? '1' : '0'); } catch (e) {} lastSig = ''; render('settings'); };
   $('#b-del').onclick = () => render('reset');
