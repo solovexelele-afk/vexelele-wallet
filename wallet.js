@@ -30,6 +30,138 @@ try {
 } catch (e) {}
 const TW = window.TonWeb, MN = TW && TW.mnemonic;
 const app = document.getElementById('app');
+/* ---------- язык интерфейса (RU по умолчанию / EN) ----------
+   Перевод — отдельный слой поверх готового интерфейса: логику и работу с ключами не трогает.
+   При сбое просто остаётся русский. Переключение — в настройках (с перезагрузкой страницы). */
+function lang() { try { const l = localStorage.getItem('vxw-lang'); if (l === 'ru' || l === 'en') return l; } catch (e) {} return (navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en'; }
+function numLocale() { return lang() === 'en' ? 'en-US' : 'ru'; }
+const I18N = {
+  'Назад': 'Back', 'Закрыть': 'Close', 'Настройки': 'Settings', 'Кошелёк': 'Wallet', 'Кошельки': 'Wallets',
+  'Активы': 'Assets', 'История': 'History', 'Операции': 'Transactions', 'Операций с TON пока нет': 'No TON transactions yet',
+  'Отправить': 'Send', 'Получить': 'Receive', 'Обмен': 'Swap', 'Обменять': 'Swap', 'Обновить': 'Refresh',
+  'Копировать': 'Copy', 'Вставить': 'Paste', 'Изменить': 'Edit', 'Продолжить': 'Continue', 'Проверить': 'Check',
+  'Проверка': 'Verification', 'Удалить': 'Delete', 'Стереть': 'Erase', 'Сумма': 'Amount', 'Адрес': 'Address',
+  'Валюта': 'Currency', 'Комментарий': 'Comment', 'Кому': 'To', 'Комиссия сети': 'Network fee', 'Всего спишется': 'Total charged',
+  'Отправляешь': 'You send', 'Получатель получит': 'The recipient gets', 'считаю…': 'calculating…', 'Загружаю…': 'Loading…',
+  'Ищу кошелёк…': 'Looking for wallet…', 'МАКС': 'MAX', 'всё': 'all', 'весь баланс': 'whole balance',
+  'Адресная книга': 'Address book', 'Авто-блокировка': 'Auto-lock', 'Оформление': 'Appearance', 'Язык': 'Language',
+  'Стандартное': 'Standard', 'Серое': 'Gray', 'Скрывать скам': 'Hide scam', 'Скрыть нулевые': 'Hide zero', 'Показать нулевые': 'Show zero',
+  'Скрыть баланс': 'Hide balance', 'Показать баланс': 'Show balance', 'Показать секретную фразу': 'Show recovery phrase',
+  'Удалить кошелёк с устройства': 'Remove wallet from device', 'Удалить кошелёк': 'Remove wallet',
+  'Создать кошелёк': 'Create wallet', 'У меня уже есть кошелёк': 'I already have a wallet', 'Импорт кошелька': 'Import wallet',
+  'Секретная фраза': 'Recovery phrase', 'Показать слова': 'Show words', 'Скопировать фразу': 'Copy phrase',
+  'Я записал(а) все 24 слова': 'I wrote down all 24 words', 'К словам': 'Back to words',
+  'Подключить сайт': 'Connect site', 'Подключённые сайты': 'Connected sites', 'Пока ни одного сайта': 'No sites yet',
+  'Ссылка подключения': 'Connection link', 'Сканировать QR-код': 'Scan QR code', 'Сканировать QR': 'Scan QR',
+  'Наведи камеру на QR-код подключения на сайте': 'Point the camera at the connection QR code on the site',
+  'Подключить': 'Connect', 'Подтверждение': 'Confirmation', 'Сайт': 'Site', 'Сайт увидит': 'The site will see',
+  'адрес и баланс': 'address and balance', 'подпись «я владелец адреса»': 'signature “I own this address”',
+  'хочет подключиться к кошельку': 'wants to connect to your wallet', 'Открыть': 'Open', 'Поменять местами': 'Swap sides',
+  'Получаешь': 'You get', 'Получено': 'Received', 'Твой TON.': 'Your TON.', 'Твои ключи.': 'Your keys.',
+  'Ключи у тебя': 'You hold the keys', 'TON, USDT и NFT': 'TON, USDT and NFT', 'Все активы сети TON в одном месте': 'All TON assets in one place',
+  'Комиссия от 0,0005 TON': 'Fee from 0.0005 TON', 'Только плата сети, без наценки': 'Network fee only, no markup',
+  'Ключи хранятся только на твоём устройстве, мы их не видим': 'Keys are stored only on your device, we never see them',
+  '24 слова шифруются ПИН-кодом на устройстве': '24 words encrypted with a PIN on your device',
+  'Проверенный токен': 'Verified token', 'Забыл(а) пароль': 'Forgot password', 'С возвращением': 'Welcome back',
+  'Введи ПИН-код': 'Enter PIN', 'Пароль': 'Password', 'Чтобы показать секретную фразу': 'To show the recovery phrase',
+  'Введи старый пароль один раз. После этого вход будет по ПИН-коду из 4 цифр.': 'Enter your old password once. After that you will sign in with a 4-digit PIN.',
+  'Повтори ПИН-код': 'Repeat PIN', 'Введи те же 4 цифры ещё раз.': 'Enter the same 4 digits again.',
+  '4 цифры. Нужен, чтобы открыть кошелёк и подтвердить перевод.': '4 digits. Needed to open the wallet and confirm a transfer.',
+  'Новый кошелёк будет защищён тем же ПИН-кодом': 'The new wallet will be protected by the same PIN',
+  'Придумай ПИН-код': 'Create a PIN', 'Теперь вход по ПИН-коду': 'Now you sign in with a PIN',
+  'Подтверди перевод': 'Confirm transfer', 'Подтверди обмен': 'Confirm swap', 'Подтверди отправку NFT': 'Confirm NFT transfer',
+  'Подтверди подключение': 'Confirm connection', 'Подтверди транзакцию': 'Confirm transaction', 'Отправить NFT': 'Send NFT',
+  'Без коллекции': 'No collection', 'Скопировать адрес': 'Copy address',
+  'Отсканируй QR в другом кошельке или отправь адрес. Сюда приходят TON, USDT и любые токены сети TON': 'Scan the QR in another wallet or share the address. TON, USDT and any TON tokens can be received here',
+  'Имена и адреса хранятся только на этом устройстве.': 'Names and addresses are stored only on this device.',
+  'Пока пусто. Сохрани получателя на экране подтверждения перевода.': 'Empty for now. Save a recipient on the transfer confirmation screen.',
+  '☆ Сохранить получателя': '☆ Save recipient', 'Сохранить в книгу': 'Save to book', 'Имя получателя': 'Recipient name',
+  'Сохранено в адресной книге': 'Saved to address book', 'Введи название': 'Enter a name',
+  'Осторожно: адрес помечен как мошеннический.': 'Warning: this address is flagged as a scam.',
+  'Отправляй, только если точно знаешь получателя — вернуть перевод будет нельзя.': 'Send only if you are sure of the recipient — the transfer cannot be reversed.',
+  'Переводы в блокчейне': 'Blockchain transfers', 'нельзя отменить': 'cannot be undone', '. Проверь адрес ещё раз.': '. Double-check the address.',
+  'Это 24 слова, которые и есть твой кошелёк. Запиши их на бумагу по порядку и храни в надёжном месте.': 'These 24 words are your wallet. Write them on paper in order and keep them safe.',
+  'Никому не показывай эти слова.': 'Never show these words to anyone.',
+  'Кто знает фразу, тот владеет деньгами. Если потеряешь фразу, восстановить кошелёк не сможет никто.': 'Whoever knows the phrase owns the funds. If you lose it, no one can recover the wallet.',
+  'Введи слова под этими номерами, чтобы убедиться, что фраза записана верно.': 'Enter the words at these numbers to confirm the phrase is written correctly.',
+  'Введи 24 слова секретной фразы через пробел. Фраза останется только в этом браузере.': 'Enter the 24-word recovery phrase separated by spaces. The phrase stays only in this browser.',
+  'Подходят кошельки Tonkeeper, MyTonWallet, Tonhub и других: новые W5 и старые v4R2, v3R2. Версия определится сама по балансу.': 'Works with Tonkeeper, MyTonWallet, Tonhub and others: new W5 and old v4R2, v3R2. The version is detected automatically from the balance.',
+  'Кошелёк исчезнет только из этого браузера, деньги останутся в блокчейне. Вернуть его можно по': 'The wallet disappears only from this browser; the funds stay on the blockchain. You can restore it with the',
+  'секретной фразе': 'recovery phrase', '. Без фразы доступ к деньгам будет потерян навсегда.': '. Without the phrase, access to the funds is lost forever.',
+  'Напиши «удалить», чтобы подтвердить': 'Type “delete” to confirm', 'Напиши «удалить»': 'Type “delete”',
+  'На сайте: «Connect Wallet» → Tonkeeper → под QR-кодом «Copy link». Или отсканируй QR-код камерой.': 'On the site: “Connect Wallet” → Tonkeeper → “Copy link” under the QR code. Or scan the QR code with the camera.',
+  'На сайте нажми «Connect Wallet», выбери Tonkeeper и скопируй ссылку под QR-кодом. Потом вставь её здесь': 'On the site tap “Connect Wallet”, choose Tonkeeper and copy the link under the QR code, then paste it here',
+  'не получит': 'will not receive',
+  'секретную фразу и не сможет списать деньги без твоего подтверждения. Подключай только сайты, которым доверяешь': 'your recovery phrase and cannot move funds without your confirmation. Only connect sites you trust',
+  'Неверный адрес': 'Invalid address', 'Неверный адрес. Проверь, что это адрес в сети TON': 'Invalid address. Make sure it is a TON address',
+  'Это адрес тестовой сети': 'This is a testnet address', 'Это твой собственный адрес': 'This is your own address',
+  'Введи сумму': 'Enter an amount', 'Недостаточно TON': 'Not enough TON', 'Кошелёк заблокирован': 'Wallet locked',
+  'Кошелёк добавлен': 'Wallet added', 'Кошелёк удалён': 'Wallet removed', 'ПИН-код установлен': 'PIN set', 'Отклонено': 'Rejected',
+  'Сайт отключён': 'Site disconnected', 'Приложение установлено': 'App installed',
+  'Браузер не дал прочитать буфер. Вставь вручную': 'The browser did not allow reading the clipboard. Paste manually',
+  'Нет доступа к камере. Разреши доступ или вставь ссылку вручную': 'No camera access. Allow access or paste the link manually',
+  'Сканер недоступен. Вставь ссылку вручную': 'Scanner unavailable. Paste the link manually',
+  'Обмен этой пары сейчас недоступен': 'Swapping this pair is unavailable right now',
+  'Слишком сильное влияние на цену: уменьши сумму': 'Price impact too high: reduce the amount',
+  'С учётом комиссии не хватает TON. Уменьши сумму или нажми «всё».': 'Not enough TON including the fee. Reduce the amount or tap “all”.',
+  'Сайт прислал некорректный запрос': 'The site sent an invalid request',
+  'Слова не совпадают. Проверь, что записал(а) фразу правильно.': 'The words do not match. Check that you wrote the phrase correctly.',
+  'Фраза не подходит. Проверь слова и их порядок.': 'The phrase is invalid. Check the words and their order.',
+  'Неверный пароль.': 'Wrong password.', 'не удалось рассчитать': 'could not calculate',
+  'не удалось рассчитать, будет списана только плата сети': 'could not calculate; only the network fee will be charged',
+  'Не удалось загрузить, попробуй ещё раз': 'Could not load, try again', 'тестовые TON, без стоимости': 'testnet TON, no value',
+  'только что': 'just now', 'UQ… или EQ…': 'UQ… or EQ…', 'например 5': 'e.g. 5', 'Например, Биржа': 'e.g. Exchange',
+  'Запросить сумму в TON (необязательно)': 'Request an amount in TON (optional)'
+};
+const I18N_RULES = [
+  [/^Отправить(?: (.+))?$/, m => 'Send' + (m[1] ? ' ' + m[1] : '')],
+  [/^(.+?) → ≈ (.+?)\. Токены придут через несколько секунд$/, m => `${m[1]} → ≈ ${m[2]}. Tokens will arrive in a few seconds`],
+  [/^«(.+?)» отправлен на (.+)$/, m => `“${m[1]}” sent to ${m[2]}`],
+  [/^(.+?) отключён$/, m => `${m[1]} disconnected`],
+  [/^Слишком много попыток\. Подожди (.+?) сек\.$/, m => `Too many attempts. Wait ${m[1]} sec.`],
+  [/^Минимальная сумма отправки — (.+)$/, m => `Minimum amount to send — ${m[1]}`],
+  [/^Минимум (.+)$/, m => `Minimum ${m[1]}`],
+  [/^Недостаточно (.+?): доступно (.+)$/, m => `Not enough ${m[1]}: ${m[2]} available`],
+  [/^Недостаточно (.+)$/, m => `Not enough ${m[1]}`],
+  [/^Нужно (.+?) TON на газ, остаток вернётся$/, m => `Need ${m[1]} TON for gas, the rest is returned`],
+  [/^Нужно (.+?) TON с учётом газа$/, m => `Need ${m[1]} TON including gas`],
+  [/^Нужно хотя бы (.+?) TON на газ\. Неиспользованное вернётся$/, m => `Need at least ${m[1]} TON for gas. Unused is returned`],
+  [/^Нужно 24 слова, сейчас (.+)\.$/, m => `Need 24 words, got ${m[1]}.`],
+  [/^Останется: (.+)$/, m => `Will remain: ${m[1]}`],
+  [/^Отдаёшь · доступно (.+)$/, m => `You send · ${m[1]} available`],
+  [/^В адресной книге: (.+)$/, m => `In address book: ${m[1]}`],
+  [/^Удалить «(.+)» с этого устройства$/, m => `Remove “${I18N[m[1]] || m[1]}” from this device`],
+  [/^Слово №(\d+)$/, m => `Word #${m[1]}`],
+  [/^(\d+) мин$/, m => `${m[1]} min`],
+  [/^Кошелёк · (.+)$/, m => `Wallet · ${m[1]}`],
+  [/^ПИН-код спрашивается только при отправке и при показе секретной фразы\. Тип кошелька: (.+)\.$/, m => `PIN is asked only for transfers and showing the recovery phrase. Wallet type: ${m[1]}.`],
+  [/^весь баланс · на (.+)$/, m => `whole balance · to ${m[1]}`],
+  [/^весь баланс, (.+)$/, m => `whole balance, ${m[1]}`],
+  [/^на (\S*…\S*)$/, m => `to ${m[1]}`],
+  [/^от (\S*…\S*|\S+\.\S+)$/, m => `from ${m[1]}`],
+  [/^(\d+) сек назад$/, m => `${m[1]} sec ago`],
+  [/^(\d+) мин назад$/, m => `${m[1]} min ago`],
+  [/^подключён (.+)$/, m => `connected ${m[1]}`],
+  [/^Получено (.+)$/, m => `Received ${m[1]}`],
+  [/^Отправлено (.+)$/, m => `Sent ${m[1]}`]
+];
+function tr(s) { if (I18N[s] !== undefined) return I18N[s]; for (const [re, fn] of I18N_RULES) { const m = s.match(re); if (m) return fn(m); } return s; }
+function localizeEl(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); const nodes = [];
+  while (w.nextNode()) nodes.push(w.currentNode);
+  for (const n of nodes) { const v = n.nodeValue, k = v.trim(); if (!k) continue; const t = tr(k); if (t !== k) n.nodeValue = v.replace(k, t); }
+  root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(el => {
+    for (const a of ['placeholder', 'aria-label', 'title']) { const v = el.getAttribute(a); if (v == null) continue; const k = v.trim(); if (!k) continue; const t = tr(k); if (t !== k) el.setAttribute(a, t); }
+  });
+}
+let i18nMO;
+function startLocalizer() {
+  if (i18nMO) { i18nMO.disconnect(); i18nMO = null; }
+  if (lang() !== 'en') return;
+  localizeEl(app);
+  i18nMO = new MutationObserver(() => { i18nMO.disconnect(); try { localizeEl(app); } finally { i18nMO.observe(app, { childList: true, subtree: true, characterData: true }); } });
+  i18nMO.observe(app, { childList: true, subtree: true, characterData: true });
+}
 const STORE = 'vxw', NET = 'vxw-net', LOCK_MS = 15 * 60 * 1000;
 
 const S = {
@@ -54,7 +186,7 @@ const te = new TextEncoder(), td = new TextDecoder();
 const b64 = u8 => btoa(String.fromCharCode(...u8));
 const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const short = a => a ? a.slice(0, 6) + '…' + a.slice(-6) : '';
-const fmt = (n, d = 4) => (+n).toLocaleString('ru', { maximumFractionDigits: d });
+const fmt = (n, d = 4) => (+n).toLocaleString(numLocale(), { maximumFractionDigits: d });
 // мелкие суммы не округляем до нуля: 0,00000001 TON показывается как есть
 const fmtAmt = (n, maxDec = 9) => { const a = Math.abs(+n); return fmt(n, a === 0 ? 0 : a >= 1 ? 4 : a >= 0.0001 ? 6 : maxDec); };
 const api = () => S.net === 'testnet' ? 'https://testnet.tonapi.io' : 'https://tonapi.io';
@@ -158,13 +290,13 @@ function saveWalletRecord(rec, replaceActive) {
   }
   writeWallets(w);
 }
-function walletName() { return loadStore()?.name || 'Кошелёк'; }
+function walletName() { return loadStore()?.name || (lang() === 'en' ? 'Wallet' : 'Кошелёк'); }
 const STICKERS = ['💎', '🚀', '⭐', '🔥', '🐳', '🦊', '🐸', '🐱', '🐶', '🦄', '👑', '💰', '🎯', '🍀', '⚡', '🌙', '🎮', '🛍️', '🏦', '🔒', '🌊', '🍕', '❤️', '😎', '🐼', '🍩', '🎵', '🌈', '🧊'];
 const WCOLORS = ['#1677c9', '#7c5cff', '#e5484d', '#e8a23a', '#30a46c', '#3a3f47'];
 function walletAvatar(rec, size = 40) {
   const bg = WCOLORS.includes(rec?.color) ? rec.color : '#3a3f47';
   const st = STICKERS.includes(rec?.sticker) ? rec.sticker : null;
-  return `<span class="wav" style="width:${size}px;height:${size}px;background:${bg};font-size:${Math.round(size * (st ? 0.55 : 0.42))}px">${st || esc((rec?.name || 'К')[0].toUpperCase())}</span>`;
+  return `<span class="wav" style="width:${size}px;height:${size}px;background:${bg};font-size:${Math.round(size * (st ? 0.55 : 0.42))}px">${st || esc((rec?.name || (lang() === 'en' ? 'Wallet' : 'Кошелёк'))[0].toUpperCase())}</span>`;
 }
 function resetWalletState() {
   forgetSecret();
@@ -704,7 +836,8 @@ V.reset = () => {
   </div>`;
   $('#b-back').onclick = () => render(S.raw ? 'settings' : (loadStore() ? 'unlock' : 'welcome'));
   $('#b-del').onclick = async () => {
-    if ($('#c').value.trim().toLowerCase() !== 'удалить') { toast('Напиши «удалить»'); return; }
+    const confirmWord = $('#c').value.trim().toLowerCase();
+    if (confirmWord !== 'удалить' && confirmWord !== 'delete') { toast('Напиши «удалить»'); return; }
     const w = readWallets();
     const left = w ? w.list.filter(x => x.id !== w.active) : [];
     try { if (S.raw) localStorage.removeItem('vxw-cache-' + S.raw); } catch (e) {}
@@ -1168,7 +1301,7 @@ V.tcList = () => {
     <button class="back" id="b-back">${ic('back', 16)}Назад</button>
     <h2>Подключённые сайты</h2>
     ${list.length ? `<div class="list">${list.map((x, i) => `<div class="item"><div class="ico">${siteIcon(x.host)}</div>
-      <div class="mid"><b>${esc(x.host)}</b><small>подключён ${new Date(x.at).toLocaleDateString('ru')}</small></div>
+      <div class="mid"><b>${esc(x.host)}</b><small>подключён ${new Date(x.at).toLocaleDateString(numLocale())}</small></div>
       <button class="pill" data-off="${i}">Отключить</button></div>`).join('')}</div>` : '<div class="empty">Пока ни одного сайта</div>'}
     <button class="btn primary" id="b-add">${ic('link', 18)}Подключить сайт</button>
     <p class="muted">На сайте нажми «Connect Wallet», выбери Tonkeeper и скопируй ссылку под QR-кодом. Потом вставь её здесь</p>
@@ -1510,7 +1643,7 @@ function historyHtml(only, emptyText) {
   if (!list.length) return head + `<div class="empty">${emptyText || 'Пока нет операций. Нажми «Получить», чтобы пополнить кошелёк'}</div>` + more;
   return head + list.map(([e, idx]) => {
     const a = e.actions?.[0]; if (!a) return '';
-    const when = new Date(e.timestamp * 1000).toLocaleString('ru', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const when = new Date(e.timestamp * 1000).toLocaleString(numLocale(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
     const pend = e.in_progress ? ' · в обработке' : '';
     const fail = a.status !== 'ok' ? ' · ошибка' : '';
     let title = a.simple_preview?.name || a.type, sub = a.simple_preview?.description || '', amount = '', cls = '', dir = ic('activity');
@@ -1542,7 +1675,7 @@ V.tx = e => {
   const a = e.actions?.[0] || {}, t = a.TonTransfer || a.JettonTransfer;
   const incoming = t && (t.recipient?.address || '').toLowerCase() === S.raw;
   const host = S.net === 'testnet' ? 'https://testnet.tonviewer.com/' : 'https://tonviewer.com/';
-  const when = new Date(e.timestamp * 1000).toLocaleString('ru', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const when = new Date(e.timestamp * 1000).toLocaleString(numLocale(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const fee = !incoming && Number(e.extra) < 0 ? -Number(e.extra) / 1e9 : 0;
   let amountLine = '', otherLbl = '', other = null;
   if (t) {
@@ -1966,6 +2099,7 @@ V.settings = () => {
       <button class="setting" id="b-lock"><span>Авто-блокировка</span><span class="setting-val">${lockLabel()}${ic('chev', 16)}</span></button>
       <button class="setting" id="b-hidescam"><span>Скрывать скам</span><span class="switch ${S.hideScam ? 'on' : ''}"></span></button>
       <button class="setting" id="b-theme"><span>Оформление</span><span class="setting-val">${S.theme === 'gray' ? 'Серое' : 'Стандартное'}${ic('chev', 16)}</span></button>
+      <button class="setting" id="b-lang"><span>Язык</span><span class="setting-val">${lang() === 'en' ? 'English' : 'Русский'}${ic('chev', 16)}</span></button>
       <button class="setting" id="b-phrase"><span>Показать секретную фразу</span>${ic('chev', 16)}</button>
       <button class="setting danger" id="b-del"><span>Удалить кошелёк с устройства</span>${ic('chev', 16)}</button>
     </div>
@@ -1981,6 +2115,7 @@ V.settings = () => {
     bumpIdle(); render('settings');
   };
   $('#b-tc').onclick = () => render('tcList');
+  $('#b-lang').onclick = () => { try { localStorage.setItem('vxw-lang', lang() === 'en' ? 'ru' : 'en'); } catch (e) {} location.reload(); };
   $('#b-hidescam').onclick = () => { S.hideScam = !S.hideScam; try { localStorage.setItem('vxw-hidescam', S.hideScam ? '1' : '0'); } catch (e) {} lastSig = ''; render('settings'); };
   $('#b-del').onclick = () => render('reset');
   $('#b-theme').onclick = () => {
@@ -2056,5 +2191,6 @@ else if (st0.kind === 'pin' && st0.pub) openPublic().then(() => {
   render(act === 'send' ? 'send' : act === 'receive' ? 'receive' : 'home'); refresh();
 }).catch(() => render('unlock'));
 else render('unlock');   // старый кошелёк с паролем — один раз переводим на ПИН
+startLocalizer();   // перевод интерфейса на английский, если выбран язык EN
 setInterval(() => { if (S.view === 'home' && S.raw) refresh(); }, 30000);
 })();
