@@ -112,6 +112,7 @@ const I18N = {
   'Не удалось загрузить, попробуй ещё раз': 'Could not load, try again', 'тестовые TON, без стоимости': 'testnet TON, no value',
   'только что': 'just now', 'UQ… или EQ…': 'UQ… or EQ…', 'UQ…, EQ… или имя.ton': 'UQ…, EQ… or name.ton', 'например 5': 'e.g. 5', 'Например, Биржа': 'e.g. Exchange',
   'Наведи камеру на QR-код адреса или счёта к оплате': 'Point the camera at an address or payment QR code', 'Имя .ton не найдено': '.ton name not found',
+  'Имя .ton': '.ton name', 'Имя скопировано': 'Name copied',
   'Запросить сумму в TON (необязательно)': 'Request an amount in TON (optional)'
 };
 const I18N_RULES = [
@@ -422,10 +423,21 @@ async function openPublic() {
   S.pub = TW.utils.hexToBytes(st.pub);
   S.wallet = makeWallet(S.ver, S.pub);
   S.addrObj = await S.wallet.getAddress();
+  S.tonName = '';
   setAddr();
   loadCache();          // последние данные — на экран сразу, свежие подтянутся следом
   setTimeout(tcListen, 0);
+  loadTonName();        // подтянуть имя .ton (TON DNS), если у адреса оно есть
   checkBan().then(b => { S.banned = b; if (b && !['phrase', 'pin', 'wallets', 'reset'].includes(S.view)) render('banned'); });
+}
+/* имя .ton владельца адреса (обратное разрешение через TonAPI) — только для показа */
+async function loadTonName() {
+  try {
+    const r = await get(`/v2/accounts/${encodeURIComponent(S.raw)}/dns/backresolve`);
+    const d = (r && r.domains) || [];
+    const name = typeof d[0] === 'string' ? d[0] : (d[0] && (d[0].name || d[0].domain)) || '';
+    if (name) { S.tonName = name; if (S.view === 'receive') render('receive'); }
+  } catch (e) {}
 }
 /* ---------- блокировка адреса администратором (бот Starlify) ----------
    Если бот недоступен, кошелёк работает как обычно. Деньги заблокированного адреса остаются его владельцу. */
@@ -1852,6 +1864,10 @@ V.receive = () => {
       <span class="addr-text">${esc(S.addr)}</span>
       <span class="addr-act" id="copy-state">${ic('copy', 18)}<small>Копировать</small></span>
     </button>
+    ${S.tonName ? `<button class="addr-box" id="b-copyname" aria-label="Скопировать имя .ton">
+      <span class="addr-text">${esc(S.tonName)}</span>
+      <span class="addr-act">${ic('copy', 18)}<small>Имя .ton</small></span>
+    </button>` : ''}
     <label class="field"><small class="lbl">Запросить сумму в TON (необязательно)</small><input id="amt" inputmode="decimal" placeholder="например 5"></label>
   </div>`;
   const draw = () => {
@@ -1864,6 +1880,7 @@ V.receive = () => {
   draw();
   $('#amt').oninput = draw;
   $('#b-back').onclick = () => render('home');
+  { const bn = $('#b-copyname'); if (bn) bn.onclick = async () => { try { await navigator.clipboard.writeText(S.tonName); toast('Имя скопировано'); } catch (e) { toast(S.tonName); } }; }
   let t;
   $('#b-copy').onclick = async () => {
     try { await navigator.clipboard.writeText(S.addr); }
