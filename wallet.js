@@ -43,7 +43,7 @@ const I18N = {
   'Проверка': 'Verification', 'Удалить': 'Delete', 'Стереть': 'Erase', 'Сумма': 'Amount', 'Адрес': 'Address',
   'Валюта': 'Currency', 'Комментарий': 'Comment', 'Кому': 'To', 'Комиссия сети': 'Network fee', 'Всего спишется': 'Total charged',
   'Отправляешь': 'You send', 'Получатель получит': 'The recipient gets', 'считаю…': 'calculating…', 'Загружаю…': 'Loading…',
-  'Ищу кошелёк…': 'Looking for wallet…', 'МАКС': 'MAX', 'всё': 'all', 'весь баланс': 'whole balance',
+  'Ищу кошелёк…': 'Looking for wallet…', 'МАКС': 'MAX', 'Пока нет операций. Нажми «Получить», чтобы пополнить кошелёк': 'No transactions yet. Tap “Receive” to top up your wallet', 'NFT пока нет': 'No NFTs yet', 'Версия 1.0 · Starlify Wallet': 'Version 1.0 · Starlify Wallet', 'UQ…, EQ… или имя.ton': 'UQ…, EQ… or name.ton', 'Отдаёшь': 'You send', '1 tsTON стоит дороже 1 TON, поэтому монет выходит меньше, а сумма в деньгах та же. Цена tsTON растёт за счёт наград.': '1 tsTON costs more than 1 TON, so you get fewer coins worth the same money. The tsTON price grows with rewards.', 'Ставка Tonstakers меняется, доход не гарантирован. Комиссии обмена не учтены.': 'The Tonstakers rate changes and income is not guaranteed. Swap fees are not included.', 'Какой NFT отправить': 'Which NFT to send', 'На этом кошельке нет NFT': 'This wallet has no NFTs', 'Создать новый кошелёк': 'Create new wallet', 'Добавить по секретной фразе': 'Add with recovery phrase', 'Название': 'Name', 'Стикер': 'Sticker', 'Аа': 'Aa', 'Цвет': 'Color', 'Сохранить': 'Save', 'Забыл(а) ПИН-код': 'Forgot PIN', '☆ В избранное': '☆ Add to favorites', '★ В избранном': '★ In favorites', 'Имя получателя': 'Recipient name', 'В этом QR нет адреса TON': 'No TON address in this QR', 'Поставить фото': 'Add photo', 'Сменить фото': 'Change photo', 'Убрать': 'Remove', 'Пополнить': 'Deposit', 'Обменять': 'Swap', 'Крипта': 'Crypto', 'Коллекции ›': 'Collections ›', 'Сменить ПИН-код': 'Change PIN', 'Старый ПИН-код': 'Current PIN', 'Введи текущий код': 'Enter your current PIN', 'Новый ПИН-код': 'New PIN', '6 цифр': '6 digits', 'ПИН-код изменён': 'PIN changed', 'Не получилось сменить ПИН-код': 'Could not change PIN', 'Поделиться': 'Share', 'Введи те же 6 цифр ещё раз.': 'Enter the same 6 digits again.', '6 цифр. Нужен, чтобы открыть кошелёк и подтвердить перевод.': '6 digits. Needed to open the wallet and confirm a transfer.', 'Здесь появятся твои картинки, подарки и юзернеймы': 'Your pictures, gifts and usernames will show up here', 'Получить NFT': 'Receive NFT', 'Мои данные': 'My data', 'Настройки приложения': 'App settings', 'Заблокировать': 'Lock', 'Удалить кошелёк': 'Remove wallet', 'За неделю': 'Per week', 'За месяц': 'Per month', 'За год': 'Per year', 'Это в TON, если вывести сейчас': 'In TON if withdrawn now', 'Курс TON': 'TON price', 'День': 'Day', 'Неделя': 'Week', 'Месяц': 'Month', 'Год': 'Year', 'Заблокировать кошелёк': 'Lock wallet', 'Безопасность': 'Security', 'Приложение': 'App', 'По стоимости это': 'Worth about', 'Ещё': 'More', 'Все ›': 'All ›', 'Стейкинг': 'Staking', 'Застейкать': 'Stake', 'Вывести': 'Withdraw', 'Вывод из стейкинга': 'Unstake', 'Пока нет операций': 'No transactions yet', 'Стейкинг TON (обмен на tsTON)': 'Stake TON (swap to tsTON)', 'Вход по отпечатку': 'Fingerprint unlock', 'Уведомления о поступлениях': 'Incoming alerts', 'Войти по отпечатку': 'Use fingerprint', 'Включить отпечаток': 'Enable fingerprint', 'Отпечаток включён': 'Fingerprint enabled', 'Не получилось включить отпечаток': 'Could not enable fingerprint', 'Адрес похож на знакомый, но это другой.': 'This address looks like a known one but is different.', 'Адрес проверен полностью': 'I checked the full address', 'За месяц пришло': 'Received this month', 'Ушло': 'Sent', 'Поиск: имя, адрес, сумма, комментарий': 'Search: name, address, amount, comment', 'Все': 'All', 'Таких операций нет': 'No such transactions', 'После перевода на кошельке ничего не останется.': 'Nothing will be left in the wallet.', 'Да, отправить всё': 'Yes, send everything', 'Сайт списывает почти весь баланс TON.': 'This site takes almost your whole TON balance.', 'Подтверждай, только если доверяешь ему.': 'Confirm only if you trust it.', 'Да, понимаю': 'Yes, I understand', 'всё': 'all', 'весь баланс': 'whole balance',
   'Адресная книга': 'Address book', 'Авто-блокировка': 'Auto-lock', 'Оформление': 'Appearance', 'Язык': 'Language',
   'Стандартное': 'Standard', 'Серое': 'Gray', 'Скрывать скам': 'Hide scam', 'Скрыть нулевые': 'Hide zero', 'Показать нулевые': 'Show zero',
   'Скрыть баланс': 'Hide balance', 'Показать баланс': 'Show balance', 'Показать секретную фразу': 'Show recovery phrase',
@@ -64,7 +64,7 @@ const I18N = {
   '24 слова шифруются ПИН-кодом на устройстве': '24 words encrypted with a PIN on your device',
   'Проверенный токен': 'Verified token', 'Забыл(а) пароль': 'Forgot password', 'С возвращением': 'Welcome back',
   'Введи ПИН-код': 'Enter PIN', 'Пароль': 'Password', 'Чтобы показать секретную фразу': 'To show the recovery phrase',
-  'Введи старый пароль один раз. После этого вход будет по ПИН-коду из 4 цифр.': 'Enter your old password once. After that you will sign in with a 4-digit PIN.',
+  'Введи старый пароль один раз. После этого вход будет по ПИН-коду из 6 цифр.': 'Enter your old password once. After that you will sign in with a 6-digit PIN.',
   'Повтори ПИН-код': 'Repeat PIN', 'Введи те же 4 цифры ещё раз.': 'Enter the same 4 digits again.',
   'Войти по отпечатку': 'Sign in with fingerprint', 'Вход по отпечатку / Face ID': 'Fingerprint / Face ID sign-in',
   'Вход по отпечатку включён': 'Fingerprint sign-in enabled', 'Вход по отпечатку выключен': 'Fingerprint sign-in disabled',
@@ -144,11 +144,16 @@ const I18N_RULES = [
   [/^ПИН-код спрашивается только при отправке и при показе секретной фразы\. Тип кошелька: (.+)\.$/, m => `PIN is asked only for transfers and showing the recovery phrase. Wallet type: ${m[1]}.`],
   [/^весь баланс · на (.+)$/, m => `whole balance · to ${m[1]}`],
   [/^весь баланс, (.+)$/, m => `whole balance, ${m[1]}`],
+  [/^Списывается весь баланс (.+)\.$/, m => `Your whole ${m[1]} balance will be sent.`],
   [/^на (\S*…\S*)$/, m => `to ${m[1]}`],
   [/^от (\S*…\S*|\S+\.\S+)$/, m => `from ${m[1]}`],
   [/^(\d+) сек назад$/, m => `${m[1]} sec ago`],
   [/^(\d+) мин назад$/, m => `${m[1]} min ago`],
   [/^подключён (.+)$/, m => `connected ${m[1]}`],
+  [/^Всё: (.+)$/, m => `All: ${m[1]}`],
+  [/^Примерный доход с (.+)$/, m => `Estimated income on ${m[1]}`],
+  [/^(\S+)% в год$/, m => `${m[1]}% per year`],
+  [/^(.+) \+ плата сети$/, m => `${m[1]} + network fee`],
   [/^Получено (.+)$/, m => `Received ${m[1]}`],
   [/^Отправлено (.+)$/, m => `Sent ${m[1]}`]
 ];
@@ -179,7 +184,7 @@ const S = {
   popImg: (() => { try { return JSON.parse(localStorage.getItem('vxw-popimg')) || {}; } catch (e) { return {}; } })(),
   theme: (() => { try { return localStorage.getItem('vxw-theme') || 'std'; } catch (e) { return 'std'; } })(),
   hideScam: (() => { try { return localStorage.getItem('vxw-hidescam') === '1'; } catch (e) { return false; } })(),
-  hideZero: (() => { try { return localStorage.getItem('vxw-hidezero') === '1'; } catch (e) { return false; } })(),
+  hideZero: (() => { try { return localStorage.getItem('vxw-hidezero') !== '0'; } catch (e) { return false; } })(),
   hide: (() => { try { return localStorage.getItem('vxw-hide') === '1'; } catch (e) { return false; } })()
 };
 const VERSIONS = ['v5R1', 'v4R2', 'v3R2'];
@@ -209,6 +214,10 @@ async function copy(text, msg) {
 }
 /* ---------- иконки (lucide, stroke 1.5) ---------- */
 const IC = {
+  scan: '<path d="M3 8V6a3 3 0 0 1 3-3h2"/><path d="M16 3h2a3 3 0 0 1 3 3v2"/><path d="M21 16v2a3 3 0 0 1-3 3h-2"/><path d="M8 21H6a3 3 0 0 1-3-3v-2"/><path d="M7 12h10"/>',
+  stake: '<path d="M5 20v-3"/><path d="M11 20v-7"/><path d="M17 20V5"/><path d="m13 9 4-4 4 4"/>',
+  wallet: '<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5"/><path d="M16 14h.01"/>',
+  gem: '<path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M8 9l4 12 4-12M8 9l4-6 4 6"/>',
   up: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
   down: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
   settings: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
@@ -301,6 +310,7 @@ function walletName() { return loadStore()?.name || (lang() === 'en' ? 'Wallet' 
 const STICKERS = ['💎', '🚀', '⭐', '🔥', '🐳', '🦊', '🐸', '🐱', '🐶', '🦄', '👑', '💰', '🎯', '🍀', '⚡', '🌙', '🎮', '🛍️', '🏦', '🔒', '🌊', '🍕', '❤️', '😎', '🐼', '🍩', '🎵', '🌈', '🧊'];
 const WCOLORS = ['#1677c9', '#7c5cff', '#e5484d', '#e8a23a', '#30a46c', '#3a3f47'];
 function walletAvatar(rec, size = 40) {
+  if (/^data:image\/jpeg;base64,[\w+\/=]+$/.test(rec?.photo || '')) return `<img class="photo" src="${rec.photo}" width="${size}" height="${size}" alt="">`;
   const bg = WCOLORS.includes(rec?.color) ? rec.color : '#3a3f47';
   const st = STICKERS.includes(rec?.sticker) ? rec.sticker : null;
   return `<span class="wav" style="width:${size}px;height:${size}px;background:${bg};font-size:${Math.round(size * (st ? 0.55 : 0.42))}px">${st || esc((rec?.name || (lang() === 'en' ? 'Wallet' : 'Кошелёк'))[0].toUpperCase())}</span>`;
@@ -336,8 +346,8 @@ async function encryptWords(words, pass) {
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(words.join(' '))));
   return { v: 1, salt: b64(salt), iv: b64(iv), ct: b64(ct) };
 }
-async function decryptWords(pass) {
-  const s = loadStore(); if (!s) throw new Error('no wallet');
+async function decryptWords(pass, s = loadStore()) {
+  if (!s) throw new Error('no wallet');
   const key = await deriveKey(pass, unb64(s.salt));
   const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(s.iv) }, key, unb64(s.ct));
   return td.decode(pt).split(' ');
@@ -548,7 +558,8 @@ function bumpIdle() { clearTimeout(idle); const ms = lockMs(); if (S.keyPair && 
 const POPULAR = [
   { id: '0:b113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe', friendly: 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs', name: 'Tether USD', symbol: 'USD₮', decimals: 6, logo: () => USDT_LOGO },
   { id: '0:2f956143c461769579baef2e32cc2d7bc18283f40d20bb03e432cd603ac33ffc', friendly: 'EQAvlWFDxGF2lXm67y4yzC17wYKD9A0guwPkMs1gOsM__NOT', name: 'Notcoin', symbol: 'NOT', decimals: 9 },
-  { id: '0:afc49cb8786f21c87045b19ede78fc6b46c51048513f8e9a6d44060199c1bf0c', friendly: 'EQCvxJy4eG8hyHBFsZ7eePxrRsUQSFE_jpptRAYBmcG_DOGS', name: 'DOGS', symbol: 'DOGS', decimals: 9 }
+  { id: '0:afc49cb8786f21c87045b19ede78fc6b46c51048513f8e9a6d44060199c1bf0c', friendly: 'EQCvxJy4eG8hyHBFsZ7eePxrRsUQSFE_jpptRAYBmcG_DOGS', name: 'DOGS', symbol: 'DOGS', decimals: 9 },
+  { id: '0:bdf3fa8098d129b54b4f73b5bac5d1e1fd91eb054169c3916dfc8ccd536d1000', friendly: 'EQC98_qAmNEptUtPc7W6xdHh_ZHrBUFpw5Ft_IzNU20QAJav', name: 'Tonstakers TON', symbol: 'tsTON', decimals: 9 }
 ];
 const cacheKey = () => 'vxw-cache-' + S.raw;
 function saveCache() {
@@ -646,7 +657,8 @@ async function detectVersion(words) {
 }
 
 /* ---------- ПИН-код ---------- */
-const PIN_LEN = 4, ATT = 'vxw-att';
+const PIN_NEW = 6, ATT = 'vxw-att';
+const pinLen = (rec = loadStore()) => rec?.len || 4;
 function attempts() { try { return JSON.parse(localStorage.getItem(ATT)) || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } }
 function setAttempts(a) { try { localStorage.setItem(ATT, JSON.stringify(a)); } catch (e) {} }
 let pinKey = null;
@@ -655,13 +667,15 @@ addEventListener('keydown', e => { if (pinKey && document.querySelector('.pin-vi
 function pinPad(opts) {
   S.view = 'pin';
   let pin = '', busy = false;
+  const size = opts.len || pinLen();
   app.innerHTML = `<div class="view pin-view">
     ${opts.back ? `<button class="back" id="b-back">${ic('back', 16)}Назад</button>` : ''}
     <h2>${esc(opts.title)}</h2>
     <p class="muted">${esc(opts.sub || '')}</p>
-    <div class="dots" id="dots">${'<i></i>'.repeat(PIN_LEN)}</div>
+    <div class="dots" id="dots">${'<i></i>'.repeat(size)}</div>
     <div class="err" id="err"></div>
     <div class="pad">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('')}<span></span><button data-k="0">0</button><button data-k="del" aria-label="Стереть">${ic('del', 24)}</button></div>
+    ${opts.throttle && !opts.noBio && window.NativeApp?.bioEnabled() ? '<button class="btn" id="b-finger">Войти по отпечатку</button>' : ''}
     ${opts.bio && bioEnabled() ? '<button class="btn" id="b-bio">Войти по отпечатку</button>' : ''}
     ${opts.forgot ? '<button class="btn danger" id="b-forgot">Забыл(а) ПИН-код</button>' : ''}
   </div>`;
@@ -673,9 +687,9 @@ function pinPad(opts) {
       if (Date.now() < a.until) { $('#err').textContent = `Слишком много попыток. Подожди ${Math.ceil((a.until - Date.now()) / 1000)} сек.`; return; }
     }
     if (k === 'del') { pin = pin.slice(0, -1); dots(); return; }
-    if (pin.length >= PIN_LEN) return;
+    if (pin.length >= size) return;
     pin += k; dots(); $('#err').textContent = '';
-    if (pin.length < PIN_LEN) return;
+    if (pin.length < size) return;
     busy = true;
     const r = await opts.check(pin);
     busy = false;
@@ -692,8 +706,19 @@ function pinPad(opts) {
     $('#err').textContent = msg;
     pin = ''; dots();
   };
-  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => press(b.dataset.k));
+  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { navigator.vibrate?.(12); press(b.dataset.k); });
   pinKey = e => { if (/^\d$/.test(e.key)) press(e.key); else if (e.key === 'Backspace') press('del'); };
+  const finger = $('#b-finger');
+  if (finger) finger.onclick = () => {
+    window.onBio = async (ok, saved) => {
+      if (!ok || !$('#dots') || busy) return;
+      if (Date.now() < attempts().until) return;
+      pin = ''; for (const k of saved) await press(k);
+      // ПИН сменился — сохранённый больше не подходит
+      if ($('#err')?.textContent) NativeApp.bioClear();
+    };
+    NativeApp.bioLoad();
+  };
   if (opts.back) $('#b-back').onclick = opts.back;
   if (opts.forgot) $('#b-forgot').onclick = opts.forgot;
   if (opts.bio && bioEnabled()) {
@@ -846,6 +871,7 @@ V.setpass = arg => {
       check: async pin => {
         try { (await decryptWords(pin)).fill(''); } catch (e) { return false; }
         const enc = await encryptWords(words, pin);
+        enc.len = pin.length;
         resetWalletState();
         await openWallet(words, ver);
         Object.assign(enc, { kind: 'pin', pub: TW.utils.bytesToHex(S.keyPair.publicKey), ver, raw: S.raw });
@@ -859,16 +885,16 @@ V.setpass = arg => {
   }
   pinPad({
     title: arg.migrate ? 'Теперь вход по ПИН-коду' : 'Придумай ПИН-код',
-    sub: '4 цифры. Нужен, чтобы открыть кошелёк и подтвердить перевод.',
+    sub: '6 цифр. Нужен, чтобы открыть кошелёк и подтвердить перевод.', len: PIN_NEW,
     check: async p1 => {
       pinPad({
-        title: 'Повтори ПИН-код', sub: 'Введи те же 4 цифры ещё раз.',
+        title: 'Повтори ПИН-код', sub: 'Введи те же 6 цифр ещё раз.', len: PIN_NEW,
         back: () => render('setpass', arg),
         check: async p2 => {
           if (p2 !== p1) return 'ПИН-коды не совпадают';
           const enc = await encryptWords(words, p2);
           await openWallet(words, ver);
-          Object.assign(enc, { kind: 'pin', pub: TW.utils.bytesToHex(S.keyPair.publicKey), ver, raw: S.raw });
+          Object.assign(enc, { kind: 'pin', len: PIN_NEW, pub: TW.utils.bytesToHex(S.keyPair.publicKey), ver, raw: S.raw });
           try { saveWalletRecord(enc, !!arg.migrate); }
           catch (e) { return 'Браузер не даёт сохранить данные (приватный режим?)'; }
           setAttempts({ n: 0, until: 0 });
@@ -880,6 +906,38 @@ V.setpass = arg => {
       return true;
     }
   });
+};
+
+/* смена ПИН-кода: перешифровываем все кошельки, открывающиеся старым кодом */
+V.changepin = () => {
+  const back = () => render('settings');
+  pinPad({ title: 'Старый ПИН-код', sub: 'Введи текущий код', throttle: true, noBio: true, back,
+    check: async old => {
+      try { (await decryptWords(old)).fill(''); } catch (e) { return false; }
+      pinPad({ title: 'Новый ПИН-код', sub: '6 цифр', len: PIN_NEW, back,
+        check: async p1 => {
+          pinPad({ title: 'Повтори ПИН-код', sub: 'Введи те же 6 цифр ещё раз.', len: PIN_NEW, back,
+            check: async p2 => {
+              if (p2 !== p1) return 'ПИН-коды не совпадают';
+              const w = readWallets();
+              for (const rec of w.list) {
+                if (rec.kind !== 'pin') continue;
+                let words; try { words = await decryptWords(old, rec); } catch (e) { continue; }
+                const enc = await encryptWords(words, p2);
+                // сначала убеждаемся, что новая запись открывается
+                if ((await decryptWords(p2, enc)).join(' ') !== words.join(' ')) return 'Не получилось сменить ПИН-код';
+                words.fill('');
+                Object.assign(rec, enc, { len: PIN_NEW });
+              }
+              try { writeWallets(w); } catch (e) { return 'Браузер не даёт сохранить данные'; }
+              window.NativeApp?.bioClear(); bioDisable();
+              setAttempts({ n: 0, until: 0 }); render('settings'); toast('ПИН-код изменён');
+              return true;
+            } });
+          return true;
+        } });
+      return true;
+    } });
 };
 
 V.unlock = () => {
@@ -899,7 +957,7 @@ V.unlock = () => {
   // старый кошелёк с паролем: один раз входим по паролю и переходим на ПИН
   app.innerHTML = `<div class="view">
     <h1>С возвращением</h1>
-    <p class="muted">Введи старый пароль один раз. После этого вход будет по ПИН-коду из 4 цифр.</p>
+    <p class="muted">Введи старый пароль один раз. После этого вход будет по ПИН-коду из 6 цифр.</p>
     <label class="field"><small class="lbl">Пароль</small><input type="password" id="p" autocomplete="current-password"></label>
     <div class="err" id="err"></div>
     <button class="btn primary" id="b-ok">Открыть</button>
@@ -972,7 +1030,8 @@ V.wallets = async () => {
   $('#b-newwallet').onclick = async () => { S.adding = true; S.newWords = await MN.generateMnemonic(); render('create'); };
   $('#b-impwallet').onclick = () => { S.adding = true; render('import'); };
 };
-V.rename = id => {
+V.rename = (id, from) => {
+  if (typeof id === 'object' && id) ({ id, from } = id);
   const w = readWallets(); const rec = w?.list.find(x => x.id === id); if (!rec) return render('wallets');
   let sticker = rec.sticker || null, color = rec.color || WCOLORS[0];
   app.innerHTML = `<div class="view">
@@ -994,9 +1053,9 @@ V.rename = id => {
     const v = $('#nm').value.trim().slice(0, 24); if (!v) return toast('Введи название');
     const w2 = readWallets(); const r2 = w2.list.find(x => x.id === id);
     if (r2) { r2.name = v; r2.sticker = sticker; r2.color = color; writeWallets(w2); }
-    render('wallets');
+    render(from || 'wallets');
   };
-  $('#b-back').onclick = () => render('wallets');
+  $('#b-back').onclick = () => render(from || 'wallets');
   $('#b-save').onclick = save;
   $('#nm').onkeydown = e => { if (e.key === 'Enter') save(); };
 };
@@ -1023,35 +1082,46 @@ function renderHome() {
   const big = !S.loaded ? '…' : test || !pf.uah ? money(S.balance, 4, 'TON') : money(pf.uah, 2, '₴');
   const sub = !S.loaded ? '' : test ? 'тестовые TON, без стоимости' : `${fmt(S.balance)} TON · $${fmt(pf.usd, 2)}`;
   const ch = S.change24 != null && !test ? `<span class="chg ${S.change24 >= 0 ? 'plus' : 'minus'}">${S.change24 >= 0 ? '+' : '−'}${fmt(Math.abs(S.change24), 2)}% за 24ч</span>` : '';
-  app.innerHTML = `<div class="view">
-    <div class="balance">
-      <div class="bal-top">
-        <button class="wsw" id="b-wsw">${walletAvatar(loadStore(), 24)}${esc(walletName())}${ic('chevDown', 14)}</button>
-        <span class="bal-tools"><button id="b-hide" aria-label="${S.hide ? 'Показать баланс' : 'Скрыть баланс'}">${ic(S.hide ? 'eyeOff' : 'eye', 16)}</button><button id="b-ref" aria-label="Обновить">${ic('refresh', 16)}</button></span>
+  if (S.tab === 'market') S.tab = 'tokens';
+  const main = S.tab === 'tokens';
+  const act = (id, icon, name) => `<button class="act" id="${id}"><b>${ic(icon, 24)}</b>${name}</button>`;
+  const usd = !S.loaded ? '…' : test || !pf.usd ? money(S.balance, 4, 'TON') : money(pf.usd, 2, '$');
+  const under = !S.loaded || test || !pf.uah ? '' : `≈ ${fmt(pf.uah, 2)} ₴`;
+  const own = main ? (S.nfts || []).map((n, i) => [n, i]).filter(([n]) => !isScamNft(n) && nftImg(n)).slice(0, 4) : [];
+  const top = (id, icon, name) => `<button type="button" class="t-ico" id="${id}" aria-label="${name}">${ic(icon, 26)}</button>`;
+  app.innerHTML = `<div class="view mono${main ? '' : ' sub'}">
+    <div class="m-top">
+      <button class="wsw" id="b-wsw">${walletAvatar(loadStore(), 32)}<span>${esc(walletName())}</span>${ic('chevDown', 16)}</button>
+      <span class="t-right">${top('b-link', 'scan', 'Подключить сайт')}${top('b-ref', 'refresh', 'Обновить')}</span>
+    </div>
+    <div class="hero">
+      <div class="balance">
+        <div class="hero-line"><button class="addr-chip" id="b-addr">${esc(short(S.addr))}${ic('copy', 14)}</button><em>${S.ver === 'v5R1' ? 'W5' : esc(VER_NAME[S.ver] || 'TON')}</em></div>
+        <button type="button" class="amt" id="b-hide" aria-label="Скрыть или показать баланс">${S.hide && S.loaded ? '••••' : usd}</button>
+        <div class="fiat">${hid(under)} ${ch}</div>
       </div>
-      <div class="amt">${S.hide && S.loaded ? '••••' : big}</div>
-      <div class="fiat">${hid(sub)}</div>
-      <div class="bal-foot"><button class="addr-chip" id="b-addr">${esc(short(S.addr))}${ic('copy', 14)}</button><small id="ago">${agoText()}</small></div>
+      <div class="actions">${act('b-send', 'up', 'Отправить')}${act('b-recv', 'down', 'Получить')}${act('b-swap', 'updown', 'Обмен')}${act('b-stk', 'stake', 'Стейкинг')}</div>
     </div>
-    <div class="actions">
-      <button class="act primary" id="b-send"><b>${ic('up', 20)}</b>Отправить</button>
-      <button class="act" id="b-recv"><b>${ic('down', 20)}</b>Получить</button>
-      <button class="act" id="b-swap"><b>${ic('swap', 20)}</b>Обмен</button>
-      <button class="act" id="b-set"><b>${ic('settings', 20)}</b>Настройки</button>
-    </div>
-    <div class="tabs">${[['tokens', 'Активы'], ['nft', 'NFT'], ['history', 'История']]
-      .map(([t, n]) => `<button data-t="${t}" class="${S.tab === t ? 'on' : ''}">${n}</button>`).join('')}</div>
-    <div class="list" id="list"></div>
+    <small class="ago" id="ago">${agoText()}</small>
+    ${main ? '' : ''}
+    <section class="panel">${main ? '<header><h3>Активы</h3></header>' : ''}<div class="list" id="list"></div></section>
+    ${main ? `<section class="panel"><header><h3>Операции</h3><button type="button" data-t="history">Все ›</button></header><div class="list" id="ops">${opsPreview()}</div></section>` : ''}
+    ${own.length ? `<button type="button" class="sec" data-t="nft">Коллекции ›</button><div class="coll">${own.map(([n, i]) => `<button type="button" data-own="${i}"><img src="${nftImg(n)}" alt=""><span>${esc(n.metadata?.name || n.dns || 'NFT')}</span></button>`).join('')}</div>` : ''}
   </div>`;
+  $('#b-link').onclick = () => window.NativeApp?.scan ? scanQR(handleScan) : render('tcLink');
+  app.querySelectorAll('[data-own]').forEach(b => b.onclick = () => render('nft', +b.dataset.own));
+  if (main && !test) showApy();
+  app.querySelectorAll('#ops .item.ev').forEach(el => el.onclick = () => render('tx', S.events[+el.dataset.i]));
+  $('#b-stk').onclick = () => openStake();
   $('#b-addr').onclick = () => copy(S.addr, 'Адрес скопирован');
   $('#b-send').onclick = () => { S.draft = null; render('send'); };
   $('#b-recv').onclick = () => render('receive');
-  $('#b-set').onclick = () => render('settings');
   $('#b-swap').onclick = () => { S.swap = null; render('swap'); };
   $('#b-wsw').onclick = () => render('wallets');
   $('#b-hide').onclick = () => { S.hide = !S.hide; try { localStorage.setItem('vxw-hide', S.hide ? '1' : '0'); } catch (e) {} renderHome(); };
   $('#b-ref').onclick = async e => { e.currentTarget.classList.add('spinning'); await refresh(); };
-  app.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { S.tab = b.dataset.t; renderHome(); });
+  app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { S.tab = b.dataset.t; renderHome(); scrollTo(0, 0); });
+  mountDock(S.tab);
   if (S.tab === 'market') S.tab = 'tokens';
   $('#list').innerHTML = S.tab === 'tokens' ? tokensHtml() : S.tab === 'nft' ? nftHtml() : historyHtml();
   if (again) scrollTo(0, y);
@@ -1064,11 +1134,96 @@ function renderHome() {
   if (z) z.onclick = () => { S.hideZero = !S.hideZero; try { localStorage.setItem('vxw-hidezero', S.hideZero ? '1' : '0'); } catch (e) {} renderHome(); };
   app.querySelectorAll('.item.ev').forEach(el => el.onclick = () => render('tx', S.events[+el.dataset.i]));
   app.querySelectorAll('#list [data-nft]').forEach(el => el.onclick = () => render('nft', +el.dataset.nft));
+  const nr = $('#b-nftrecv'); if (nr) nr.onclick = () => $('#b-recv').click();
   const ns = $('#b-nftsend'); if (ns) ns.onclick = () => render('nftPick');
   bindHistoryTools();
 }
 V.home = renderHome;
+function filterEvents() {
+  const q = (S.evQuery || '').trim().toLowerCase();
+  let day = null, any = false;
+  const close = () => { if (day) day.hidden = !any; };
+  document.querySelectorAll('.day, .item.ev').forEach(el => {
+    if (el.classList.contains('day')) { close(); day = el; any = false; return; }
+    el.hidden = !!q && !el.textContent.toLowerCase().includes(q);
+    if (!el.hidden) any = true;
+  });
+  close();
+}
+function opsPreview() {
+  const box = document.createElement('div'), q = S.evQuery, f = S.evFilter;
+  S.evFilter = '';
+  box.innerHTML = historyHtml();
+  S.evFilter = f; S.evQuery = q;
+  const rows = [...box.querySelectorAll('.item.ev')].slice(0, 3);
+  return rows.length ? rows.map(r => r.outerHTML).join('') : `<div class="empty">${S.loaded ? 'Пока нет операций' : 'Загружаю…'}</div>`;
+}
+/* ставка стейкинга рядом с TON */
+async function showApy() {
+  await 0; // список на главной заполняется сразу после вызова
+  try { if (!S.apy) S.apy = (await get('/v2/staking/pool/EQCkWxfyhAkim3g2DjKQQg8T5P4g-Q1-K_jErGcDJZ4i-vqR')).pool.apy; } catch (e) { return; }
+  const name = document.querySelector('#app .keep #list .item .mid b');
+  if (S.apy && name && !name.querySelector('.apy')) name.insertAdjacentHTML('beforeend', `<span class="apy">${fmt(S.apy, 1)}% APY</span>`);
+}
+const DOCK = [['tokens', 'wallet', 'Кошелёк'], ['history', 'clock', 'Операции'], ['nft', 'gem', 'NFT'], ['set', 'settings', 'Ещё']];
+function mountDock(active) {
+  const view = app.querySelector('.view'); if (!view) return;
+  const to = Math.max(0, DOCK.findIndex(d => d[0] === active)), from = S.dockAt ?? to;
+  view.classList.add('has-dock');
+  view.insertAdjacentHTML('beforeend', `<nav class="dock"><div class="pill-nav" style="--at:${from}"><i class="glide"></i>${DOCK.map(([k, i, n], x) => `<button type="button" data-dock="${k}" class="${x === to ? 'on' : ''}">${ic(i, 22)}<span>${n}</span></button>`).join('')}</div></nav>`);
+  const nav = view.querySelector('.pill-nav');
+  if (from !== to) { nav.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => nav.style.setProperty('--at', to))); }
+  S.dockAt = to;
+  nav.querySelectorAll('[data-dock]').forEach(b => b.onclick = () => {
+    const k = b.dataset.dock;
+    if (k === 'set') { S.setPage = ''; render('settings'); } else { S.tab = k; renderHome(); }
+    scrollTo(0, 0);
+  });
+}
+/* фото кошелька: обрезаем в квадрат 192px и храним на устройстве */
+function setPhoto(photo) {
+  const w = readWallets(); const rec = w?.list.find(x => x.id === w.active); if (!rec) return;
+  if (photo) rec.photo = photo; else delete rec.photo;
+  try { writeWallets(w); } catch (e) { return toast('Не получилось сохранить фото'); }
+  render('settings');
+}
+function pickPhoto() {
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = () => {
+    const file = inp.files?.[0]; if (!file) return;
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'), side = Math.min(img.width, img.height);
+      c.width = c.height = 192;
+      c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 192, 192);
+      URL.revokeObjectURL(url); setPhoto(c.toDataURL('image/jpeg', .85));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); toast('Это не картинка'); };
+    img.src = url;
+  };
+  inp.click();
+}
+function openStake() { S.swap = { from: 'TON', to: POPULAR.find(t => t.symbol === 'tsTON').id, amount: '', slip: 0.01, stake: true }; render('swap'); }
+window.appBack = () => {
+  const picker = document.getElementById('picker');
+  if (picker && !picker.hidden) { picker.hidden = true; return true; }
+  if (document.querySelector('#app .spin') && S.view !== 'home') return true; // идёт отправка
+  if (S.view === 'home') {
+    if (S.tab === 'tokens') return false;
+    S.tab = 'tokens'; renderHome(); scrollTo(0, 0); return true;
+  }
+  const b = document.querySelector('#app #b-back, #app .back, #app #b-home, #app #b-no');
+  if (b) { b.click(); return true; }
+  return false;
+};
+function guardScreen() {
+  window.NativeApp?.setSecure?.(!!document.querySelector('#app .pin-view, #app .words, #app textarea#p, #app input#p, #app textarea#words') || ['confirm', 'import', 'create', 'phrase'].includes(S.view));
+}
+new MutationObserver(guardScreen).observe(document.getElementById('app'), { childList: true, subtree: true });
 function bindHistoryTools() {
+  const qi = $('#ev-q');
+  if (qi) { qi.oninput = () => { S.evQuery = qi.value; filterEvents(); }; filterEvents(); }
+  document.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { S.evFilter = b.dataset.f; lastSig = ''; if (S.view === 'asset') render('asset', S.assetId); else renderHome(); });
   const sc = $('#b-scam');
   if (sc) sc.onclick = () => { S.hideScam = !S.hideScam; try { localStorage.setItem('vxw-hidescam', S.hideScam ? '1' : '0'); } catch (e) {} lastSig = ''; if (S.view === 'asset') render('asset', S.assetId); else renderHome(); };
   const mb = $('#b-more');
@@ -1137,17 +1292,36 @@ function nftImg(n, res = '500x500') {
   const pr = (n.previews || []).find(p => p.resolution === res) || (n.previews || [])[0];
   return safeImg(pr?.url);
 }
+/* картинка на кнопке NFT: первая своя NFT, пока их нет — нарисованная */
+function nftThumb() {
+  const own = (S.nfts || []).find(n => !isScamNft(n) && nftImg(n, '100x100'));
+  return own ? `<img class="nft-thumb" src="${nftImg(own, '100x100')}" alt="">`
+    : '<svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M8 9l4 12 4-12M8 9l4-6 4 6"/></svg>';
+}
 function nftHtml() {
   if (!S.loaded) return '<div class="empty">Загружаю…</div>';
-  if (!S.nfts.length) return '<div class="empty">NFT пока нет</div>';
-  return `<div class="list-head"><span>NFT · ${S.nfts.length}</span><button id="b-nftsend">${ic('send', 14)} Отправить NFT</button></div>
+  if (!S.nfts.length) return `<div class="nft-empty">
+    <svg viewBox="0 0 220 170" width="220" height="170" aria-hidden="true">
+      <rect x="34" y="30" width="96" height="116" rx="18" fill="#1c1c1e" stroke="#3a3a3c" transform="rotate(-12 82 88)"/>
+      <rect x="92" y="30" width="96" height="116" rx="18" fill="#1c1c1e" stroke="#3a3a3c" transform="rotate(12 140 88)"/>
+      <rect x="58" y="18" width="104" height="132" rx="20" fill="#2c2c2e" stroke="#48484a"/>
+      <rect x="68" y="28" width="84" height="84" rx="14" fill="#111113"/>
+      <circle cx="130" cy="52" r="9" fill="#fff"/>
+      <path d="M68 100l26-30 20 22 14-14 24 24v-4v0a14 14 0 0 1-14 14H82a14 14 0 0 1-14-12z" fill="#8e8e93"/>
+      <rect x="70" y="122" width="58" height="7" rx="3.5" fill="#fff"/>
+      <rect x="70" y="135" width="36" height="6" rx="3" fill="#636366"/>
+    </svg>
+    <h3>NFT пока нет</h3><p>Здесь появятся твои картинки, подарки и юзернеймы</p>
+    <button type="button" class="btn primary" id="b-nftrecv">Получить NFT</button></div>`;
+  return `<div class="list-head"><span>NFT · ${S.nfts.length}</span></div>
   <div class="nfts">${S.nfts.map((n, i) => {
     if (S.hideScam && isScamNft(n)) return '';
     const img = nftImg(n);
     return `<button class="nft${isScamNft(n) ? ' scam' : ''}" data-nft="${i}">${isScamNft(n) ? `<span class="nft-scam">${SCAM_TAG}</span>` : ''}
       <div class="nft-img">${img ? `<img src="${img}" alt="" loading="lazy">` : ic('image', 24)}</div>
       <b>${esc(n.metadata?.name || n.dns || 'Без названия')}</b><small>${esc(n.collection?.name || 'Без коллекции')}</small></button>`;
-  }).join('')}</div>`;
+  }).join('')}</div>
+  <button type="button" class="btn nft-send" id="b-nftsend">${ic('send', 18)}Отправить NFT</button>`;
 }
 
 /* ---------- NFT: просмотр и отправка ---------- */
@@ -1401,18 +1575,32 @@ V.tcList = () => {
   $('#b-add').onclick = () => render('tcLink');
   app.querySelectorAll('[data-off]').forEach(b => b.onclick = async () => { b.disabled = true; await tcDisconnect(list[+b.dataset.off]); toast('Сайт отключён'); render('tcList'); });
 };
+/* QR: адрес, ссылка на перевод или подключение сайта */
+function scanQR(done) {
+  window.onScan = text => { window.onScan = null; done(String(text).trim()); };
+  NativeApp.scan();
+}
+function handleScan(text) {
+  let site = null; try { site = tcParse(text); } catch (e) {}
+  if (site) { S.tcPending = site; return render('tcConnect'); }
+  const link = text.replace(/^https:\/\/(?:app\.)?tonkeeper\.com\/transfer\//i, 'ton://transfer/');
+  const addr = (link.match(/^ton:\/\/transfer\/([\w-]{48})/i) || [])[1] || link;
+  if (!TW.utils.Address.isValid(addr)) return toast('В этом QR нет адреса TON');
+  if (S.view !== 'send') { S.draft = null; render('send'); }
+  const ta = $('#to'); ta.value = link; ta.dispatchEvent(new Event('input'));
+}
 V.tcLink = () => {
   app.innerHTML = `<div class="view sheet">
     <div class="sheet-head"><button class="round" id="b-back" aria-label="Назад">${ic('back', 18)}</button><h2>Подключить сайт</h2><span></span></div>
     <div class="box addr"><div class="box-main"><small>Ссылка подключения</small><textarea id="lnk" rows="3" autocomplete="off" spellcheck="false" placeholder="https://app.tonkeeper.com/ton-connect?v=2&id=…"></textarea></div>
       <button class="pill" id="b-paste" type="button">Вставить</button></div>
     <p class="muted">На сайте: «Connect Wallet» → Tonkeeper → под QR-кодом «Copy link». Или отсканируй QR-код камерой.</p>
-    ${('BarcodeDetector' in window) ? '<button class="btn" id="b-scan" type="button">Сканировать QR-код</button>' : ''}
+    ${(window.NativeApp?.scan || 'BarcodeDetector' in window) ? '<button class="btn" id="b-scan" type="button">Сканировать QR-код</button>' : ''}
     <div class="err" id="err"></div>
     <div class="sheet-foot"><button class="btn primary" id="b-next">Продолжить</button></div>
   </div>`;
   $('#b-back').onclick = () => render('tcList');
-  const bScan = $('#b-scan'); if (bScan) bScan.onclick = () => render('tcScan');
+  const bScan = $('#b-scan'); if (bScan) bScan.onclick = () => window.NativeApp?.scan ? scanQR(handleScan) : render('tcScan');
   $('#b-paste').onclick = async () => { try { $('#lnk').value = (await navigator.clipboard.readText()).trim(); } catch (e) { toast('Браузер не дал прочитать буфер. Вставь вручную'); } };
   $('#b-next').onclick = () => {
     try { S.tcPending = tcParse($('#lnk').value); render('tcConnect'); }
@@ -1533,9 +1721,17 @@ V.tcTx = () => {
       <div><span>Комиссия сети</span><span id="fee">считаю…</span></div>
       <div><span>Итого спишется</span><span id="total">${fmtAmt(total)} TON</span></div>
     </div>
+    <div id="drain" hidden><div class="note scam-note"><b>Сайт списывает почти весь баланс TON.</b> Подтверждай, только если доверяешь ему.</div>
+    <label class="drain-ok"><input type="checkbox" id="drain-ok"> <span>Да, понимаю</span></label></div>
     <div class="err" id="err"></div>
     <div class="row"><button class="btn" id="b-no">Отклонить</button><button class="btn primary" id="b-yes">Подтвердить</button></div>
   </div>`;
+  let noFunds = false;
+  const drain = total >= S.balance * 0.9;
+  if (drain) {
+    $('#drain').hidden = false; $('#b-yes').disabled = true;
+    $('#drain-ok').onchange = () => { $('#b-yes').disabled = noFunds || !$('#drain-ok').checked; };
+  }
   (async () => {
     try {
       const seqno = await getSeqno();
@@ -1543,7 +1739,7 @@ V.tcTx = () => {
       const { fee } = await emulateBocFee(TW.utils.bytesToBase64(await q0.toBoc(false)), total);
       if (S.view !== 'tcTx') return;
       $('#fee').textContent = `${fmt(fee, 6)} TON`; $('#total').textContent = `${fmtAmt(total + fee)} TON`;
-      if (total + fee > S.balance) { $('#err').textContent = 'Недостаточно TON'; $('#b-yes').disabled = true; }
+      if (total + fee > S.balance) { $('#err').textContent = 'Недостаточно TON'; noFunds = true; $('#b-yes').disabled = true; }
     } catch (e) { if (S.view === 'tcTx') $('#fee').textContent = 'не удалось рассчитать'; }
   })();
   $('#b-no').onclick = () => { q.reply({ error: { code: 300, message: 'Reject Request' } }); S.tcReq = null; toast('Отклонено'); render('home'); };
@@ -1653,16 +1849,27 @@ V.swap = () => {
   st.from = from.id; st.to = to.id;
   const pick = (which, cur) => `<div class="assets">${toks.filter(t => which === 'to' ? t.id !== from.id : true).map(t => `<button type="button" class="asset ${t.id === cur.id ? 'on' : ''}" data-${which}="${esc(t.id)}">
       <span class="ico sm">${t.logo}</span><span><b>${esc(t.symbol)}</b><small>${fmt(t.balance)}</small></span></button>`).join('')}</div>`;
-  app.innerHTML = `<div class="view">
-    <button class="back" id="b-back">${ic('back', 16)}Назад</button>
-    <h2 class="with-mark">${STAR(22)}Обмен</h2>
-    <div class="field"><small class="lbl">Отдаёшь · доступно ${fmt(from.balance, Math.min(from.decimals, 6))} ${esc(from.symbol)} <button type="button" id="b-max">всё</button></small>${pick('from', from)}</div>
-    <label class="field big"><input id="amt" inputmode="decimal" placeholder="0" value="${esc(st.amount)}"></label>
-    <button class="flip" id="b-flip" aria-label="Поменять местами">${ic('updown', 18)}</button>
-    <div class="field"><small class="lbl">Получаешь</small>${pick('to', to)}</div>
-    <div class="quote" id="quote"><div class="q-main">—</div></div>
+  const stake = !!st.stake, unstake = stake && from.id !== 'TON';
+  const title = !stake ? 'Обмен' : unstake ? 'Вывод из стейкинга' : 'Стейкинг';
+  const token = t => `<span class="tok"><span class="ico sm">${t.logo}</span><b>${esc(t.symbol)}</b></span>`;
+  app.innerHTML = `<div class="view swap">
+    <div class="sheet-head"><button class="round" id="b-back" aria-label="Назад">${ic('back', 18)}</button><h2>${title}</h2><span></span></div>
+    ${stake ? `<p class="lead">${unstake ? 'tsTON меняется обратно на TON.' : '1 tsTON стоит дороже 1 TON, поэтому монет выходит меньше, а сумма в деньгах та же. Цена tsTON растёт за счёт наград.'}</p>` : ''}
+    <div class="swap-box">
+      <div class="swap-head"><span>Отдаёшь</span><button type="button" id="b-max">Всё: ${fmt(from.balance, Math.min(from.decimals, 4))}</button></div>
+      <div class="swap-row"><input id="amt" inputmode="decimal" placeholder="0" value="${esc(st.amount)}" aria-label="Сумма">${token(from)}</div>
+      <div class="pct">${[25, 50, 75].map(p => `<button type="button" data-pct="${p}">${p}%</button>`).join('')}</div>
+      ${stake ? '' : pick('from', from)}
+    </div>
+    <button class="flip" id="b-flip" aria-label="Поменять местами">${ic('updown', 20)}</button>
+    <div class="swap-box">
+      <div class="swap-head"><span>Получаешь</span>${token(to)}</div>
+      ${stake ? '' : pick('to', to)}
+      <div class="quote" id="quote"><div class="q-main">Введи сумму</div></div>
+    </div>
+    ${stake && !unstake ? '<div class="swap-box" id="earn" hidden></div>' : ''}
     <div class="err" id="err"></div>
-    <button class="btn primary" id="b-go" disabled>Обменять</button>
+    <button class="btn primary" id="b-go" disabled>${!stake ? 'Обменять' : unstake ? 'Вывести' : 'Застейкать'}</button>
   </div>`;
   let timer, seq = 0;
   const quote = async () => {
@@ -1681,14 +1888,22 @@ V.swap = () => {
       const used = unitsToNum(sim.gas_params.estimated_gas_consumption, 9);
       const dexFee = unitsToNum(sim.fee_units, to.decimals);
       const needTon = (from.id === 'TON' ? +v : 0) + reserve + 0.01;
+      if (st.max && from.id === 'TON') {
+        const fit = Math.floor((S.balance - reserve - 0.01) * 1e4 - 1) / 1e4;
+        if (fit > 0 && (+v > fit || fit - +v > 0.001)) { $('#amt').value = String(fit); return quote(); }
+      }
       $('#quote').innerHTML = `<div class="q-main">≈ ${fmt(got, Math.min(to.decimals, 6))} ${esc(to.symbol)}</div>
         <div class="sum">
+          ${st.stake && from.id === 'TON' ? '<div class="ton-back"><span>Это в TON, если вывести сейчас</span><span id="tonback">считаю…</span></div>' : ''}
           <div><span>Курс</span><span>1 ${esc(from.symbol)} = ${fmt(rate, rate < 1 ? 6 : 4)} ${esc(to.symbol)}</span></div>
           <div><span>Минимум к получению</span><span>${fmt(min, Math.min(to.decimals, 6))} ${esc(to.symbol)}</span></div>
           ${impact > 1 ? `<div><span>Влияние на цену</span><span class="minus-red">${fmt(impact, 2)}%</span></div>` : ''}
           <div><span>Комиссия обмена</span><span>${fmt(Number(sim.fee_percent) * 100, 2)}%</span></div>
           <div><span>Комиссия сети</span><span id="swgas">…</span></div>
         </div>`;
+      if (st.stake && from.id === 'TON') stonSimulate(to, from, String(sim.ask_units), st.slip)
+        .then(back => { if (my === seq && $('#tonback')) $('#tonback').textContent = `≈ ${fmt(unitsToNum(back.ask_units, 9), 4)} TON`; })
+        .catch(() => { if (my === seq && $('#tonback')) $('#tonback').textContent = 'не удалось посчитать'; });
       // точная комиссия сети: эмуляция этого же обмена без подписи
       const dl = Math.floor(Date.now() / 1000) + 15 * 60;
       (from.id === 'TON' || from.wallet ? estimateFee({ kind: 'swap', sim, from, to, deadline: dl, attach: String((from.id === 'TON' ? +v : 0) + reserve) }) : Promise.reject())
@@ -1705,13 +1920,33 @@ V.swap = () => {
       $('#err').textContent = 'Обмен этой пары сейчас недоступен';
     }
   };
-  $('#amt').oninput = () => { clearTimeout(timer); timer = setTimeout(quote, 400); };
+  const earn = async () => {
+    if (!stake || unstake) return;
+    try {
+      if (!S.apy) S.apy = (await get('/v2/staking/pool/EQCkWxfyhAkim3g2DjKQQg8T5P4g-Q1-K_jErGcDJZ4i-vqR')).pool.apy;
+    } catch (e) { return; }
+    const box = $('#earn'); if (!box || !S.apy) return;
+    const typed = +$('#amt').value.replace(',', '.') || 0, n = typed || Math.floor(from.balance);
+    const row = (name, days) => { const g = n * S.apy / 100 * days / 365; return `<div class="earn-row"><span>${name}</span><b>+${fmt(g, 4)} TON${S.rate.uah ? `<small>≈ ${fmt(g * S.rate.uah, 2)} ₴</small>` : ''}</b></div>`; };
+    box.hidden = false;
+    box.innerHTML = `<div class="swap-head"><span>Примерный доход с ${fmt(n, 4)} TON</span><span>${fmt(S.apy, 1)}% в год</span></div>${row('За неделю', 7)}${row('За месяц', 30)}${row('За год', 365)}<p class="muted">Ставка Tonstakers меняется, доход не гарантирован. Комиссии обмена не учтены.</p>`;
+  };
+  earn();
+  $('#amt').addEventListener('input', earn);
+  $('#amt').oninput = () => { st.max = false; clearTimeout(timer); timer = setTimeout(quote, 400); };
   $('#b-back').onclick = () => render('home');
   $('#b-max').onclick = () => {
-    const max = from.id === 'TON' ? Math.max(0, from.balance - 0.35) : from.balance;
+    st.max = true;
+    const max = from.id === 'TON' ? Math.max(0, from.balance - 0.6) : from.balance;
     $('#amt').value = from.id === 'TON' ? String(Math.floor(max * 1e4) / 1e4) : String(from.units ? Number(from.units) / 10 ** from.decimals : 0);
     quote();
   };
+  app.querySelectorAll('[data-pct]').forEach(b => b.onclick = () => {
+    st.max = false;
+    const base = from.id === 'TON' ? Math.max(0, from.balance - 0.6) : from.balance;
+    $('#amt').value = String(Math.floor(base * b.dataset.pct / 100 * 1e4) / 1e4);
+    quote(); earn();
+  });
   $('#b-flip').onclick = () => { [st.from, st.to] = [st.to, st.from]; st.amount = ''; render('swap'); };
   app.querySelectorAll('[data-from]').forEach(b => b.onclick = () => { st.from = b.dataset.from; if (st.to === st.from) st.to = from.id; st.amount = ''; render('swap'); });
   app.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { st.to = b.dataset.to; render('swap'); });
@@ -1755,13 +1990,21 @@ function historyHtml(only, emptyText) {
   if (!S.loaded) return '<div class="empty">Загружаю…</div>';
   const all = S.events.map((e, idx) => [e, idx]).filter(([e]) => !only || only(e));
   const scamCount = all.filter(([e]) => isScamEvent(e)).length;
-  const list = S.hideScam ? all.filter(([e]) => !isScamEvent(e)) : all;
+  const dirOf = e => { const t = e.actions?.[0]?.TonTransfer || e.actions?.[0]?.JettonTransfer; return !t ? '' : (t.recipient?.address || '').toLowerCase() === S.raw ? 'in' : 'out'; };
+  const f = S.evFilter || '';
+  const list = (S.hideScam ? all.filter(([e]) => !isScamEvent(e)) : all).filter(([e]) => !f || dirOf(e) === f);
+  const chips = all.length ? `<div class="ev-filter">${[['', 'Все'], ['in', 'Получено'], ['out', 'Отправлено']].map(([k, n]) => `<button type="button" class="chip-btn${f === k ? ' on' : ''}" data-f="${k}">${n}</button>`).join('')}</div>` : '';
   const head = `<div class="list-head"><span>Операции</span><span class="head-tools">${S.events.length ? '<button id="b-export">CSV</button>' : ''}${scamCount || S.hideScam ? `<button id="b-scam">${S.hideScam ? `Показать скам${scamCount ? ' · ' + scamCount : ''}` : 'Скрыть скам'}</button>` : ''}</span></div>`;
   const more = S.evMore ? `<button class="btn more" id="b-more">${S.evLoading ? 'Загружаю…' : 'Показать ещё'}</button>` : '';
-  if (!list.length) return head + `<div class="empty">${emptyText || 'Пока нет операций. Нажми «Получить», чтобы пополнить кошелёк'}</div>` + more;
-  return head + list.map(([e, idx]) => {
+  if (!list.length) return head + chips + `<div class="empty">${f ? 'Таких операций нет' : emptyText || 'Пока нет операций. Нажми «Получить», чтобы пополнить кошелёк'}</div>` + more;
+  let lastDay = '';
+  const search = `<input class="ev-search" id="ev-q" placeholder="Поиск: имя, адрес, сумма, комментарий" value="${esc(S.evQuery || '')}" autocomplete="off">`;
+  return head + search + chips + list.map(([e, idx]) => {
     const a = e.actions?.[0]; if (!a) return '';
-    const when = new Date(e.timestamp * 1000).toLocaleString(numLocale(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const date = new Date(e.timestamp * 1000);
+    const when = date.toLocaleTimeString(numLocale(), { hour: '2-digit', minute: '2-digit' });
+    const day = dayLabel(date), dayHead = day !== lastDay ? `<h3 class="day">${day}</h3>` : '';
+    lastDay = day;
     const pend = e.in_progress ? ' · в обработке' : '';
     const fail = a.status !== 'ok' ? ' · ошибка' : '';
     let title = a.simple_preview?.name || a.type, sub = a.simple_preview?.description || '', amount = '', cls = '', dir = ic('activity');
@@ -1775,15 +2018,21 @@ function historyHtml(only, emptyText) {
       const sym = a.TonTransfer ? 'TON' : (t.jetton?.symbol || '');
       title = incoming ? 'Получено' : 'Отправлено'; dir = incoming ? ic('down') : ic('up'); cls = incoming ? 'plus' : 'minus';
       amount = `${incoming ? '+' : '−'}${fmtAmt(val, a.TonTransfer ? 9 : (t.jetton?.decimals ?? 9))} ${esc(sym)}`;
-      sub = (incoming ? 'от ' : 'кому ') + otherAddr + (t.comment ? ' · «' + t.comment + '»' : '');
+      sub = otherAddr;
     }
     const scam = isScamEvent(e);
-    return `<div class="item ev${scam ? ' scam' : ''}" data-i="${idx}"><div class="ico ${cls === 'plus' ? 'in' : cls === 'minus' ? 'out' : ''}">${dir}</div>
-      <div class="mid"><b>${esc(title)}${esc(pend + fail)}${scam ? SCAM_TAG : ''}</b><small>${esc(sub)}</small></div>
+    return dayHead + `<div class="item ev${scam ? ' scam' : ''}" data-i="${idx}"><div class="ico ${cls === 'plus' ? 'in' : cls === 'minus' ? 'out' : ''}">${dir}</div>
+      <div class="mid"><b>${esc(title)}${esc(pend + fail)}${scam ? SCAM_TAG : ''}</b><small>${esc(sub)}</small>${t?.comment && !scam ? `<em class="bubble">${esc(t.comment)}</em>` : ''}</div>
       <div class="right"><span class="${cls}">${S.hide ? '••••' : amount}</span><small>${esc(when)}</small></div></div>`;
   }).join('') + more;
 }
 
+function dayLabel(d) {
+  const now = new Date(), y = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+  if (d.toDateString() === now.toDateString()) return lang() === 'en' ? 'Today' : 'Сегодня';
+  if (d.toDateString() === y.toDateString()) return lang() === 'en' ? 'Yesterday' : 'Вчера';
+  return d.toLocaleDateString(numLocale(), { day: 'numeric', month: 'long', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
+}
 function friendly(raw, bounce) {
   try { return new TW.utils.Address(raw).toString(true, true, bounce, S.net === 'testnet'); } catch (e) { return raw; }
 }
@@ -1856,6 +2105,28 @@ V.tx = e => {
   if (again) again.onclick = () => { S.draft = { asset: a.JettonTransfer ? t.jetton?.address : 'TON', to: otherAddr }; render('send'); };
 };
 
+/* все, кому уже отправляли, и адресная книга */
+function knownRecipients() {
+  const out = [];
+  for (const e of S.events) {
+    const a = e.actions?.[0], t = a && (a.TonTransfer || a.JettonTransfer);
+    if (t?.recipient?.address && !isScamEvent(e) && (t.sender?.address || '').toLowerCase() === S.raw) out.push(t.recipient.address.toLowerCase());
+  }
+  for (const c of contacts()) { try { out.push(new TW.utils.Address(c.addr).toString(false).toLowerCase()); } catch (e) {} }
+  return out;
+}
+/* подмена адреса: совпадают края, а середина другая */
+function similarTo(A) {
+  const known = knownRecipients(), raw = A.toString(false).toLowerCase();
+  if (known.includes(raw)) return '';
+  const f = friendly(raw, false);
+  for (const k of known) {
+    const g = friendly(k, false);
+    if (f.slice(-5) === g.slice(-5) || (f.slice(-3) === g.slice(-3) && f.slice(2, 5) === g.slice(2, 5))) return g;
+  }
+  return '';
+}
+
 /* недавние получатели — из истории исходящих */
 function recents() {
   const seen = new Set(), out = [];
@@ -1872,14 +2143,18 @@ function recents() {
 /* ---------- адресная книга (имена получателей, только на этом устройстве) ---------- */
 function contacts() { try { return JSON.parse(localStorage.getItem('vxw-contacts')) || []; } catch (e) { return []; } }
 function contactName(addr) { return (contacts().find(c => c.addr === addr) || {}).name; }
-function saveContact(addr, name) {
-  const l = contacts().filter(c => c.addr !== addr); l.unshift({ addr, name: String(name).slice(0, 24) });
+const rawAddr = a => { try { return new TW.utils.Address(a).toString(false).toLowerCase(); } catch (e) { return a; } };
+function findContact(addr) { const r = rawAddr(addr); return contacts().find(c => rawAddr(c.addr) === r); }
+function saveContact(addr, name, fav) {
+  const old = findContact(addr), l = contacts().filter(c => rawAddr(c.addr) !== rawAddr(addr));
+  l.unshift({ addr, name: String(name).slice(0, 24), fav: fav ?? !!old?.fav });
+  l.sort((a, b) => !!b.fav - !!a.fav);
   try { localStorage.setItem('vxw-contacts', JSON.stringify(l.slice(0, 30))); } catch (e) {}
 }
 /* выбор получателя: сначала сохранённые контакты, затем недавние */
 function sendPickList() {
   const out = [], seen = new Set();
-  for (const c of contacts()) { if (seen.has(c.addr)) continue; seen.add(c.addr); out.push(c); if (out.length >= 6) return out; }
+  for (const c of contacts().sort((a, b) => !!b.fav - !!a.fav)) { if (seen.has(c.addr)) continue; seen.add(c.addr); out.push(c); if (out.length >= 6) return out; }
   for (const r of recents()) { if (seen.has(r.addr)) continue; seen.add(r.addr); out.push({ addr: r.addr, name: contactName(r.addr) || r.name }); if (out.length >= 6) break; }
   return out;
 }
@@ -2025,7 +2300,9 @@ V.send = preset => {
   const list = assets();
   const cur = list.find(x => x.id === d.asset) || list[0];
   const px = priceUsd(cur);
-  let fiat = !!d.fiat && px > 0;
+  const uahK = S.rate.usd && S.rate.uah ? S.rate.uah / S.rate.usd : 0;
+  let fiat = px > 0 ? d.fiat || '' : '';
+  const unit = () => fiat === 'UAH' ? px * uahK : px;
   app.innerHTML = `<div class="view sheet">
     <div class="sheet-head">
       <button class="round" id="b-back" aria-label="Назад">${ic('back', 18)}</button>
@@ -2034,13 +2311,15 @@ V.send = preset => {
     </div>
     <div class="box addr">
       <div class="box-main"><small>Адрес</small><textarea id="to" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="UQ…, EQ… или имя.ton">${esc(d.to || '')}</textarea></div>
-      ${('BarcodeDetector' in window) ? '<button class="pill" id="b-scanto" type="button">QR</button>' : ''}
+      ${(!window.NativeApp?.scan && 'BarcodeDetector' in window) ? '<button class="pill" id="b-scanto" type="button">QR</button>' : ''}
       <button class="pill" id="b-paste" type="button">Вставить</button>
+      ${window.NativeApp?.scan ? `<button class="round qr" id="b-qr" type="button" aria-label="Сканировать QR">${ic('scan', 20)}</button>` : ''}
     </div>
-    ${sendPickList().length ? `<div class="recents">${sendPickList().map(r => `<button type="button" class="chip-btn" data-to="${esc(r.addr)}">${esc(r.name)}</button>`).join('')}</div>` : ''}
+    <div id="fav"></div>
+    ${sendPickList().length ? `<div class="recents">${sendPickList().map(r => `<button type="button" class="chip-btn${r.fav ? ' fav' : ''}" data-to="${esc(r.addr)}">${r.fav ? '★ ' : ''}${esc(r.name)}</button>`).join('')}</div>` : ''}
     <div class="box amount">
       <div class="box-main"><small>Сумма</small><input id="amt" inputmode="decimal" placeholder="0" value="${esc(d.amountInput || d.amount || '')}"></div>
-      <button class="asset-pill" id="b-asset" type="button"><span class="ico sm">${assetLogo(cur)}</span><b>${esc(fiat ? 'USD' : cur.symbol)}</b>${ic('chevDown', 16)}</button>
+      <button class="asset-pill" id="b-asset" type="button"><span class="ico sm">${assetLogo(cur)}</span><b>${esc(fiat || cur.symbol)}</b>${ic('chevDown', 16)}</button>
     </div>
     <div class="under">
       <button type="button" class="conv" id="b-conv" ${px ? '' : 'disabled'}><span id="conv">—</span>${px ? ic('updown', 14) : ''}</button>
@@ -2055,20 +2334,58 @@ V.send = preset => {
         <div class="mid"><b>${esc(x.name || x.symbol)}</b><small>${esc(x.symbol)}</small></div><div class="right">${fmt(x.balance, 4)}</div></button>`).join('')}
     </div></div>
   </div>`;
-  let all = !!d.all;
   const ta = $('#to');
   const grow = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
-  grow(); ta.oninput = () => { grow(); check(); };
+  const fromLink = () => {
+    const m = ta.value.trim().match(/^ton:\/\/transfer\/([\w-]{48})(?:\?(.*))?$/i);
+    if (!m) return;
+    const q = new URLSearchParams(m[2] || ''), a = q.get('amount'), text = q.get('text');
+    ta.value = m[1];
+    if (cur.id === 'TON' && /^\d+$/.test(a || '')) { fiat = ''; $('#b-asset b').textContent = cur.symbol; $('#amt').value = String(Number(a) / 1e9); }
+    if (text) $('#cmt').value = text.slice(0, 120);
+  };
+  const fromDomain = () => {
+    const name = ta.value.trim().toLowerCase();
+    clearTimeout(S.dnsTimer);
+    if (!/^[a-z0-9-]{4,126}\.ton$/.test(name) || S.net === 'testnet') return;
+    S.dnsTimer = setTimeout(async () => {
+      let raw = '';
+      try { raw = (await get(`/v2/dns/${encodeURIComponent(name)}/resolve`)).wallet?.address || ''; } catch (e) {}
+      if (!ta.isConnected || ta.value.trim().toLowerCase() !== name) return;
+      if (!raw) { $('#err').textContent = `${name}: адрес не найден`; return; }
+      ta.value = friendly(raw, false); grow(); check(); toast(`${name} найден, проверь адрес`);
+    }, 700);
+  };
+  grow(); ta.oninput = () => { fromLink(); fromDomain(); grow(); check(); };
+  // звёздочка «в избранное» под адресом
+  let favShown = null;
+  const favRow = () => {
+    const addr = $('#to').value.trim(), ok = TW.utils.Address.isValid(addr), c = ok ? findContact(addr) : null;
+    const key = ok ? addr + !!c?.fav : '';
+    if (key === favShown) return;
+    favShown = key;
+    $('#fav').innerHTML = ok ? `<button type="button" class="fav-btn${c?.fav ? ' on' : ''}" id="b-fav">${c?.fav ? '★ В избранном' : '☆ В избранное'}</button>` : '';
+    if (!ok) return;
+    $('#b-fav').onclick = () => {
+      if (c?.fav) { saveContact(c.addr, c.name, false); return redraw(); }
+      $('#fav').innerHTML = `<div class="fav-edit"><input id="fav-name" maxlength="24" placeholder="Имя получателя" value="${esc(c?.name || '')}"><button type="button" class="pill" id="fav-ok">Сохранить</button></div>`;
+      $('#fav-name').focus();
+      $('#fav-ok').onclick = () => { const n = $('#fav-name').value.trim(); if (!n) return toast('Введи название'); saveContact(c?.addr || addr, n, true); redraw(); };
+    };
+  };
+  const redraw = () => { S.draft = { ...keep(), asset: cur.id }; V.send(); };
+  const qr = $('#b-qr'); if (qr) qr.onclick = () => scanQR(handleScan);
   // сумма в токенах из поля ввода (поле может быть в USD)
   const tokenAmount = () => {
     const raw = $('#amt').value.trim().replace(',', '.');
     if (!raw || !(+raw > 0)) return '';
     if (!fiat) return raw;
-    const t = +raw / px; return String(Math.floor(t * 10 ** Math.min(cur.decimals, 9)) / 10 ** Math.min(cur.decimals, 9));
+    const t = +raw / unit(); return String(Math.floor(t * 10 ** Math.min(cur.decimals, 9)) / 10 ** Math.min(cur.decimals, 9));
   };
   const check = () => {
     const amt = tokenAmount(), n = +amt || 0;
-    $('#conv').textContent = !px ? '' : fiat ? `${fmt(n, 6)} ${cur.symbol}` : `USD ${fmt(n * px, 2)}`;
+    $('#conv').textContent = !px ? '' : fiat ? `${fmt(n, 6)} ${cur.symbol}` : uahK ? `≈ ${fmt(n * px * uahK, 2)} ₴ · $${fmt(n * px, 2)}` : `≈ $${fmt(n * px, 2)}`;
+    favRow();
     const left = Math.max(0, cur.balance - n);
     $('#left').textContent = `Останется: ${fmt(left, 6)} ${cur.symbol}`;
     $('#left').classList.toggle('over', n > cur.balance);
@@ -2079,27 +2396,28 @@ V.send = preset => {
     $('#b-next').disabled = !(okTo && n > 0 && n <= cur.balance && !tooSmall);
   };
   const keep = () => ({ to: $('#to').value.trim(), amountInput: $('#amt').value.trim(), comment: $('#cmt').value, fiat });
-  $('#amt').oninput = () => { all = false; check(); };
+  $('#amt').oninput = () => { check(); };
   $('#b-back').onclick = () => { S.draft = null; render('home'); };
   $('#b-close').onclick = () => { S.draft = null; render('home'); };
   app.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { ta.value = b.dataset.to; grow(); check(); $('#amt').focus(); });
-  $('#b-paste').onclick = async () => { try { ta.value = (await navigator.clipboard.readText()).trim(); grow(); check(); } catch (e) { toast('Браузер не дал прочитать буфер. Вставь вручную'); } };
+  $('#b-paste').onclick = async () => { try { ta.value = (await navigator.clipboard.readText()).trim(); fromLink(); fromDomain(); grow(); check(); } catch (e) { toast('Браузер не дал прочитать буфер. Вставь вручную'); } };
   { const bsc = $('#b-scanto'); if (bsc) bsc.onclick = () => { S.draft = Object.assign({}, keep(), { asset: cur.id }); render('scanTo'); }; }
   $('#b-asset').onclick = () => { $('#picker').hidden = false; };
   $('#b-pclose').onclick = () => { $('#picker').hidden = true; };
-  app.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { S.draft = { ...keep(), amountInput: '', fiat: false, asset: b.dataset.pick }; V.send(); });
+  app.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { S.draft = { ...keep(), amountInput: '', fiat: '', asset: b.dataset.pick }; V.send(); });
   $('#b-conv').onclick = () => {
     if (!px) return;
     const t = tokenAmount();
-    fiat = !fiat;
-    $('#amt').value = !t ? '' : fiat ? String(Math.round(+t * px * 100) / 100) : t;
-    $('#b-asset b').textContent = fiat ? 'USD' : cur.symbol;
+    // по кругу: токен → гривны → доллары
+    fiat = !fiat ? (uahK ? 'UAH' : 'USD') : fiat === 'UAH' ? 'USD' : '';
+    $('#amt').value = !t ? '' : fiat ? String(Math.round(+t * unit() * 100) / 100) : t;
+    $('#b-asset b').textContent = fiat || cur.symbol;
     check();
   };
   $('#b-max').onclick = () => {
     const max = cur.id === 'TON' ? cur.balance : (cur.units ? Number(cur.units) / 10 ** cur.decimals : 0);
-    fiat = false; $('#b-asset b').textContent = cur.symbol;
-    $('#amt').value = String(max); all = cur.id === 'TON'; check();
+    fiat = ''; $('#b-asset b').textContent = cur.symbol;
+    $('#amt').value = String(max); check();
   };
   check();
   $('#b-next').onclick = async () => {
@@ -2135,7 +2453,9 @@ V.send = preset => {
     // неактивному кошельку отправляем без возврата, иначе TON отскочит и комиссия пропадёт
     if (cur.id === 'TON' && inactive && A.isUserFriendly && A.isBounceable) dest = A.toString(true, true, false, S.net === 'testnet');
     S.draft = { asset: cur.id, symbol: cur.symbol, to: dest, shown: shownName || to, inactive, scamTo, amount, amountInput: $('#amt').value.trim(), fiat, comment,
-      all: all && cur.id === 'TON' && Number(amount) === cur.balance };
+      all: cur.id === 'TON' && Number(amount) === cur.balance,
+      similar: similarTo(A), fresh: !knownRecipients().includes(A.toString(false).toLowerCase()),
+      drain: cur.id === 'TON' ? Number(amount) === cur.balance : toUnits(amount, cur.decimals).eq(new TW.utils.BN(cur.units)) };
     render('confirmSend');
   };
 };
@@ -2162,11 +2482,19 @@ V.confirmSend = () => {
 
     </div>
     <div class="note">Переводы в блокчейне <b>нельзя отменить</b>. Проверь адрес ещё раз.</div>
+    ${d.similar ? `<div class="note scam-note"><b>Адрес похож на знакомый, но это другой.</b> Знакомый: ${esc(d.similar)}</div>
+    <label class="drain-ok"><input type="checkbox" id="sim-ok"> <span>Адрес проверен полностью</span></label>` : d.fresh ? '<div class="note">Ты ещё не отправлял(а) на этот адрес.</div>' : ''}
+    ${d.drain ? `<div class="note scam-note"><b>Списывается весь баланс ${esc(d.symbol)}.</b> После перевода на кошельке ничего не останется.</div>
+    <label class="drain-ok"><input type="checkbox" id="drain-ok"> <span>Да, отправить всё</span></label>` : ''}
     <div class="err" id="err"></div>
-    <button class="btn primary" id="b-go">Отправить ${esc(d.amount)} ${esc(d.symbol)}</button>
+    <button class="btn primary" id="b-go" ${d.drain || d.similar ? 'disabled' : ''}>Отправить ${esc(d.amount)} ${esc(d.symbol)}</button>
     ${contactName(d.to) ? `<p class="muted">В адресной книге: ${esc(contactName(d.to))}</p>` : '<button class="btn" id="b-save">☆ Сохранить получателя</button>'}
   </div>`;
   $('#b-back').onclick = () => render('send');
+  let noFunds = false;
+  const boxes = ['#drain-ok', '#sim-ok'].map(q => $(q)).filter(Boolean);
+  const gate = () => { $('#b-go').disabled = noFunds || boxes.some(b => !b.checked); };
+  boxes.forEach(b => b.onchange = gate);
   const bSave = $('#b-save');
   if (bSave) bSave.onclick = () => {
     bSave.outerHTML = `<label class="field"><small class="lbl">Имя получателя</small><input id="cname" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Например, Биржа"></label><button class="btn" id="b-save2">Сохранить в книгу</button>`;
@@ -2180,7 +2508,7 @@ V.confirmSend = () => {
     else if (isTon) $('#total').textContent = `${fmt(+d.amount + fee, 6)} TON${uah(+d.amount + fee)}`;
     else $('#total').textContent = `${esc(d.amount)} ${d.symbol} + ${fmt(fee, 6)} TON`;
     const need = isTon ? (d.all ? fee : +d.amount + fee) : Math.max(fee, +JETTON_GAS);
-    if (need > S.balance) { $('#err').textContent = 'С учётом комиссии не хватает TON. Уменьши сумму или нажми «всё».'; $('#b-go').disabled = true; }
+    if (need > S.balance) { $('#err').textContent = 'С учётом комиссии не хватает TON. Уменьши сумму или нажми «всё».'; noFunds = true; $('#b-go').disabled = true; }
   }).catch(() => { if (S.view === 'confirmSend') { $('#fee').textContent = 'не удалось рассчитать, будет списана только плата сети'; $('#total').textContent = `${esc(d.amount)} ${esc(d.symbol)} + плата сети`; } });
   $('#b-go').onclick = () => pinPad({
     title: 'Подтверди перевод', sub: `${d.amount} ${d.symbol} → ${short(d.to)}`, throttle: true,
@@ -2242,8 +2570,16 @@ async function sendNow(secretKey) {
     app.innerHTML = `<div class="view status"><div class="big ${done ? 'ok-state' : ''}">${ic(done ? 'check' : 'clock', 36)}</div>
       <h2>${done ? (d.kind === 'swap' ? 'Обмен отправлен' : 'Отправлено') : 'Перевод отправлен в сеть'}</h2>
       <p class="muted">${done ? (d.doneText ? esc(d.doneText) : `${esc(d.amount)} ${esc(d.symbol)} ушли на ${esc(short(d.shown || d.to))}`) : 'Подтверждение задерживается. Проверь историю через минуту'}</p>
+      ${done && !d.kind ? '<button class="btn" id="b-share">Поделиться</button>' : ''}
       <button class="btn primary" id="b-home">К кошельку</button></div>`;
     $('#b-home').onclick = () => { render('home'); refresh(); setTimeout(refresh, 12000); };
+    const share = $('#b-share');
+    if (share) share.onclick = () => {
+      const text = `Отправлено ${d.amount} ${d.symbol}\nКому: ${d.shown || d.to}\n${new Date().toLocaleString(numLocale())}\nStarlify Wallet`;
+      if (window.NativeApp?.share) NativeApp.share(text);
+      else if (navigator.share) navigator.share({ text }).catch(() => {});
+      else copy(text, 'Скопировано');
+    };
   } catch (e) {
     app.innerHTML = `<div class="view status"><div class="big fail">${ic('x', 36)}</div><h2>Не получилось</h2>
       <p class="muted">${esc(e.message || e)}</p><button class="btn primary" id="b-back">Назад</button></div>`;
@@ -2254,13 +2590,17 @@ async function sendNow(secretKey) {
 V.settings = () => {
   app.innerHTML = `<div class="view">
     <button class="back" id="b-back">${ic('back', 16)}Назад</button>
-    <h2>Настройки</h2>
-    <div class="list">
+    <div class="profile">${walletAvatar(loadStore(), 92)}<button type="button" class="name-pill" id="b-name"><span>${esc(walletName())}</span>${ic('edit', 18)}</button></div>
+    <div class="list group">
       <button class="setting" id="b-tc"><span>Подключённые сайты</span><span class="setting-val">${tcSessions().length || ''}${ic('chev', 16)}</span></button>
       <button class="setting" id="b-wallets"><span>Кошельки</span><span class="setting-val">${esc(walletName())}${ic('chev', 16)}</span></button>
       <button class="setting" id="b-book"><span>Адресная книга</span><span class="setting-val">${contacts().length || ''}${ic('chev', 16)}</span></button>
+      <button class="setting" id="b-stake"><span>Стейкинг TON (обмен на tsTON)</span>${ic('chev', 16)}</button>
+      ${window.NativeApp?.bioAvailable() ? `<button class="setting" id="b-bio"><span>Вход по отпечатку</span><span class="switch ${NativeApp.bioEnabled() ? 'on' : ''}"></span></button>` : ''}
+      ${window.NativeApp ? `<button class="setting" id="b-notify"><span>Уведомления о поступлениях</span><span class="switch ${NativeApp.notifyEnabled() ? 'on' : ''}"></span></button>` : ''}
+      <button class="setting" id="b-pin"><span>Сменить ПИН-код</span>${ic('chev', 16)}</button>
       <button class="setting" id="b-lock"><span>Авто-блокировка</span><span class="setting-val">${lockLabel()}${ic('chev', 16)}</span></button>
-      <button class="setting" id="b-bio"><span>Вход по отпечатку / Face ID</span><span class="switch ${bioEnabled() ? 'on' : ''}"></span></button>
+      ${window.NativeApp ? '' : `<button class="setting" id="b-webbio"><span>Вход по отпечатку / Face ID</span><span class="switch ${bioEnabled() ? 'on' : ''}"></span></button>`}
       <button class="setting" id="b-hidescam"><span>Скрывать скам</span><span class="switch ${S.hideScam ? 'on' : ''}"></span></button>
       <button class="setting" id="b-theme"><span>Оформление</span><span class="setting-val">${S.theme === 'gray' ? 'Серое' : 'Стандартное'}${ic('chev', 16)}</span></button>
       <button class="setting" id="b-lang"><span>Язык</span><span class="setting-val">${lang() === 'en' ? 'English' : 'Русский'}${ic('chev', 16)}</span></button>
@@ -2272,6 +2612,57 @@ V.settings = () => {
   $('#b-back').onclick = () => render('home');
   $('#b-phrase').onclick = () => render('phrase');
   $('#b-wallets').onclick = () => render('wallets');
+  $('#b-pin').onclick = () => render('changepin');
+  const list = app.querySelector('.list.group'), view = list.parentElement;
+  const page = S.setPage || '';
+  const PAGES = { data: ['Мои данные', 'layers', ['b-wallets', 'b-book', 'b-tc', 'b-phrase']], sec: ['Безопасность', 'key', ['b-pin', 'b-bio', 'b-webbio', 'b-lock', 'b-notify', 'b-hidescam']], app: ['Настройки приложения', 'settings', ['b-theme', 'b-lang']] };
+  const row = (id, icon, name) => `<button class="setting" id="${id}"><i class="s-ico">${ic(icon, 22)}</i><span>${name}</span></button>`;
+  const card = html => { const d = document.createElement('div'); d.className = 'list group'; d.innerHTML = html; list.before(d); return d; };
+  const icons = { 'b-wallets': 'layers', 'b-book': 'edit', 'b-tc': 'link', 'b-phrase': 'key', 'b-pin': 'key', 'b-bio': 'check', 'b-webbio': 'check', 'b-lock': 'clock', 'b-notify': 'activity', 'b-hidescam': 'eyeOff', 'b-theme': 'image', 'b-lang': 'refresh' };
+  for (const [id, n] of Object.entries(icons)) document.getElementById(id)?.insertAdjacentHTML('afterbegin', `<i class="s-ico">${ic(n, 22)}</i>`);
+  view.classList.add('prof');
+  if (page) {
+    const box = card('');
+    for (const id of PAGES[page][2]) { const el = document.getElementById(id); if (el) box.append(el); }
+    view.querySelector('.profile').innerHTML = `<h2>${PAGES[page][0]}</h2>`;
+  } else {
+    card(Object.entries(PAGES).map(([k, p]) => row('pg-' + k, p[1], p[0])).join(''));
+    card(row('b-locknow', 'key', 'Заблокировать'));
+    card('').append($('#b-del'));
+    $('#b-del').innerHTML = `<i class="s-ico">${ic('x', 22)}</i><span>Удалить кошелёк</span>`;
+    list.insertAdjacentHTML('beforebegin', '<p class="version">Версия 1.0 · Starlify Wallet</p>');
+  }
+  list.hidden = true;
+  if (!$('#b-del')) list.insertAdjacentHTML('beforeend', '<button id="b-del"></button>');
+  view.querySelector('p.muted')?.remove();
+  $('#b-back').innerHTML = ic(page ? 'back' : 'x', 26);
+  $('#b-back').setAttribute('aria-label', 'Назад');
+  $('#b-back').onclick = () => { if (page) { S.setPage = ''; render('settings'); } else render('home'); };
+  for (const k of Object.keys(PAGES)) { const b = $('#pg-' + k); if (b) b.onclick = () => { S.setPage = k; render('settings'); scrollTo(0, 0); }; }
+  if ($('#b-locknow')) $('#b-locknow').onclick = lock;
+  if (!page) {
+    const prof = view.querySelector('.profile'), has = !!loadStore()?.photo;
+    prof.firstElementChild.insertAdjacentHTML('beforebegin', '<button type="button" class="ava" id="b-photo" aria-label="Выбрать фото"></button>');
+    $('#b-photo').append($('#b-photo').nextElementSibling);
+    $('#b-photo').onclick = pickPhoto;
+    $('#b-photo').insertAdjacentHTML('afterend', `<div class="ava-tools"><button type="button" id="b-photo2">${has ? 'Сменить фото' : 'Поставить фото'}</button>${has ? '<button type="button" id="b-nophoto">Убрать</button>' : ''}</div>`);
+    $('#b-photo2').onclick = pickPhoto;
+    $('#b-name').onclick = () => render('rename', { id: readWallets().active, from: 'settings' });
+    if (has) $('#b-nophoto').onclick = () => setPhoto('');
+    mountDock('set');
+  }
+  const bio = $('#b-bio');
+  if (bio) bio.onclick = () => {
+    if (NativeApp.bioEnabled()) { NativeApp.bioClear(); return render('settings'); }
+    pinPad({ title: 'Включить отпечаток', sub: 'Введи ПИН-код', throttle: true, noBio: true, back: () => render('settings'),
+      check: async pin => {
+        try { (await decryptWords(pin)).fill(''); } catch (e) { return false; }
+        window.onBio = ok => { toast(ok ? 'Отпечаток включён' : 'Не получилось включить отпечаток'); render('settings'); };
+        NativeApp.bioSave(pin); return true;
+      } });
+  };
+  const nt = $('#b-notify');
+  if (nt) nt.onclick = () => { NativeApp.setNotify(NativeApp.notifyEnabled() ? '' : S.raw); render('settings'); };
   $('#b-book').onclick = () => render('book');
   $('#b-lock').onclick = () => {
     const next = LOCK_OPTS[(LOCK_OPTS.indexOf(lockMin()) + 1) % LOCK_OPTS.length];
@@ -2279,7 +2670,7 @@ V.settings = () => {
     bumpIdle(); render('settings');
   };
   $('#b-tc').onclick = () => render('tcList');
-  $('#b-bio').onclick = async () => {
+  const webBio = $('#b-webbio'); if (webBio) webBio.onclick = async () => {
     if (bioEnabled()) { bioDisable(); toast('Вход по отпечатку выключен'); render('settings'); return; }
     if (!(await bioSupported())) { toast('Это устройство не поддерживает вход по отпечатку'); return; }
     pinPad({
