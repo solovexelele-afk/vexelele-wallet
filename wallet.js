@@ -58,6 +58,7 @@ const I18N = {
   'Подключить сайт': 'Connect site', 'Подключённые сайты': 'Connected sites', 'Пока ни одного сайта': 'No sites yet',
   'Ссылка подключения': 'Connection link', 'Сканировать QR-код': 'Scan QR code', 'Сканировать QR': 'Scan QR',
   'Наведи камеру на QR-код подключения на сайте': 'Point the camera at the connection QR code on the site',
+  'Это тестовый счёт. Переключи кошелёк в тестовую сеть в настройках и открой ссылку снова': 'This is a test invoice. Switch the wallet to testnet in settings and open the link again',
   'Загружаю счёт…': 'Loading invoice…', 'Счёт уже оплачен': 'Invoice already paid', 'Срок счёта истёк': 'Invoice expired', 'Платёж уже отправлен': 'Payment already sent', 'Подтверждение сети занимает до минуты': 'Network confirmation takes up to a minute', 'Счёт Starlify Pay': 'Starlify Pay invoice', 'Продавец': 'Seller', 'Кому': 'To', 'Комиссия сервиса (входит в сумму)': 'Service fee (included)', 'На комиссию сети': 'Network fee', 'Подтверди оплату': 'Confirm payment', 'Оплата отправлена': 'Payment sent', 'Продавец получит подтверждение примерно через минуту': 'The seller will get confirmation in about a minute', 'Не удалось открыть счёт. Проверь интернет и попробуй ещё раз': 'Could not open the invoice. Check your connection and try again', 'Счета оплачиваются только в основной сети': 'Invoices are paid on mainnet only', 'Не хватает TON на комиссию сети': 'Not enough TON for the network fee',
   'Подключить': 'Connect', 'Подтверждение': 'Confirmation', 'Сайт': 'Site', 'Сайт увидит': 'The site will see',
   'адрес и баланс': 'address and balance', 'подпись «я владелец адреса»': 'signature “I own this address”',
@@ -1823,7 +1824,7 @@ V.payInv = async () => {
     await refresh();
   } catch (e) { if (S.view === 'payInv') done('Не получилось', 'Не удалось открыть счёт. Проверь интернет и попробуй ещё раз'); return; }
   if (S.view !== 'payInv' || S.payId !== id) return;
-  if (S.net !== 'mainnet') return done('Не получилось', 'Счета оплачиваются только в основной сети');
+  if (!!v.testnet !== (S.net === 'testnet')) return done('Не получилось', v.testnet ? 'Это тестовый счёт. Переключи кошелёк в тестовую сеть в настройках и открой ссылку снова' : 'Счета оплачиваются только в основной сети');
   if (v.status === 'paid') return done('Счёт уже оплачен', '', true);
   if (v.status !== 'active' || v.expires * 1000 < Date.now()) return done('Срок счёта истёк', '');
   if (localStorage.getItem('vxw-paid-' + id)) return done('Платёж уже отправлен', 'Подтверждение сети занимает до минуты', true);
@@ -1838,7 +1839,7 @@ V.payInv = async () => {
   const lack = !isTon && (!a || new TW.utils.BN(a.units).lt(total)) ? `Не хватает ${sym}` : S.balance < gas ? (isTon ? 'Недостаточно TON' : 'Не хватает TON на комиссию сети') : '';
   app.innerHTML = `<div class="view">
     <button class="back" id="b-back">${ic('back', 16)}Назад</button>
-    <div class="tx-head"><h2>${esc(amount)}</h2><p class="muted">${esc(v.description || 'Счёт Starlify Pay')}</p></div>
+    <div class="tx-head"><h2>${esc(amount)}</h2><p class="muted">${esc(v.description || 'Счёт Starlify Pay')}${v.testnet ? ' · тестовая сеть' : ''}</p></div>
     <div class="sum">
       ${v.seller ? `<div><span>Продавец</span><span>${esc(v.seller)}</span></div>` : ''}
       <div><span>Кому</span><span>${esc(short(v.to))}</span></div>
