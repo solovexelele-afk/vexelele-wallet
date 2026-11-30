@@ -43,7 +43,7 @@ const I18N = {
   'Проверка': 'Verification', 'Удалить': 'Delete', 'Стереть': 'Erase', 'Сумма': 'Amount', 'Адрес': 'Address',
   'Валюта': 'Currency', 'Комментарий': 'Comment', 'Кому': 'To', 'Комиссия сети': 'Network fee', 'Всего спишется': 'Total charged',
   'Отправляешь': 'You send', 'Получатель получит': 'The recipient gets', 'считаю…': 'calculating…', 'Загружаю…': 'Loading…',
-  'Ищу кошелёк…': 'Looking for wallet…', 'МАКС': 'MAX', 'Пока нет операций. Нажми «Получить», чтобы пополнить кошелёк': 'No transactions yet. Tap “Receive” to top up your wallet', 'NFT пока нет': 'No NFTs yet', 'Версия 1.0 · Starlify Wallet': 'Version 1.0 · Starlify Wallet', 'UQ…, EQ… или имя.ton': 'UQ…, EQ… or name.ton', 'Отдаёшь': 'You send', '1 tsTON стоит дороже 1 TON, поэтому монет выходит меньше, а сумма в деньгах та же. Цена tsTON растёт за счёт наград.': '1 tsTON costs more than 1 TON, so you get fewer coins worth the same money. The tsTON price grows with rewards.', 'Ставка Tonstakers меняется, доход не гарантирован. Комиссии обмена не учтены.': 'The Tonstakers rate changes and income is not guaranteed. Swap fees are not included.', 'Какой NFT отправить': 'Which NFT to send', 'На этом кошельке нет NFT': 'This wallet has no NFTs', 'Создать новый кошелёк': 'Create new wallet', 'Добавить по секретной фразе': 'Add with recovery phrase', 'Название': 'Name', 'Стикер': 'Sticker', 'Аа': 'Aa', 'Цвет': 'Color', 'Сохранить': 'Save', 'Забыл(а) ПИН-код': 'Forgot PIN', '☆ В избранное': '☆ Add to favorites', '★ В избранном': '★ In favorites', 'Имя получателя': 'Recipient name', 'В этом QR нет адреса TON': 'No TON address in this QR', 'Поставить фото': 'Add photo', 'Сменить фото': 'Change photo', 'Убрать': 'Remove', 'Пополнить': 'Deposit', 'Обменять': 'Swap', 'Крипта': 'Crypto', 'Коллекции ›': 'Collections ›', 'Сменить ПИН-код': 'Change PIN', 'Старый ПИН-код': 'Current PIN', 'Введи текущий код': 'Enter your current PIN', 'Новый ПИН-код': 'New PIN', '6 цифр': '6 digits', 'ПИН-код изменён': 'PIN changed', 'Не получилось сменить ПИН-код': 'Could not change PIN', 'Поделиться': 'Share', 'Введи те же 6 цифр ещё раз.': 'Enter the same 6 digits again.', '6 цифр. Нужен, чтобы открыть кошелёк и подтвердить перевод.': '6 digits. Needed to open the wallet and confirm a transfer.', 'Здесь появятся твои картинки, подарки и юзернеймы': 'Your pictures, gifts and usernames will show up here', 'Получить NFT': 'Receive NFT', 'Мои данные': 'My data', 'Настройки приложения': 'App settings', 'Заблокировать': 'Lock', 'Удалить кошелёк': 'Remove wallet', 'За неделю': 'Per week', 'За месяц': 'Per month', 'За год': 'Per year', 'Это в TON, если вывести сейчас': 'In TON if withdrawn now', 'Курс TON': 'TON price', 'День': 'Day', 'Неделя': 'Week', 'Месяц': 'Month', 'Год': 'Year', 'Заблокировать кошелёк': 'Lock wallet', 'Безопасность': 'Security', 'Приложение': 'App', 'По стоимости это': 'Worth about', 'Ещё': 'More', 'Все ›': 'All ›', 'Стейкинг': 'Staking', 'Застейкать': 'Stake', 'Вывести': 'Withdraw', 'Вывод из стейкинга': 'Unstake', 'Пока нет операций': 'No transactions yet', 'Стейкинг TON (обмен на tsTON)': 'Stake TON (swap to tsTON)', 'Вход по отпечатку': 'Fingerprint unlock', 'Уведомления о поступлениях': 'Incoming alerts', 'Войти по отпечатку': 'Use fingerprint', 'Включить отпечаток': 'Enable fingerprint', 'Отпечаток включён': 'Fingerprint enabled', 'Не получилось включить отпечаток': 'Could not enable fingerprint', 'Адрес похож на знакомый, но это другой.': 'This address looks like a known one but is different.', 'Адрес проверен полностью': 'I checked the full address', 'За месяц пришло': 'Received this month', 'Ушло': 'Sent', 'Поиск: имя, адрес, сумма, комментарий': 'Search: name, address, amount, comment', 'Все': 'All', 'Таких операций нет': 'No such transactions', 'После перевода на кошельке ничего не останется.': 'Nothing will be left in the wallet.', 'Да, отправить всё': 'Yes, send everything', 'Сайт списывает почти весь баланс TON.': 'This site takes almost your whole TON balance.', 'Подтверждай, только если доверяешь ему.': 'Confirm only if you trust it.', 'Да, понимаю': 'Yes, I understand', 'всё': 'all', 'весь баланс': 'whole balance',
+  'Ищу кошелёк…': 'Looking for wallet…', 'МАКС': 'MAX', 'Скопировать слова': 'Copy words', 'Запросить сумму (необязательно)': 'Request amount (optional)', 'Сюда приходят TON, USDT и любые токены сети TON': 'Receives TON, USDT and any TON tokens', 'Отправить нескольким': 'Send to several', 'Нескольким': 'Multi-send', 'Адрес UQ… или EQ…': 'Address UQ… or EQ…', 'Сумма в TON': 'Amount in TON', 'Добавить получателя': 'Add recipient', 'Комментарий для всех': 'Comment for all', 'Итого без комиссии': 'Total without fee', 'Адреса проверены полностью': 'Addresses fully checked', 'Да, отправить почти весь баланс': 'Yes, send almost everything', 'Кошелёк активирован': 'Wallet activated', 'Отправлено': 'Sent', 'Скрыть скам': 'Hide scam', 'Скам': 'Scam', 'Вызов контракта': 'Contract call', 'Получено NFT': 'NFT received', 'Отправлено NFT': 'NFT sent', 'Подтвердить действие': 'Confirm action', 'Весь баланс': 'Whole balance', 'Комиссия': 'Fee', 'Получатель': 'Recipient', 'Версия 1.2 · Starlify Wallet': 'Version 1.2 · Starlify Wallet', 'Пока нет операций. Нажми «Получить», чтобы пополнить кошелёк': 'No transactions yet. Tap “Receive” to top up your wallet', 'NFT пока нет': 'No NFTs yet', 'Версия 1.0 · Starlify Wallet': 'Version 1.0 · Starlify Wallet', 'UQ…, EQ… или имя.ton': 'UQ…, EQ… or name.ton', 'Отдаёшь': 'You send', '1 tsTON стоит дороже 1 TON, поэтому монет выходит меньше, а сумма в деньгах та же. Цена tsTON растёт за счёт наград.': '1 tsTON costs more than 1 TON, so you get fewer coins worth the same money. The tsTON price grows with rewards.', 'Ставка Tonstakers меняется, доход не гарантирован. Комиссии обмена не учтены.': 'The Tonstakers rate changes and income is not guaranteed. Swap fees are not included.', 'Какой NFT отправить': 'Which NFT to send', 'На этом кошельке нет NFT': 'This wallet has no NFTs', 'Создать новый кошелёк': 'Create new wallet', 'Добавить по секретной фразе': 'Add with recovery phrase', 'Название': 'Name', 'Стикер': 'Sticker', 'Аа': 'Aa', 'Цвет': 'Color', 'Сохранить': 'Save', 'Забыл(а) ПИН-код': 'Forgot PIN', '☆ В избранное': '☆ Add to favorites', '★ В избранном': '★ In favorites', 'Имя получателя': 'Recipient name', 'В этом QR нет адреса TON': 'No TON address in this QR', 'Поставить фото': 'Add photo', 'Сменить фото': 'Change photo', 'Убрать': 'Remove', 'Пополнить': 'Deposit', 'Обменять': 'Swap', 'Крипта': 'Crypto', 'Коллекции ›': 'Collections ›', 'Сменить ПИН-код': 'Change PIN', 'Старый ПИН-код': 'Current PIN', 'Введи текущий код': 'Enter your current PIN', 'Новый ПИН-код': 'New PIN', '6 цифр': '6 digits', 'ПИН-код изменён': 'PIN changed', 'Не получилось сменить ПИН-код': 'Could not change PIN', 'Поделиться': 'Share', 'Введи те же 6 цифр ещё раз.': 'Enter the same 6 digits again.', '6 цифр. Нужен, чтобы открыть кошелёк и подтвердить перевод.': '6 digits. Needed to open the wallet and confirm a transfer.', 'Здесь появятся твои картинки, подарки и юзернеймы': 'Your pictures, gifts and usernames will show up here', 'Получить NFT': 'Receive NFT', 'Мои данные': 'My data', 'Настройки приложения': 'App settings', 'Заблокировать': 'Lock', 'Удалить кошелёк': 'Remove wallet', 'За неделю': 'Per week', 'За месяц': 'Per month', 'За год': 'Per year', 'Это в TON, если вывести сейчас': 'In TON if withdrawn now', 'Курс TON': 'TON price', 'День': 'Day', 'Неделя': 'Week', 'Месяц': 'Month', 'Год': 'Year', 'Заблокировать кошелёк': 'Lock wallet', 'Безопасность': 'Security', 'Приложение': 'App', 'По стоимости это': 'Worth about', 'Ещё': 'More', 'Все ›': 'All ›', 'Стейкинг': 'Staking', 'Застейкать': 'Stake', 'Вывести': 'Withdraw', 'Вывод из стейкинга': 'Unstake', 'Пока нет операций': 'No transactions yet', 'Стейкинг TON (обмен на tsTON)': 'Stake TON (swap to tsTON)', 'Вход по отпечатку': 'Fingerprint unlock', 'Уведомления о поступлениях': 'Incoming alerts', 'Войти по отпечатку': 'Use fingerprint', 'Включить отпечаток': 'Enable fingerprint', 'Отпечаток включён': 'Fingerprint enabled', 'Не получилось включить отпечаток': 'Could not enable fingerprint', 'Адрес похож на знакомый, но это другой.': 'This address looks like a known one but is different.', 'Адрес проверен полностью': 'I checked the full address', 'За месяц пришло': 'Received this month', 'Ушло': 'Sent', 'Поиск: имя, адрес, сумма, комментарий': 'Search: name, address, amount, comment', 'Все': 'All', 'Таких операций нет': 'No such transactions', 'После перевода на кошельке ничего не останется.': 'Nothing will be left in the wallet.', 'Да, отправить всё': 'Yes, send everything', 'Сайт списывает почти весь баланс TON.': 'This site takes almost your whole TON balance.', 'Подтверждай, только если доверяешь ему.': 'Confirm only if you trust it.', 'Да, понимаю': 'Yes, I understand', 'всё': 'all', 'весь баланс': 'whole balance',
   'Адресная книга': 'Address book', 'Авто-блокировка': 'Auto-lock', 'Оформление': 'Appearance', 'Язык': 'Language',
   'Стандартное': 'Standard', 'Серое': 'Gray', 'Скрывать скам': 'Hide scam', 'Скрыть нулевые': 'Hide zero', 'Показать нулевые': 'Show zero',
   'Скрыть баланс': 'Hide balance', 'Показать баланс': 'Show balance', 'Показать секретную фразу': 'Show recovery phrase',
@@ -150,6 +150,9 @@ const I18N_RULES = [
   [/^(\d+) сек назад$/, m => `${m[1]} sec ago`],
   [/^(\d+) мин назад$/, m => `${m[1]} min ago`],
   [/^подключён (.+)$/, m => `connected ${m[1]}`],
+  [/^Отправка (.+)$/, m => `Sending ${m[1]}`],
+  [/^Получатель (\d)$/, m => `Recipient ${m[1]}`],
+  [/^Итого: (.+) из (.+)$/, m => `Total: ${m[1]} of ${m[2]}`],
   [/^Всё: (.+)$/, m => `All: ${m[1]}`],
   [/^Примерный доход с (.+)$/, m => `Estimated income on ${m[1]}`],
   [/^(\S+)% в год$/, m => `${m[1]}% per year`],
@@ -317,7 +320,7 @@ function walletAvatar(rec, size = 40) {
 }
 function resetWalletState() {
   forgetSecret();
-  Object.assign(S, { wallet: null, raw: '', addr: '', balance: 0, jettons: [], events: [], nfts: [], loaded: false, updated: 0, rateAt: 0, draft: null, evMore: null, banned: false });
+  Object.assign(S, { wallet: null, raw: '', addr: '', balance: 0, jettons: [], events: [], nfts: [], loaded: false, updated: 0, rateAt: 0, draft: null, evMore: null, banned: false, tonName: '', evQuery: '', evFilter: '' });
   lastSig = '';
 }
 async function switchWallet(id) {
@@ -509,8 +512,10 @@ async function openPublic() {
 }
 /* имя .ton владельца адреса (обратное разрешение через TonAPI) — только для показа */
 async function loadTonName() {
+  const raw = S.raw;
   try {
-    const r = await get(`/v2/accounts/${encodeURIComponent(S.raw)}/dns/backresolve`);
+    const r = await get(`/v2/accounts/${encodeURIComponent(raw)}/dns/backresolve`);
+    if (raw !== S.raw) return;   // пока ждали ответ, открыли другой кошелёк
     const d = (r && r.domains) || [];
     const name = typeof d[0] === 'string' ? d[0] : (d[0] && (d[0].name || d[0].domain)) || '';
     if (name) { S.tonName = name; if (S.view === 'receive') render('receive'); }
@@ -808,14 +813,15 @@ V.create = () => {
     <div class="note"><b>Никому не показывай эти слова.</b> Кто знает фразу, тот владеет деньгами. Если потеряешь фразу, восстановить кошелёк не сможет никто.</div>
     <div class="words blur" id="words">${S.newWords.map((w, i) => `<div><i>${i + 1}</i>${esc(w)}</div>`).join('')}</div>
     <button class="btn" id="b-show">Показать слова</button>
+    <button class="btn" id="b-copywords">${ic('copy', 18)}Скопировать слова</button>
     <button class="btn primary" id="b-next" disabled>Я записал(а) все 24 слова</button>
   </div>`;
   $('#b-back').onclick = () => { S.newWords = null; render(S.adding ? 'wallets' : 'welcome'); };
   $('#b-show').onclick = () => {
     $('#words').classList.remove('blur'); $('#b-next').disabled = false;
-    $('#b-show').textContent = 'Скопировать фразу';
-    $('#b-show').onclick = () => copySeed(S.newWords);
+    $('#b-show').hidden = true;
   };
+  $('#b-copywords').onclick = () => copySeed(S.newWords);
   $('#b-next').onclick = () => render('confirm');
 };
 
@@ -840,14 +846,14 @@ V.confirm = () => {
 };
 
 V.import = () => {
-  app.innerHTML = `<div class="view">
+  app.innerHTML = `<div class="view imp">
     <button class="back" id="b-back">${ic('back', 16)}Назад</button>
     <h2>Импорт кошелька</h2>
     <p class="muted">Введи 24 слова секретной фразы через пробел. Фраза останется только в этом браузере.</p>
     <label class="field"><small class="lbl">Секретная фраза</small><textarea id="words" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="word1 word2 … word24"></textarea></label>
     <div class="err" id="err"></div>
-    <button class="btn primary" id="b-ok">Продолжить</button>
     <p class="muted">Подходят кошельки Tonkeeper, MyTonWallet, Tonhub и других: новые W5 и старые v4R2, v3R2. Версия определится сама по балансу.</p>
+    <button class="btn primary" id="b-ok">Продолжить</button>
   </div>`;
   $('#b-back').onclick = () => render(S.adding ? 'wallets' : 'welcome');
   $('#b-ok').onclick = async () => {
@@ -1176,6 +1182,7 @@ function mountDock(active) {
   S.dockAt = to;
   nav.querySelectorAll('[data-dock]').forEach(b => b.onclick = () => {
     const k = b.dataset.dock;
+    if (k === active && !(k === 'set' && S.setPage)) return scrollTo({ top: 0, behavior: 'smooth' });
     if (k === 'set') { S.setPage = ''; render('settings'); } else { S.tab = k; renderHome(); }
     scrollTo(0, 0);
   });
@@ -1217,7 +1224,8 @@ window.appBack = () => {
   return false;
 };
 function guardScreen() {
-  window.NativeApp?.setSecure?.(!!document.querySelector('#app .pin-view, #app .words, #app textarea#p, #app input#p, #app textarea#words') || ['confirm', 'import', 'create', 'phrase'].includes(S.view));
+  const on = (!!document.querySelector('#app .pin-view, #app .words, #app textarea#p, #app input#p, #app textarea#words') || ['confirm', 'import', 'create', 'phrase'].includes(S.view));
+  if (on !== guardScreen.on) { guardScreen.on = on; window.NativeApp?.setSecure?.(on); }
 }
 new MutationObserver(guardScreen).observe(document.getElementById('app'), { childList: true, subtree: true });
 function bindHistoryTools() {
@@ -1986,44 +1994,60 @@ async function loadMoreEvents() {
   S.evLoading = false;
   lastSig = ''; if (S.view === 'home') renderHome(); else if (S.view === 'asset') render('asset', S.assetId);
 }
+/* одно действие операции: что показать в строке истории */
+function actInfo(a) {
+  const mine = x => (x?.address || '').toLowerCase() === S.raw;
+  const who = x => { if (!x) return ''; if (x.name) return x.name; try { return short(new TW.utils.Address(x.address).toString(true, true, true, S.net === 'testnet')); } catch (e) { return short(x.address || ''); } };
+  const sum = (v, dec, sym, plus) => ({ cls: plus ? 'plus' : 'minus', text: `${plus ? '+' : '−'}${fmtAmt(Number(v) / 10 ** dec, dec)} ${sym}` });
+  const t = a.TonTransfer || a.JettonTransfer;
+  if (t) {
+    const inc = mine(t.recipient);
+    return { dir: inc ? 'in' : 'out', icon: inc ? 'down' : 'up', title: inc ? 'Получено' : 'Отправлено', sub: who(inc ? t.sender : t.recipient), comment: t.comment,
+      sums: [sum(t.amount, a.TonTransfer ? 9 : (t.jetton?.decimals ?? 9), a.TonTransfer ? 'TON' : (t.jetton?.symbol || ''), inc)] };
+  }
+  const w = a.JettonSwap;
+  if (w) {
+    const side = (ton, amount, jet, plus) => Number(ton) ? sum(ton, 9, 'TON', plus) : sum(amount || 0, jet?.decimals ?? 9, jet?.symbol || '', plus);
+    return { dir: '', icon: 'updown', title: 'Обмен', sub: w.router?.name || w.dex || '',
+      sums: [side(w.ton_out, w.amount_out, w.jetton_master_out, true), side(w.ton_in, w.amount_in, w.jetton_master_in, false)] };
+  }
+  const c = a.SmartContractExec;
+  if (c) return { dir: 'out', icon: 'activity', title: 'Вызов контракта', sub: who(c.contract), sums: Number(c.ton_attached) ? [sum(c.ton_attached, 9, 'TON', false)] : [] };
+  const n = a.NftItemTransfer;
+  if (n) { const inc = mine(n.recipient); return { dir: inc ? 'in' : 'out', icon: inc ? 'down' : 'up', title: inc ? 'Получено NFT' : 'Отправлено NFT', sub: who(inc ? n.sender : n.recipient), comment: n.comment, sums: [] }; }
+  if (a.type === 'ContractDeploy') return { dir: '', icon: 'activity', title: 'Кошелёк активирован', sub: '', sums: [] };
+  return { dir: '', icon: 'activity', title: a.simple_preview?.name || a.type || 'Операция', sub: a.simple_preview?.description || '', sums: a.simple_preview?.value ? [{ cls: '', text: a.simple_preview.value }] : [] };
+}
+const shownActs = e => { const l = (e.actions || []).filter(a => a.type !== 'ContractDeploy'); return l.length ? l : e.actions || []; };
+function actRow(e, a, when, scam) {
+  const x = actInfo(a);
+  const state = (e.in_progress ? ' · в обработке' : '') + (a.status !== 'ok' ? ' · ошибка' : '');
+  const sums = x.sums.map(s => `<span class="${s.cls}">${S.hide ? '••••' : esc(s.text)}</span>`).join('');
+  return `<div class="ev-act"><div class="ico ${x.dir}">${ic(x.icon)}</div>
+    <div class="mid"><b>${esc(x.title)}${state ? `<i>${state}</i>` : ''}${scam ? SCAM_TAG : ''}</b><small>${esc(x.sub)}</small>${x.comment && !scam ? `<em class="bubble">${esc(x.comment)}</em>` : ''}</div>
+    <div class="right">${sums}<small>${esc(when)}</small></div></div>`;
+}
 function historyHtml(only, emptyText) {
   if (!S.loaded) return '<div class="empty">Загружаю…</div>';
   const all = S.events.map((e, idx) => [e, idx]).filter(([e]) => !only || only(e));
   const scamCount = all.filter(([e]) => isScamEvent(e)).length;
-  const dirOf = e => { const t = e.actions?.[0]?.TonTransfer || e.actions?.[0]?.JettonTransfer; return !t ? '' : (t.recipient?.address || '').toLowerCase() === S.raw ? 'in' : 'out'; };
+  const hasDir = (e, d) => (e.actions || []).some(a => actInfo(a).dir === d);
   const f = S.evFilter || '';
-  const list = (S.hideScam ? all.filter(([e]) => !isScamEvent(e)) : all).filter(([e]) => !f || dirOf(e) === f);
+  const list = (S.hideScam ? all.filter(([e]) => !isScamEvent(e)) : all).filter(([e]) => !f || hasDir(e, f));
   const chips = all.length ? `<div class="ev-filter">${[['', 'Все'], ['in', 'Получено'], ['out', 'Отправлено']].map(([k, n]) => `<button type="button" class="chip-btn${f === k ? ' on' : ''}" data-f="${k}">${n}</button>`).join('')}</div>` : '';
-  const head = `<div class="list-head"><span>Операции</span><span class="head-tools">${S.events.length ? '<button id="b-export">CSV</button>' : ''}${scamCount || S.hideScam ? `<button id="b-scam">${S.hideScam ? `Показать скам${scamCount ? ' · ' + scamCount : ''}` : 'Скрыть скам'}</button>` : ''}</span></div>`;
+  const head = `<div class="list-head"><span>Операции</span><span class="head-tools">${scamCount || S.hideScam ? `<button id="b-scam">${S.hideScam ? `Показать скам${scamCount ? ' · ' + scamCount : ''}` : 'Скрыть скам'}</button>` : ''}</span></div>`;
   const more = S.evMore ? `<button class="btn more" id="b-more">${S.evLoading ? 'Загружаю…' : 'Показать ещё'}</button>` : '';
   if (!list.length) return head + chips + `<div class="empty">${f ? 'Таких операций нет' : emptyText || 'Пока нет операций. Нажми «Получить», чтобы пополнить кошелёк'}</div>` + more;
   let lastDay = '';
   const search = `<input class="ev-search" id="ev-q" placeholder="Поиск: имя, адрес, сумма, комментарий" value="${esc(S.evQuery || '')}" autocomplete="off">`;
   return head + search + chips + list.map(([e, idx]) => {
-    const a = e.actions?.[0]; if (!a) return '';
+    if (!e.actions?.length) return '';
     const date = new Date(e.timestamp * 1000);
     const when = date.toLocaleTimeString(numLocale(), { hour: '2-digit', minute: '2-digit' });
     const day = dayLabel(date), dayHead = day !== lastDay ? `<h3 class="day">${day}</h3>` : '';
     lastDay = day;
-    const pend = e.in_progress ? ' · в обработке' : '';
-    const fail = a.status !== 'ok' ? ' · ошибка' : '';
-    let title = a.simple_preview?.name || a.type, sub = a.simple_preview?.description || '', amount = '', cls = '', dir = ic('activity');
-    const t = a.TonTransfer || a.JettonTransfer;
-    if (t) {
-      const incoming = (t.recipient?.address || '').toLowerCase() === S.raw;
-      const other = incoming ? t.sender : t.recipient;
-      let otherAddr = other?.name || '';
-      if (!otherAddr && other?.address) { try { otherAddr = short(new TW.utils.Address(other.address).toString(true, true, true, S.net === 'testnet')); } catch (x) { otherAddr = short(other.address); } }
-      const val = a.TonTransfer ? Number(t.amount) / 1e9 : Number(t.amount) / 10 ** (t.jetton?.decimals ?? 9);
-      const sym = a.TonTransfer ? 'TON' : (t.jetton?.symbol || '');
-      title = incoming ? 'Получено' : 'Отправлено'; dir = incoming ? ic('down') : ic('up'); cls = incoming ? 'plus' : 'minus';
-      amount = `${incoming ? '+' : '−'}${fmtAmt(val, a.TonTransfer ? 9 : (t.jetton?.decimals ?? 9))} ${esc(sym)}`;
-      sub = otherAddr;
-    }
     const scam = isScamEvent(e);
-    return dayHead + `<div class="item ev${scam ? ' scam' : ''}" data-i="${idx}"><div class="ico ${cls === 'plus' ? 'in' : cls === 'minus' ? 'out' : ''}">${dir}</div>
-      <div class="mid"><b>${esc(title)}${esc(pend + fail)}${scam ? SCAM_TAG : ''}</b><small>${esc(sub)}</small>${t?.comment && !scam ? `<em class="bubble">${esc(t.comment)}</em>` : ''}</div>
-      <div class="right"><span class="${cls}">${S.hide ? '••••' : amount}</span><small>${esc(when)}</small></div></div>`;
+    return dayHead + `<div class="item ev${scam ? ' scam' : ''}" data-i="${idx}">${shownActs(e).map(a => actRow(e, a, when, scam)).join('')}</div>`;
   }).join('') + more;
 }
 
@@ -2066,7 +2090,7 @@ function exportHistoryCsv() {
 
 V.tx = e => {
   if (!e) return render('home');
-  const a = e.actions?.[0] || {}, t = a.TonTransfer || a.JettonTransfer;
+  const acts = shownActs(e), a = acts[0] || {}, t = a.TonTransfer || a.JettonTransfer;
   const incoming = t && (t.recipient?.address || '').toLowerCase() === S.raw;
   const host = S.net === 'testnet' ? 'https://testnet.tonviewer.com/' : 'https://tonviewer.com/';
   const when = new Date(e.timestamp * 1000).toLocaleString(numLocale(), { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -2083,10 +2107,11 @@ V.tx = e => {
     <button class="back" id="b-back">${ic('back', 16)}Назад</button>
     <div class="tx-head">
       <div class="ico big ${t ? (incoming ? 'in' : 'out') : ''}">${t ? ic(incoming ? 'down' : 'up', 24) : ic('activity', 24)}</div>
-      <h2>${t ? (incoming ? 'Получено' : 'Отправлено') : esc(a.simple_preview?.name || a.type || 'Операция')}</h2>
+      <h2>${t ? (incoming ? 'Получено' : 'Отправлено') : esc(actInfo(a).title)}</h2>
       ${amountLine ? `<div class="tx-amt ${incoming ? 'plus' : 'minus'}">${esc(amountLine)}</div>` : `<p class="muted">${esc(a.simple_preview?.description || '')}</p>`}
     </div>
     ${isScamEvent(e) ? '<div class="note scam-note"><b>Это скам.</b> Не переходи по ссылкам из комментария и не отправляй ничего в ответ</div>' : ''}
+    ${acts.length > 1 || (!t && acts.length) ? `<div class="tx-acts"><div class="item ev">${acts.map(x => actRow(e, x, '', isScamEvent(e))).join('')}</div></div>` : ''}
     <div class="sum">
       <div><span>Статус</span><span>${status}</span></div>
       <div><span>Дата</span><span>${esc(when)}</span></div>
@@ -2208,42 +2233,56 @@ V.asset = id => {
 };
 
 V.receive = () => {
-  app.innerHTML = `<div class="view">
-    <button class="back" id="b-back">${ic('back', 16)}Назад</button>
-    <h2>Получить</h2>
-    <p class="muted">Отсканируй QR в другом кошельке или отправь адрес. Сюда приходят TON, USDT и любые токены сети TON</p>
-    <div class="qr" id="qr"></div>
-    <button class="addr-box" id="b-copy" aria-label="Скопировать адрес">
-      <span class="addr-text">${esc(S.addr)}</span>
-      <span class="addr-act" id="copy-state">${ic('copy', 18)}<small>Копировать</small></span>
-    </button>
+  const uahTon = S.net === 'testnet' ? 0 : S.rate.uah || 0;
+  let cur = 'TON';
+  app.innerHTML = `<div class="view rcv">
+    <div class="sheet-head"><button class="round" id="b-back" aria-label="Назад">${ic('back', 18)}</button><h2>Получить</h2><span></span></div>
+    <div class="rcv-card">
+      <div class="qr" id="qr"></div>
+      <p class="rcv-name">${esc(walletName())}</p>
+      <p class="rcv-addr">${esc(S.addr)}</p>
+    </div>
+    <div class="rcv-actions">
+      <button class="btn primary" id="b-copy">${ic('copy', 18)}<span>Копировать</span></button>
+      <button class="btn" id="b-shareaddr">${ic('send', 18)}<span>Поделиться</span></button>
+    </div>
     ${S.tonName ? `<button class="addr-box" id="b-copyname" aria-label="Скопировать имя .ton">
       <span class="addr-text">${esc(S.tonName)}</span>
       <span class="addr-act">${ic('copy', 18)}<small>Имя .ton</small></span>
     </button>` : ''}
-    <label class="field"><small class="lbl">Запросить сумму в TON (необязательно)</small><input id="amt" inputmode="decimal" placeholder="например 5"></label>
+    <div class="box amount">
+      <div class="box-main"><small>Запросить сумму (необязательно)</small><input id="amt" inputmode="decimal" placeholder="0"></div>
+      ${uahTon ? '<button type="button" class="pill" id="b-rcur">TON</button>' : '<span class="pill">TON</span>'}
+    </div>
+    <p class="muted" id="rcv-conv">Сюда приходят TON, USDT и любые токены сети TON</p>
   </div>`;
-  const draw = () => {
-    if (!window.qrcode) return;
+  const nano = () => {
     const v = $('#amt').value.trim().replace(',', '.');
-    const data = `ton://transfer/${S.addr}` + (/^\d+(\.\d{1,9})?$/.test(v) && +v > 0 ? `?amount=${TW.utils.toNano(v).toString()}` : '');
-    const q = qrcode(0, 'M'); q.addData(data); q.make();
+    if (!/^\d+(\.\d{1,9})?$/.test(v) || !(+v > 0)) return '';
+    return TW.utils.toNano(cur === 'TON' ? v : (+v / uahTon).toFixed(9)).toString();
+  };
+  const link = () => { const n = nano(); return `ton://transfer/${S.addr}` + (n ? `?amount=${n}` : ''); };
+  const draw = () => {
+    const n = nano();
+    $('#rcv-conv').textContent = n && cur === 'UAH' ? `≈ ${fmt(Number(n) / 1e9, 4)} TON` : n && uahTon ? `≈ ${fmt(Number(n) / 1e9 * uahTon, 2)} ₴` : 'Сюда приходят TON, USDT и любые токены сети TON';
+    if (!window.qrcode) return;
+    const q = qrcode(0, 'M'); q.addData(link()); q.make();
     $('#qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
   };
   draw();
   $('#amt').oninput = draw;
+  const rc = $('#b-rcur'); if (rc) rc.onclick = () => { cur = cur === 'TON' ? 'UAH' : 'TON'; rc.textContent = cur; draw(); };
   $('#b-back').onclick = () => render('home');
-  { const bn = $('#b-copyname'); if (bn) bn.onclick = async () => { try { await navigator.clipboard.writeText(S.tonName); toast('Имя скопировано'); } catch (e) { toast(S.tonName); } }; }
-  let t;
-  $('#b-copy').onclick = async () => {
-    try { await navigator.clipboard.writeText(S.addr); }
-    catch (e) { const a = document.createElement('textarea'); a.value = S.addr; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); }
-    const st = $('#copy-state'); if (!st) return;
-    $('#b-copy').classList.add('done');
-    st.innerHTML = `${ic('check', 18)}<small>Скопировано</small>`;
-    clearTimeout(t); t = setTimeout(() => { const b = $('#b-copy'); if (!b) return; b.classList.remove('done'); $('#copy-state').innerHTML = `${ic('copy', 18)}<small>Копировать</small>`; }, 1600);
+  { const bn = $('#b-copyname'); if (bn) bn.onclick = () => copy(S.tonName, 'Имя скопировано'); }
+  $('#b-copy').onclick = () => copy(S.addr, 'Адрес скопирован');
+  $('#b-shareaddr').onclick = () => {
+    const text = nano() ? link() : S.addr;
+    if (window.NativeApp?.share) NativeApp.share(text);
+    else if (navigator.share) navigator.share({ text }).catch(() => {});
+    else copy(text, 'Скопировано');
   };
 };
+
 
 /* ---------- активы и переводы ---------- */
 const MIN_TON_SEND = 0.05;   // минимальная сумма отправки TON
@@ -2463,32 +2502,29 @@ V.send = preset => {
 V.confirmSend = () => {
   const d = S.draft, isTon = d.asset === 'TON';
   const uah = v => S.rate.uah ? ` (≈ ${fmt(v * S.rate.uah, 2)} ₴)` : '';
-  app.innerHTML = `<div class="view">
-    <button class="back" id="b-back">${ic('back', 16)}Изменить</button>
-    <div class="tx-head">
-      <div class="ico big out">${ic('up', 24)}</div>
-      <div class="tx-amt">${esc(d.amount)} ${esc(d.symbol)}</div>
-      <p class="muted">${d.all ? 'весь баланс · ' : ''}на ${esc(short(d.to))}</p>
-    </div>
+  const cur = assets().find(x => x.id === d.asset) || { id: d.asset, symbol: d.symbol };
+  const usd = priceUsd(cur) * +d.amount;
+  app.innerHTML = `<div class="view cf">
+    <button class="round" id="b-back" aria-label="Назад">${ic('back', 20)}</button>
+    <div class="cf-head"><div class="cf-logo">${assetLogo(cur)}</div><p>Подтвердить действие</p><h2>Отправка ${esc(d.symbol)}</h2></div>
     ${d.scamTo ? '<div class="note scam-note"><b>Осторожно: адрес помечен как мошеннический.</b> Отправляй, только если точно знаешь получателя — вернуть перевод будет нельзя.</div>' : ''}
-    <div class="sum">
-      <div><span>Кому</span><span>${contactName(d.to) ? esc(contactName(d.to)) + ' · ' : ''}${esc(d.shown || d.to)}</span></div>
-
-      <div><span>${d.all ? 'Отправляешь' : 'Сумма'}</span><span>${d.all ? 'весь баланс, ' : ''}${esc(d.amount)} ${esc(d.symbol)}${isTon ? uah(+d.amount) : ''}</span></div>
-      ${d.comment ? `<div><span>Комментарий</span><span>${esc(d.comment)}</span></div>` : ''}
-      <div><span>Комиссия сети</span><span id="fee">считаю…</span></div>
-
-      <div><span>${d.all ? 'Получатель получит' : 'Всего спишется'}</span><span id="total">—</span></div>
-
+    <div class="cf-card">
+      <div class="cf-row"><span>Кошелёк</span><b>${esc(walletName())}</b></div>
+      <div class="cf-to"><span>Получатель</span>${contactName(d.to) ? `<b>${esc(contactName(d.to))}</b>` : ''}${d.shown && d.shown !== d.to ? `<b>${esc(d.shown)}</b>` : ''}<b class="addr">${esc(d.to)}</b></div>
+      <div class="cf-row"><span>${d.all ? 'Весь баланс' : 'Сумма'}</span><b>${esc(d.amount)} ${esc(d.symbol)}${usd ? `<small>${fmt(usd, 2)} $${S.rate.uah && S.rate.usd ? ` · ${fmt(usd / S.rate.usd * S.rate.uah, 2)} ₴` : ''}</small>` : ''}</b></div>
+      ${d.comment ? `<div class="cf-row"><span>Комментарий</span><b>${esc(d.comment)}</b></div>` : ''}
+      <div class="cf-row"><span>Комиссия</span><b id="fee">считаю…</b></div>
+      <div class="cf-row"><span>${d.all ? 'Получатель получит' : 'Всего спишется'}</span><b id="total">—</b></div>
     </div>
-    <div class="note">Переводы в блокчейне <b>нельзя отменить</b>. Проверь адрес ещё раз.</div>
     ${d.similar ? `<div class="note scam-note"><b>Адрес похож на знакомый, но это другой.</b> Знакомый: ${esc(d.similar)}</div>
     <label class="drain-ok"><input type="checkbox" id="sim-ok"> <span>Адрес проверен полностью</span></label>` : d.fresh ? '<div class="note">Ты ещё не отправлял(а) на этот адрес.</div>' : ''}
     ${d.drain ? `<div class="note scam-note"><b>Списывается весь баланс ${esc(d.symbol)}.</b> После перевода на кошельке ничего не останется.</div>
     <label class="drain-ok"><input type="checkbox" id="drain-ok"> <span>Да, отправить всё</span></label>` : ''}
     <div class="err" id="err"></div>
-    <button class="btn primary" id="b-go" ${d.drain || d.similar ? 'disabled' : ''}>Отправить ${esc(d.amount)} ${esc(d.symbol)}</button>
-    ${contactName(d.to) ? `<p class="muted">В адресной книге: ${esc(contactName(d.to))}</p>` : '<button class="btn" id="b-save">☆ Сохранить получателя</button>'}
+    <div class="cf-foot">
+      ${contactName(d.to) ? '' : '<button class="btn ghost" id="b-save">☆ Сохранить получателя</button>'}
+      <button class="btn primary" id="b-go" ${d.drain || d.similar ? 'disabled' : ''}>Отправить</button>
+    </div>
   </div>`;
   $('#b-back').onclick = () => render('send');
   let noFunds = false;
@@ -2499,7 +2535,7 @@ V.confirmSend = () => {
   if (bSave) bSave.onclick = () => {
     bSave.outerHTML = `<label class="field"><small class="lbl">Имя получателя</small><input id="cname" maxlength="24" autocomplete="off" spellcheck="false" placeholder="Например, Биржа"></label><button class="btn" id="b-save2">Сохранить в книгу</button>`;
     const inp = $('#cname'); if (inp) inp.focus();
-    $('#b-save2').onclick = () => { const n = $('#cname').value.trim(); if (!n) return; saveContact(d.to, n); toast('Сохранено в адресной книге'); render('confirmSend'); };
+    $('#b-save2').onclick = () => { const n = $('#cname').value.trim(); if (!n) return; saveContact(d.to, n); render('confirmSend'); };
   };
   estimateFee(d).then(fee => {
     if (S.view !== 'confirmSend') return;
@@ -2532,7 +2568,7 @@ async function estimateFee(d) {
   const seqno = await getSeqno();
   const q = await buildTransfer(d, null, seqno);
   const boc = TW.utils.bytesToBase64(await q.toBoc(false));
-  const need = d.kind === 'nft' || d.kind === 'swap' ? +d.attach : d.asset === 'TON' ? +d.amount : +JETTON_GAS;
+  const need = d.kind ? +d.attach : d.asset === 'TON' ? +d.amount : +JETTON_GAS;
   const balance = Math.round((d.all ? S.balance : Math.max(S.balance, need + 1)) * 1e9);
   const r = await fetchRetry(api() + '/v2/wallet/emulate', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -2630,7 +2666,7 @@ V.settings = () => {
     card(row('b-locknow', 'key', 'Заблокировать'));
     card('').append($('#b-del'));
     $('#b-del').innerHTML = `<i class="s-ico">${ic('x', 22)}</i><span>Удалить кошелёк</span>`;
-    list.insertAdjacentHTML('beforebegin', '<p class="version">Версия 1.0 · Starlify Wallet</p>');
+    list.insertAdjacentHTML('beforebegin', '<p class="version">Версия 1.2 · Starlify Wallet</p>');
   }
   list.hidden = true;
   if (!$('#b-del')) list.insertAdjacentHTML('beforeend', '<button id="b-del"></button>');
