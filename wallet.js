@@ -2770,6 +2770,7 @@ V.settings = () => {
     view.querySelector('.profile').innerHTML = `<h2>${PAGES[page][0]}</h2>`;
   } else {
     card(Object.entries(PAGES).map(([k, p]) => row('pg-' + k, p[1], p[0])).join(''));
+    card(`<a class="setting" id="b-spay" href="https://t.me/StarlifyWalletBot?start=pay" target="_blank" rel="noopener" style="text-decoration:none"><i class="s-ico">${ic('link', 22)}</i><span>Starlify Pay</span></a>`);
     card(row('b-locknow', 'key', 'Заблокировать'));
     card('').append($('#b-del'));
     $('#b-del').innerHTML = `<i class="s-ico">${ic('x', 22)}</i><span>Удалить кошелёк</span>`;
