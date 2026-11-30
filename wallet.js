@@ -1881,6 +1881,105 @@ V.payInv = async () => {
   });
 };
 
+/* ---------- Starlify Pay: проекты и балансы ----------
+   Деньгами управляет бот Starlify. Кто ты, он узнаёт по подписи Telegram, поэтому раздел работает
+   только в кошельке, открытом из бота. */
+async function spayApi(action, body) {
+  const r = await fetch(`${BOT_API}/pay/web/${action}`, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...body, init: TG_INIT }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || 'Нет связи с сервером');
+  return j;
+}
+const spayRole = { owner: 'владелец', admin: 'админ', viewer: 'наблюдатель' };
+const spayRow = (k, v) => `<div><span>${k}</span><span>${v}</span></div>`;
+const spayField = (id, hint, attrs = '') => `<div class="field"><input id="${id}" placeholder="${hint}" autocomplete="off" autocapitalize="off" spellcheck="false" ${attrs}></div>`;
+function spayShell(title, body, back) {
+  app.innerHTML = `<div class="view"><button class="back" id="b-back">${ic('back', 16)}Назад</button><h2>${esc(title)}</h2>${body}<div class="err" id="sp-err" role="alert"></div></div>`;
+  $('#b-back').onclick = back;
+}
+/* выполняет действие, не даёт нажать дважды и показывает ошибку под формой */
+async function spayRun(button, action, body, done) {
+  if (button) button.disabled = true;
+  const err = $('#sp-err'); if (err) err.textContent = '';
+  try { const j = await spayApi(action, body); if (S.view === 'spay') done(j); }
+  catch (e) { const at = $('#sp-err'); if (at) { at.textContent = e.message; at.scrollIntoView({ block: 'nearest' }); } if (button) button.disabled = false; }
+}
+V.spay = () => {
+  const home = () => { S.spay = null; render('settings'); };
+  if (!TG_INIT) {
+    spayShell('Starlify Pay', `<p class="muted">Проекты и балансы открываются в кошельке внутри Telegram: так мы знаем, что это ты.</p>
+      <a class="btn primary" href="https://t.me/StarlifyWalletBot?start=pay" target="_blank" rel="noopener" style="text-decoration:none">Открыть бота</a>`, home);
+    return;
+  }
+  if (S.spay) return spayProject(S.spay);
+  spayShell('Starlify Pay', '<div class="spin"></div>', home);
+  spayRun(null, 'projects', {}, j => {
+    spayShell('Starlify Pay', `<p class="muted">Приём оплат для твоих проектов: свой баланс, копилка и команда.</p>
+      ${j.projects.length ? `<div class="list group">${j.projects.map(p => `<button class="setting" data-p="${p.id}"><i class="s-ico">${ic('layers', 22)}</i><span>${esc(p.name)} · ${spayRole[p.role]}</span></button>`).join('')}</div>` : '<p class="muted">Проектов пока нет.</p>'}
+      ${spayField('sp-name', 'Название нового проекта', 'maxlength="40"')}<button class="btn primary" id="sp-new">Создать проект</button>`, home);
+    app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { S.spay = b.dataset.p; render('spay'); });
+    $('#sp-new').onclick = e => spayRun(e.target, 'create', { name: $('#sp-name').value }, p => { S.spay = p.id; render('spay'); });
+  });
+};
+function spayProject(id) {
+  const back = () => { S.spay = null; render('spay'); };
+  spayShell('Проект', '<div class="spin"></div>', back);
+  spayRun(null, 'project', { id }, draw);
+  function draw(p) {
+    if (S.spay !== id) return;
+    const owner = p.role === 'owner', manage = p.role !== 'viewer';
+    const marks = { sent: 'обрабатывается', done: 'выполнен', failed: 'не прошёл', check: 'проверяется', paid: 'оплачен', active: 'ждёт оплаты', expired: 'просрочен' };
+    const money = !p.enabled ? '<p class="muted">Балансы пока выключены.</p>' : `
+      ${p.testnet ? '<p class="note">Тестовая сеть: монеты ничего не стоят.</p>' : ''}
+      <div class="sum">${spayRow('Доступно', `<b>${esc(p.available)} GRAM</b>`)}${spayRow('В копилке', esc(p.jar) + ' GRAM')}${p.pending ? spayRow('Вывод', 'обрабатывается') : ''}</div>
+      <h3>Пополнить</h3>
+      <p class="muted">Отправь GRAM на этот адрес и обязательно укажи комментарий, иначе деньги не зачислятся сами.</p>
+      <div class="sum">${spayRow('Адрес', esc(short(p.address)))}${spayRow('Комментарий', esc(p.comment))}</div>
+      <div class="row"><button class="btn" id="sp-ca">Копировать адрес</button><button class="btn" id="sp-cc">Копировать комментарий</button></div>
+      ${manage ? `<h3>Вывести</h3>
+        <p class="muted">От ${esc(p.min)} GRAM. Комиссия сервиса ${p.percent}% и сети ${esc(p.gas)} GRAM.</p>
+        ${spayField('sp-dest', 'Адрес получателя')}${spayField('sp-sum', 'Сумма или «все»', 'inputmode="decimal"')}
+        <button class="btn primary" id="sp-quote">Дальше</button>
+        <h3>Копилка</h3>${spayField('sp-jar', 'Сумма', 'inputmode="decimal"')}
+        <div class="row"><button class="btn" id="sp-jin">Отложить</button>${owner ? '<button class="btn" id="sp-jout">Достать</button>' : ''}</div>` : ''}
+      ${owner ? `<h3>Куда идут оплаты</h3><button class="btn" id="sp-mode">${p.mode === 'balance' ? 'На баланс проекта. Нажми, чтобы получать на кошелёк' : 'На твой кошелёк. Нажми, чтобы копить на балансе'}</button>` : ''}
+      ${p.withdrawals.length ? `<h3>Выводы</h3><div class="sum">${p.withdrawals.map(w => spayRow(`${esc(w.amount)} GRAM → ${esc(short(w.dest))}`, marks[w.status] || '')).join('')}</div>` : ''}`;
+    spayShell(p.name, `<p class="muted">Твоя роль: ${spayRole[p.role]}</p>${money}
+      ${manage ? `<h3>Выставить счёт</h3>${spayField('sp-amt', 'Сумма в GRAM', 'inputmode="decimal"')}${spayField('sp-desc', 'За что (необязательно)', 'maxlength="200"')}<button class="btn" id="sp-inv">Создать ссылку на оплату</button><div id="sp-link"></div>` : ''}
+      ${p.invoices.length ? `<h3>Счета</h3><div class="sum">${p.invoices.map(i => spayRow(`${esc(i.amount)} ${esc(i.currency)}${i.description ? ' · ' + esc(i.description) : ''}`, marks[i.status] || '')).join('')}</div>` : ''}
+      ${owner ? `<h3>Команда</h3>${p.team.map(m => `<button class="btn" data-del="${m.user}">Убрать ${esc(m.name)} (${spayRole[m.role]})</button>`).join('')}
+        ${spayField('sp-user', '@username в Telegram')}<div class="row"><button class="btn" data-add="admin">Добавить админом</button><button class="btn" data-add="viewer">Наблюдателем</button></div>
+        <h3>Настройки</h3>${spayField('sp-rename', 'Новое название', 'maxlength="40"')}<button class="btn" id="sp-ren">Переименовать</button>
+        <button class="btn" id="sp-key">Создать новый API-ключ</button><div id="sp-keyout"></div>` : '<button class="btn danger" id="sp-leave">Выйти из проекта</button>'}
+      <button class="btn" id="sp-reload">Обновить</button>`, back);
+    const on = (sel, fn) => { const el = $(sel); if (el) el.onclick = () => fn(el); };
+    const val = sel => $(sel).value.trim();
+    on('#sp-reload', () => spayProject(id));
+    on('#sp-ca', () => copy(p.address, 'Адрес скопирован'));
+    on('#sp-cc', () => copy(p.comment, 'Комментарий скопирован'));
+    on('#sp-jin', b => spayRun(b, 'jar', { id, amount: val('#sp-jar'), into: true }, draw));
+    on('#sp-jout', b => spayRun(b, 'jar', { id, amount: val('#sp-jar'), into: false }, draw));
+    on('#sp-mode', b => spayRun(b, 'mode', { id, mode: p.mode === 'balance' ? 'wallet' : 'balance' }, draw));
+    on('#sp-ren', b => spayRun(b, 'rename', { id, name: val('#sp-rename') }, draw));
+    on('#sp-inv', b => spayRun(b, 'invoice', { id, amount: val('#sp-amt'), currency: 'GRAM', description: val('#sp-desc') }, j => {
+      b.disabled = false; $('#sp-link').innerHTML = `<p class="note">${esc(j.url)}</p><button class="btn" id="sp-cl">Копировать ссылку</button>`; on('#sp-cl', () => copy(j.url));
+    }));
+    on('#sp-key', b => {
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Старый ключ перестанет работать. Нажми ещё раз'; return; }
+      spayRun(b, 'key', { id }, j => { $('#sp-keyout').innerHTML = `<p class="note">${esc(j.key)}</p><p class="muted">Сохрани сейчас: повторно не покажем.</p><button class="btn" id="sp-ck">Копировать ключ</button>`; on('#sp-ck', () => copy(j.key)); });
+    });
+    app.querySelectorAll('[data-add]').forEach(b => b.onclick = () => spayRun(b, 'add', { id, username: val('#sp-user'), role: b.dataset.add }, draw));
+    app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => spayRun(b, 'remove', { id, user: Number(b.dataset.del) }, draw));
+    on('#sp-leave', b => spayRun(b, 'leave', { id }, back));
+    on('#sp-quote', b => spayRun(b, 'quote', { id, dest: val('#sp-dest'), amount: val('#sp-sum') }, q => {
+      b.disabled = false;
+      spayShell('Проверь вывод', `<div class="sum">${spayRow('Адрес', esc(q.dest))}${spayRow('Сумма вывода', esc(q.amount) + ' GRAM')}${spayRow(`Комиссия сервиса ${p.percent}%`, esc(q.fee) + ' GRAM')}${spayRow('Комиссия сети', esc(q.gas) + ' GRAM')}${spayRow('Придёт', `<b>${esc(q.receive)} GRAM</b>`)}</div>
+        <button class="btn primary" id="sp-ok">Подтвердить вывод</button>`, () => spayProject(id));
+      $('#sp-ok').onclick = e => spayRun(e.target, 'withdraw', { id, dest: q.dest, amount: q.amount }, r => { toast('Вывод отправлен'); draw(r); });
+    }));
+  }
+}
+
 /* ---------- обмен через STON.fi (роутер v2) ---------- */
 const TON_STON = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
 function swapTokens() {
@@ -2770,7 +2869,7 @@ V.settings = () => {
     view.querySelector('.profile').innerHTML = `<h2>${PAGES[page][0]}</h2>`;
   } else {
     card(Object.entries(PAGES).map(([k, p]) => row('pg-' + k, p[1], p[0])).join(''));
-    card(`<a class="setting" id="b-spay" href="https://t.me/StarlifyWalletBot?start=pay" target="_blank" rel="noopener" style="text-decoration:none"><i class="s-ico">${ic('link', 22)}</i><span>Starlify Pay</span></a>`);
+    card(row('b-spay', 'layers', 'Starlify Pay'));
     card(row('b-locknow', 'key', 'Заблокировать'));
     card('').append($('#b-del'));
     $('#b-del').innerHTML = `<i class="s-ico">${ic('x', 22)}</i><span>Удалить кошелёк</span>`;
@@ -2784,6 +2883,7 @@ V.settings = () => {
   $('#b-back').onclick = () => { if (page) { S.setPage = ''; render('settings'); } else render('home'); };
   for (const k of Object.keys(PAGES)) { const b = $('#pg-' + k); if (b) b.onclick = () => { S.setPage = k; render('settings'); scrollTo(0, 0); }; }
   if ($('#b-locknow')) $('#b-locknow').onclick = lock;
+  if ($('#b-spay')) $('#b-spay').onclick = () => { S.spay = null; render('spay'); };
   if (!page) {
     const prof = view.querySelector('.profile'), has = !!loadStore()?.photo;
     prof.firstElementChild.insertAdjacentHTML('beforebegin', '<button type="button" class="ava" id="b-photo" aria-label="Выбрать фото"></button>');
