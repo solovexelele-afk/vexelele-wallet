@@ -174,12 +174,33 @@ function localizeEl(root) {
   });
 }
 let i18nMO;
+/* ---------- монета называется Gram (с июня 2026), сеть по-прежнему TON ----------
+   Внутри кода и в API остаётся 'TON': меняется только то, что видит человек. Комментарии к переводам не трогаем. */
+const gram = t => String(t).replace(/Toncoin/g, 'Gram').replace(/(?<!сет[ьи] |сетей |network )\bTON\b(?!\s?Connect| network|-|\.[a-z])/g, 'GRAM');
+let gramMO;
+function gramEl(root) {
+  const skip = el => el?.closest('.bubble, .user-text, textarea, .words');
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    if (skip(n.parentElement)) continue;
+    const v = gram(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v;
+  }
+  root.querySelectorAll('[placeholder]').forEach(el => { const v = gram(el.placeholder); if (v !== el.placeholder) el.placeholder = v; });
+}
+function startGram() {
+  gramMO?.disconnect();
+  const opt = { childList: true, subtree: true, characterData: true };
+  gramEl(app);
+  gramMO = new MutationObserver(() => { gramMO.disconnect(); try { gramEl(app); } finally { gramMO.observe(app, opt); } });
+  gramMO.observe(app, opt);
+}
 function startLocalizer() {
   if (i18nMO) { i18nMO.disconnect(); i18nMO = null; }
-  if (lang() !== 'en') return;
+  if (lang() !== 'en') return startGram();
   localizeEl(app);
   i18nMO = new MutationObserver(() => { i18nMO.disconnect(); try { localizeEl(app); } finally { i18nMO.observe(app, { childList: true, subtree: true, characterData: true }); } });
   i18nMO.observe(app, { childList: true, subtree: true, characterData: true });
+  startGram();   // после перевода, иначе он не узнает строки
 }
 const STORE = 'vxw', NET = 'vxw-net', LOCK_MS = 15 * 60 * 1000;
 
@@ -211,7 +232,7 @@ const fmtAmt = (n, maxDec = 9) => { const a = Math.abs(+n); return fmt(n, a === 
 const api = () => S.net === 'testnet' ? 'https://testnet.tonapi.io' : 'https://tonapi.io';
 let tt;
 function toast(msg) {
-  const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  const t = document.getElementById('toast'); t.textContent = gram(msg); t.classList.add('show');
   clearTimeout(tt); tt = setTimeout(() => t.classList.remove('show'), 1800);
 }
 async function copy(text, msg) {
@@ -2120,7 +2141,7 @@ V.tx = e => {
       <div><span>Статус</span><span>${status}</span></div>
       <div><span>Дата</span><span>${esc(when)}</span></div>
       ${otherAddr ? `<div><span>${otherLbl}</span><span class="copyable" data-copy="${esc(otherAddr)}">${other?.name ? esc(other.name) + '<br>' : ''}${esc(otherAddr)}${ic('copy', 14)}</span></div>` : ''}
-      ${t?.comment ? `<div><span>Комментарий</span><span>${esc(t.comment)}</span></div>` : ''}
+      ${t?.comment ? `<div><span>Комментарий</span><span class="user-text">${esc(t.comment)}</span></div>` : ''}
       ${fee ? `<div><span>Комиссия</span><span>${fmt(fee, 6)} TON</span></div>` : ''}
     </div>
     <div class="row">
@@ -2516,7 +2537,7 @@ V.confirmSend = () => {
       <div class="cf-row"><span>Кошелёк</span><b>${esc(walletName())}</b></div>
       <div class="cf-to"><span>Получатель</span>${contactName(d.to) ? `<b>${esc(contactName(d.to))}</b>` : ''}${d.shown && d.shown !== d.to ? `<b>${esc(d.shown)}</b>` : ''}<b class="addr">${esc(d.to)}</b></div>
       <div class="cf-row"><span>${d.all ? 'Весь баланс' : 'Сумма'}</span><b>${esc(d.amount)} ${esc(d.symbol)}${usd ? `<small>${fmt(usd, 2)} $${S.rate.uah && S.rate.usd ? ` · ${fmt(usd / S.rate.usd * S.rate.uah, 2)} ${SIGN}` : ''}</small>` : ''}</b></div>
-      ${d.comment ? `<div class="cf-row"><span>Комментарий</span><b>${esc(d.comment)}</b></div>` : ''}
+      ${d.comment ? `<div class="cf-row"><span>Комментарий</span><b class="user-text">${esc(d.comment)}</b></div>` : ''}
       <div class="cf-row"><span>Комиссия</span><b id="fee">считаю…</b></div>
       <div class="cf-row"><span>${d.all ? 'Получатель получит' : 'Всего спишется'}</span><b id="total">—</b></div>
     </div>
