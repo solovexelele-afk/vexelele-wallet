@@ -2222,7 +2222,10 @@ V.swap = () => {
 };
 
 /* скам: tonapi помечает такие события, отправителей, токены и NFT */
-const isScamEvent = e => !!(e.is_scam || (e.actions || []).some(a => (a.TonTransfer || a.JettonTransfer || a.NftItemTransfer || {}).sender?.is_scam || a.JettonTransfer?.jetton?.verification === 'blacklist'));
+/* Общий кошелёк Starlify Pay: TonAPI считает новый безымянный адрес подозрительным и помечает его выплаты скамом. */
+const SPAY_POOL = '0:b01a412bab61310251e35a77823471793bf84bb5cef5ce7e32b306084daacf57';
+const fromSpay = e => (e.actions || []).length > 0 && e.actions.every(a => a.TonTransfer?.sender?.address === SPAY_POOL);
+const isScamEvent = e => !fromSpay(e) && !!(e.is_scam || (e.actions || []).some(a => (a.TonTransfer || a.JettonTransfer || a.NftItemTransfer || {}).sender?.is_scam || a.JettonTransfer?.jetton?.verification === 'blacklist'));
 const isScamJetton = j => j.jetton?.verification === 'blacklist';
 const isScamNft = n => n.trust === 'blacklist';
 const SCAM_TAG = '<span class="tag-scam">Скам</span>';
