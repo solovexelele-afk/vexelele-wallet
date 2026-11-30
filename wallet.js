@@ -58,6 +58,7 @@ const I18N = {
   'Подключить сайт': 'Connect site', 'Подключённые сайты': 'Connected sites', 'Пока ни одного сайта': 'No sites yet',
   'Ссылка подключения': 'Connection link', 'Сканировать QR-код': 'Scan QR code', 'Сканировать QR': 'Scan QR',
   'Наведи камеру на QR-код подключения на сайте': 'Point the camera at the connection QR code on the site',
+  'Загружаю счёт…': 'Loading invoice…', 'Счёт уже оплачен': 'Invoice already paid', 'Срок счёта истёк': 'Invoice expired', 'Платёж уже отправлен': 'Payment already sent', 'Подтверждение сети занимает до минуты': 'Network confirmation takes up to a minute', 'Счёт Starlify Pay': 'Starlify Pay invoice', 'Продавец': 'Seller', 'Кому': 'To', 'Комиссия сервиса (входит в сумму)': 'Service fee (included)', 'На комиссию сети': 'Network fee', 'Подтверди оплату': 'Confirm payment', 'Оплата отправлена': 'Payment sent', 'Продавец получит подтверждение примерно через минуту': 'The seller will get confirmation in about a minute', 'Не удалось открыть счёт. Проверь интернет и попробуй ещё раз': 'Could not open the invoice. Check your connection and try again', 'Счета оплачиваются только в основной сети': 'Invoices are paid on mainnet only', 'Не хватает TON на комиссию сети': 'Not enough TON for the network fee',
   'Подключить': 'Connect', 'Подтверждение': 'Confirmation', 'Сайт': 'Site', 'Сайт увидит': 'The site will see',
   'адрес и баланс': 'address and balance', 'подпись «я владелец адреса»': 'signature “I own this address”',
   'хочет подключиться к кошельку': 'wants to connect to your wallet', 'Открыть': 'Open', 'Поменять местами': 'Swap sides',
@@ -359,6 +360,7 @@ async function switchWallet(id) {
 /* после входа/создания: если есть ожидающий запрос подключения (из ссылки/QR) — показать его */
 function afterOpen() {
   if (S.tcPending && S.addr && !S.banned) { render('tcConnect'); refresh(); return; }
+  if (S.payId && S.addr && !S.banned) { render('payInv'); return; }
   render('home'); refresh();
 }
 
@@ -1614,6 +1616,8 @@ function scanQR(done) {
   NativeApp.scan();
 }
 function handleScan(text) {
+  const pid = payIdFrom(text);
+  if (pid) { S.payId = pid; return render('payInv'); }
   let site = null; try { site = tcParse(text); } catch (e) {}
   if (site) { S.tcPending = site; return render('tcConnect'); }
   const link = text.replace(/^https:\/\/(?:app\.)?tonkeeper\.com\/transfer\//i, 'ton://transfer/');
@@ -1795,6 +1799,82 @@ V.tcTx = () => {
         app.innerHTML = `<div class="view status"><div class="big fail">${ic('x', 36)}</div><h2>Не получилось</h2><p class="muted">${esc(e.message || e)}</p><button class="btn primary" id="b-home">К кошельку</button></div>`;
         $('#b-home').onclick = () => render('home');
       }
+      return true;
+    }
+  });
+};
+
+/* ---------- счёт Starlify Pay: оплата с баланса этого кошелька ----------
+   Из ссылки берётся только номер счёта, реквизиты кошелёк спрашивает у бота Starlify. */
+const payIdFrom = t => (String(t).match(/(?:\/pay\/i\/|[?&]invoice=|start=inv_)([0-9a-f]{16})\b/) || [])[1] || '';
+V.payInv = async () => {
+  const id = S.payId; if (!id) return render('home');
+  const leave = () => { S.payId = ''; render('home'); refresh(); };
+  const done = (title, text, ok) => {
+    app.innerHTML = `<div class="view status"><div class="big ${ok ? 'ok-state' : 'fail'}">${ic(ok ? 'check' : 'x', 36)}</div><h2>${title}</h2><p class="muted">${esc(text)}</p><button class="btn primary" id="b-home">К кошельку</button></div>`;
+    $('#b-home').onclick = leave;
+  };
+  app.innerHTML = '<div class="view status"><div class="spin"></div><h2>Загружаю счёт…</h2></div>';
+  let v;
+  try {
+    const r = await fetch(`${BOT_API}/pay/info/${id}`, { cache: 'no-store' });
+    if (!r.ok) throw new Error();
+    v = await r.json();
+    await refresh();
+  } catch (e) { if (S.view === 'payInv') done('Не получилось', 'Не удалось открыть счёт. Проверь интернет и попробуй ещё раз'); return; }
+  if (S.view !== 'payInv' || S.payId !== id) return;
+  if (S.net !== 'mainnet') return done('Не получилось', 'Счета оплачиваются только в основной сети');
+  if (v.status === 'paid') return done('Счёт уже оплачен', '', true);
+  if (v.status !== 'active' || v.expires * 1000 < Date.now()) return done('Срок счёта истёк', '');
+  if (localStorage.getItem('vxw-paid-' + id)) return done('Платёж уже отправлен', 'Подтверждение сети занимает до минуты', true);
+  const isTon = v.asset === 'TON', a = isTon ? null : assets().find(x => String(x.id).toLowerCase() === v.asset);
+  const dec = isTon ? 9 : a ? a.decimals : v.decimals;
+  const main = new TW.utils.BN(v.main), fee = new TW.utils.BN(v.fee), total = main.add(fee);
+  const human = n => { const s = n.toString().padStart(dec + 1, '0'); return (dec ? s.slice(0, -dec) + '.' + s.slice(-dec) : s).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, ''); };
+  const sym = isTon ? 'TON' : (a ? a.symbol : v.currency);
+  const amount = `${human(total)} ${sym}`;
+  const count = fee.isZero() ? 1 : 2;
+  const gas = isTon ? Number(total.toString()) / 1e9 + 0.01 : count * Number(JETTON_GAS) + 0.01;
+  const lack = !isTon && (!a || new TW.utils.BN(a.units).lt(total)) ? `Не хватает ${sym}` : S.balance < gas ? (isTon ? 'Недостаточно TON' : 'Не хватает TON на комиссию сети') : '';
+  app.innerHTML = `<div class="view">
+    <button class="back" id="b-back">${ic('back', 16)}Назад</button>
+    <div class="tx-head"><h2>${esc(amount)}</h2><p class="muted">${esc(v.description || 'Счёт Starlify Pay')}</p></div>
+    <div class="sum">
+      ${v.seller ? `<div><span>Продавец</span><span>${esc(v.seller)}</span></div>` : ''}
+      <div><span>Кому</span><span>${esc(short(v.to))}</span></div>
+      ${fee.isZero() ? '' : `<div><span>Комиссия сервиса (входит в сумму)</span><span>${esc(human(fee))} ${esc(sym)}</span></div>`}
+      ${isTon ? '' : `<div><span>На комиссию сети</span><span>до ${fmtAmt(count * Number(JETTON_GAS))} TON</span></div>`}
+    </div>
+    <div class="err">${esc(lack)}</div>
+    <button class="btn primary" id="b-yes"${lack ? ' disabled' : ''}>Оплатить</button>
+  </div>`;
+  $('#b-back').onclick = leave;
+  $('#b-yes').onclick = () => pinPad({
+    title: 'Подтверди оплату', sub: amount, throttle: true, back: () => render('payInv'),
+    check: async pin => {
+      let kp; try { const w = await decryptWords(pin); kp = await MN.mnemonicToKeyPair(w); w.fill(''); } catch (e) { return false; }
+      app.innerHTML = '<div class="view status"><div class="spin"></div><h2>Отправляю…</h2></div>';
+      try {
+        if (v.expires * 1000 < Date.now()) throw new Error('Срок счёта истёк');
+        const parts = [[v.to, main, true]]; if (!fee.isZero()) parts.push([v.fee_to, fee, false]);
+        const note = () => { const c = new TW.boc.Cell(); c.bits.writeUint(0, 32); c.bits.writeString(v.comment); return c; };
+        const messages = parts.map(([to, n, isMain]) => {
+          if (isTon) return { toAddress: to, amount: n, payload: isMain ? v.comment : '', sendMode: 3 };
+          const body = new TW.boc.Cell();
+          body.bits.writeUint(0x0f8a7ea5, 32); body.bits.writeUint(0, 64); body.bits.writeCoins(n);
+          body.bits.writeAddress(new TW.utils.Address(to)); body.bits.writeAddress(S.addrObj);
+          body.bits.writeBit(0); body.bits.writeCoins(new TW.utils.BN(1));
+          if (isMain) { body.bits.writeBit(1); body.refs.push(note()); } else body.bits.writeBit(0);
+          return { toAddress: new TW.utils.Address(a.wallet).toString(true, true, true), amount: TW.utils.toNano(JETTON_GAS), payload: body, sendMode: 3 };
+        });
+        const seqno = await getSeqno();
+        const cell = await S.wallet.methods.transfers({ secretKey: kp.secretKey, seqno, messages }).getQuery(); kp.secretKey.fill(0);
+        const boc = TW.utils.bytesToBase64(await cell.toBoc(false));
+        const r = await fetchRetry(api() + '/v2/blockchain/message', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ boc }) });
+        if (!r.ok) throw new Error('Сеть отклонила транзакцию (' + r.status + ')');
+        localStorage.setItem('vxw-paid-' + id, '1');
+        done('Оплата отправлена', 'Продавец получит подтверждение примерно через минуту', true);
+      } catch (e) { done('Не получилось', e.message || String(e)); }
       return true;
     }
   });
@@ -2812,12 +2892,14 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 const st0 = loadStore();
 const tcBoot = tcFromUrl();            // запрос подключения из универсальной ссылки (например, Fragment)
 if (tcBoot) S.tcPending = tcBoot;
+S.payId = payIdFrom(location.search);   // ссылка на счёт Starlify Pay
 if (!st0) render('welcome');           // нет кошелька: создаст, потом покажет подключение
 else if (st0.kind === 'pin' && st0.pub) openPublic().then(() => {
   // ярлыки приложения: ?action=send / ?action=receive
   const act = new URLSearchParams(location.search).get('action');
   history.replaceState(null, '', location.pathname);
   if (S.tcPending) { render('tcConnect'); refresh(); return; }
+  if (S.payId) { render('payInv'); return; }
   render(act === 'send' ? 'send' : act === 'receive' ? 'receive' : 'home'); refresh();
 }).catch(() => render('unlock'));
 else render('unlock');   // старый кошелёк с паролем — один раз переводим на ПИН
