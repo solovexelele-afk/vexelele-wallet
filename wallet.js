@@ -1118,7 +1118,7 @@ function renderHome() {
   const act = (id, icon, name) => `<button class="act" id="${id}"><b>${ic(icon, 24)}</b>${name}</button>`;
   const usd = !S.loaded ? '…' : test || !pf.usd ? money(S.balance, 4, 'TON') : money(pf.usd, 2, '$');
   const under = !S.loaded || test || !pf.uah ? '' : `≈ ${fmt(pf.uah, 2)} ${SIGN}`;
-  const own = main ? (S.nfts || []).map((n, i) => [n, i]).filter(([n]) => !isScamNft(n) && nftImg(n)).slice(0, 4) : [];
+  const own = main ? (S.nfts || []).map((n, i) => [n, i]).filter(([n]) => !isScamNft(n) && nftImg(n)).slice(0, 6) : [];
   const top = (id, icon, name) => `<button type="button" class="t-ico" id="${id}" aria-label="${name}">${ic(icon, 26)}</button>`;
   app.innerHTML = `<div class="view mono${main ? '' : ' sub'}">
     <div class="m-top">
