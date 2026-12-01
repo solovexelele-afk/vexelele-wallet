@@ -212,7 +212,7 @@ const S = {
   balance: 0, rate: { usd: 0, uah: 0 }, jettons: [], events: [], tab: 'tokens',
   draft: null, newWords: null, nfts: [], change24: null, updated: 0, prices: {},
   popImg: (() => { try { return JSON.parse(localStorage.getItem('vxw-popimg')) || {}; } catch (e) { return {}; } })(),
-  theme: (() => { try { return localStorage.getItem('vxw-theme') || 'std'; } catch (e) { return 'std'; } })(),
+  theme: (() => { try { return localStorage.getItem('vxw-theme') || 'ny'; } catch (e) { return 'ny'; } })(),
   hideScam: (() => { try { return localStorage.getItem('vxw-hidescam') === '1'; } catch (e) { return false; } })(),
   hideZero: (() => { try { return localStorage.getItem('vxw-hidezero') !== '0'; } catch (e) { return false; } })(),
   hide: (() => { try { return localStorage.getItem('vxw-hide') === '1'; } catch (e) { return false; } })()
@@ -2890,7 +2890,7 @@ V.settings = () => {
       <button class="setting" id="b-lock"><span>Авто-блокировка</span><span class="setting-val">${lockLabel()}${ic('chev', 16)}</span></button>
       ${window.NativeApp ? '' : `<button class="setting" id="b-webbio"><span>Вход по отпечатку / Face ID</span><span class="switch ${bioEnabled() ? 'on' : ''}"></span></button>`}
       <button class="setting" id="b-hidescam"><span>Скрывать скам</span><span class="switch ${S.hideScam ? 'on' : ''}"></span></button>
-      <button class="setting" id="b-theme"><span>Оформление</span><span class="setting-val">${S.theme === 'gray' ? 'Серое' : 'Стандартное'}${ic('chev', 16)}</span></button>
+      <button class="setting" id="b-theme"><span>Оформление</span><span class="setting-val">${{ ny: 'Новогоднее', std: 'Тёмное', gray: 'Серое' }[S.theme] || 'Новогоднее'}${ic('chev', 16)}</span></button>
       <button class="setting" id="b-fiat"><span>Валюта</span><span class="setting-val">${FC}${ic('chev', 16)}</span></button>
       <button class="setting" id="b-lang"><span>Язык</span><span class="setting-val">${lang() === 'en' ? 'English' : 'Русский'}${ic('chev', 16)}</span></button>
       <button class="setting" id="b-phrase"><span>Показать секретную фразу</span>${ic('chev', 16)}</button>
@@ -2978,8 +2978,9 @@ V.settings = () => {
     location.reload();
   };
   $('#b-theme').onclick = () => {
-    S.theme = S.theme === 'gray' ? 'std' : 'gray';
+    S.theme = { ny: 'std', std: 'gray', gray: 'ny' }[S.theme] || 'ny';
     document.documentElement.dataset.theme = S.theme;
+    setThemeColor();
     try { localStorage.setItem('vxw-theme', S.theme); } catch (e) {}
     render('settings');
   };
@@ -3031,7 +3032,9 @@ async function switchNet() {
 }
 
 /* ---------- start ---------- */
+function setThemeColor() { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = S.theme === 'ny' ? '#131a24' : '#141415'; }
 document.documentElement.dataset.theme = S.theme;
+setThemeColor();
 if (!TW || !MN || !window.crypto?.subtle) {
   app.innerHTML = '<div class="view"><h2>Не удалось загрузить кошелёк</h2><p class="muted">Обнови страницу. Если не помогает, открой сайт в Chrome, Safari или Firefox по адресу https://…</p></div>';
   return;

@@ -573,6 +573,19 @@
   html body .view.imp{min-height:calc(119vh - 150px)}
   html body .view.imp textarea{min-height:190px}
   html body .view.imp #b-ok{margin-top:auto}
+
+  /* ===== Новогоднее оформление (по умолчанию) ===== */
+  html[data-theme="ny"] body{--bg:#131a24;--deep:#101722;--card:#1c2533;--raised:#273346;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.13);--text:#f5f7fa;--text2:#a9b6c8;--muted:#8393a8;--acc:#5cb8ff;--acc-fill:#2f9ff0;
+    background:radial-gradient(120% 60% at 50% 0,#1d2c42 0,#131a24 60%)}
+  html[data-theme="ny"] .hero{position:relative;isolation:isolate;background:linear-gradient(160deg,#24344d,#1c2533 60%);border-color:rgba(255,255,255,.14)}
+  html[data-theme="ny"] .hero::before{content:"";position:absolute;left:0;right:0;top:0;height:20px;z-index:1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 26' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' fill-opacity='.92' d='M0 0H360V7C346 8 340 15 328 13S312 6 296 8S280 15 266 12S246 5 230 8S212 14 198 11S176 5 160 8S142 15 128 12S108 6 92 9S74 15 60 12S40 6 24 9S8 13 0 9Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+  html[data-theme="ny"] .hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-repeat:repeat;
+    background-image:radial-gradient(circle,rgba(255,255,255,.85) 0 1.4px,transparent 2.2px),radial-gradient(circle,rgba(255,255,255,.55) 0 1px,transparent 1.7px),radial-gradient(circle,rgba(255,255,255,.4) 0 2.2px,transparent 3.4px);
+    background-size:71px 59px,47px 53px,113px 97px;background-position:12px 8px,40px 30px,80px 60px;animation:ny-snow 14s linear infinite}
+  @keyframes ny-snow{to{background-position:12px 67px,40px 83px,80px 157px}}
+  html[data-theme="ny"] .hero .balance{position:relative;z-index:2;padding-top:30px;background:none;border:0;box-shadow:none}
+  html[data-theme="ny"] .btn.primary{background:#2f9ff0;border-color:#2f9ff0;color:#fff}
+  @media (prefers-reduced-motion:reduce){html[data-theme="ny"] .hero::after{animation:none}}
 </style>
 </head>
 <body>
