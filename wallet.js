@@ -808,6 +808,7 @@ V.install = () => {
   $('#b-back').onclick = () => render(back);
 };
 
+const STARS_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" style="flex:none"><path d="M12 2.5l2.9 5.9 6.5 1-4.7 4.6 1.1 6.500L12 17.400l-5.8 3.100 1.1-6.500-4.700-4.600 6.500-1z" fill="#3a3a3f" stroke="#a1a1a6" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 V.welcome = () => {
   app.innerHTML = `<div class="view welcome">
     <div class="welcome-hero">
@@ -823,7 +824,7 @@ V.welcome = () => {
       <li>${ic('key')}<div><b>Ключи у тебя</b><small>24 слова шифруются ПИН-кодом на устройстве</small></div></li>
       <li>${ic('layers')}<div><b>TON, USDT и NFT</b><small>Все активы сети TON в одном месте</small></div></li>
       <li>${ic('percent')}<div><b>Комиссия от 0,0005 TON</b><small>Только плата сети, без наценки</small></div></li>
-      <li><a href="https://t.me/StarlifyShopBot" target="_blank" rel="noopener" style="display:contents;text-decoration:none">${ic('star')}<div><b>Звёзды прямо в приложении</b><small>Купить в боте @StarlifyShopBot ›</small></div></a></li>
+      <li><a href="https://t.me/StarlifyShopBot" target="_blank" rel="noopener" style="display:contents;text-decoration:none">${STARS_ICON}<div><b>Звёзды прямо в приложении</b><small>Купить в боте @StarlifyShopBot ›</small></div></a></li>
     </ul>
     <div class="cta">
       <button class="btn primary" id="b-new">Создать кошелёк</button>
@@ -1140,7 +1141,7 @@ function renderHome() {
     </div>
     <small class="ago" id="ago">${agoText()}</small>
     ${main ? `<a class="panel" href="https://t.me/StarlifyShopBot" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 18px">
-      <span><b style="display:block">Купить звёзды</b><small class="muted">Откроется бот @StarlifyShopBot</small></span>${ic('chev', 18)}</a>` : ''}
+      ${STARS_ICON}<span style="flex:1"><b style="display:block">Купить звёзды</b><small class="muted">Откроется бот @StarlifyShopBot</small></span>${ic('chev', 18)}</a>` : ''}
     <section class="panel">${main ? '<header><h3>Активы</h3></header>' : ''}<div class="list" id="list"></div></section>
     ${main ? `<section class="panel"><header><h3>Операции</h3><button type="button" data-t="history">Все ›</button></header><div class="list" id="ops">${opsPreview()}</div></section>` : ''}
     ${own.length ? `<button type="button" class="sec" data-t="nft">Коллекции ›</button><div class="coll">${own.map(([n, i]) => `<button type="button" data-own="${i}"><img src="${nftImg(n)}" alt=""><span>${esc(n.metadata?.name || n.dns || 'NFT')}</span></button>`).join('')}</div>` : ''}
