@@ -3032,7 +3032,7 @@ async function switchNet() {
 }
 
 /* ---------- start ---------- */
-function setThemeColor() { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = S.theme === 'ny' ? '#131a24' : '#141415'; }
+function setThemeColor() { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = S.theme === 'ny' ? '#121315' : '#141415'; }
 document.documentElement.dataset.theme = S.theme;
 setThemeColor();
 if (!TW || !MN || !window.crypto?.subtle) {
