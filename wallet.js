@@ -52,7 +52,7 @@ const I18N = {
   'Стандартное': 'Standard', 'Серое': 'Gray', 'Скрывать скам': 'Hide scam', 'Скрыть нулевые': 'Hide zero', 'Показать нулевые': 'Show zero',
   'Скрыть баланс': 'Hide balance', 'Показать баланс': 'Show balance', 'Показать секретную фразу': 'Show recovery phrase',
   'Удалить кошелёк с устройства': 'Remove wallet from device', 'Удалить кошелёк': 'Remove wallet',
-  'Создать кошелёк': 'Create wallet', 'Звёзды Telegram': 'Telegram Stars', 'Купить звёзды': 'Buy Stars', 'Купить': 'Buy', 'Сколько звёзд': 'How many stars', 'Кому (username в Telegram)': 'Recipient (Telegram username)', 'У меня уже есть кошелёк': 'I already have a wallet', 'Импорт кошелька': 'Import wallet',
+  'Создать кошелёк': 'Create wallet', 'Купить звёзды': 'Buy Stars', 'Звёзды прямо в приложении': 'Stars right in the app', 'Купить в боте @StarlifyShopBot': 'Buy in the @StarlifyShopBot bot', 'Откроется бот @StarlifyShopBot': 'Opens the @StarlifyShopBot bot', 'У меня уже есть кошелёк': 'I already have a wallet', 'Импорт кошелька': 'Import wallet',
   'Секретная фраза': 'Recovery phrase', 'Показать слова': 'Show words', 'Скопировать фразу': 'Copy phrase',
   'Я записал(а) все 24 слова': 'I wrote down all 24 words', 'К словам': 'Back to words',
   'Подключить сайт': 'Connect site', 'Подключённые сайты': 'Connected sites', 'Пока ни одного сайта': 'No sites yet',
@@ -823,6 +823,8 @@ V.welcome = () => {
       <li>${ic('layers')}<div><b>TON, USDT и NFT</b><small>Все активы сети TON в одном месте</small></div></li>
       <li>${ic('percent')}<div><b>Комиссия от 0,0005 TON</b><small>Только плата сети, без наценки</small></div></li>
     </ul>
+    <a class="panel" href="https://t.me/StarlifyShopBot" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 18px">
+      <span><b style="display:block">Звёзды прямо в приложении</b><small class="muted">Купить в боте @StarlifyShopBot</small></span>${ic('chev', 18)}</a>
     <div class="cta">
       <button class="btn primary" id="b-new">Создать кошелёк</button>
       <button class="btn" id="b-imp">У меня уже есть кошелёк</button>
@@ -1137,8 +1139,8 @@ function renderHome() {
       <div class="actions">${act('b-send', 'up', 'Отправить')}${act('b-recv', 'down', 'Получить')}${act('b-swap', 'updown', 'Обмен')}${act('b-stk', 'stake', 'Стейкинг')}</div>
     </div>
     <small class="ago" id="ago">${agoText()}</small>
-    ${main && !test ? `<button type="button" class="panel" id="b-stars" style="display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 18px">
-      <span><b style="display:block">Купить звёзды</b><small class="muted">Звёзды Telegram за GRAM или USDT</small></span>${ic('chev', 18)}</button>` : ''}
+    ${main ? `<a class="panel" href="https://t.me/StarlifyShopBot" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 18px">
+      <span><b style="display:block">Купить звёзды</b><small class="muted">Откроется бот @StarlifyShopBot</small></span>${ic('chev', 18)}</a>` : ''}
     <section class="panel">${main ? '<header><h3>Активы</h3></header>' : ''}<div class="list" id="list"></div></section>
     ${main ? `<section class="panel"><header><h3>Операции</h3><button type="button" data-t="history">Все ›</button></header><div class="list" id="ops">${opsPreview()}</div></section>` : ''}
     ${own.length ? `<button type="button" class="sec" data-t="nft">Коллекции ›</button><div class="coll">${own.map(([n, i]) => `<button type="button" data-own="${i}"><img src="${nftImg(n)}" alt=""><span>${esc(n.metadata?.name || n.dns || 'NFT')}</span></button>`).join('')}</div>` : ''}
@@ -1148,7 +1150,6 @@ function renderHome() {
   if (main && !test) showApy();
   app.querySelectorAll('#ops .item.ev').forEach(el => el.onclick = () => render('tx', S.events[+el.dataset.i]));
   $('#b-stk').onclick = () => openStake();
-  const stars = $('#b-stars'); if (stars) stars.onclick = () => { render('stars'); scrollTo(0, 0); };
   $('#b-addr').onclick = () => copy(S.addr, 'Адрес скопирован');
   $('#b-send').onclick = () => { S.draft = null; render('send'); };
   $('#b-recv').onclick = () => render('receive');
@@ -1809,78 +1810,6 @@ V.tcTx = () => {
 
 /* ---------- счёт Starlify Pay: оплата с баланса этого кошелька ----------
    Из ссылки берётся только номер счёта, реквизиты кошелёк спрашивает у бота Starlify. */
-/* покупка звёзд у магазина Starlify Stars: он считает цену, выставляет счёт Starlify Pay и выдаёт звёзды */
-const STARS_API = 'https://starlifys.onrender.com/api/wallet';
-async function starsCall(path, body) {
-  const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 60000);
-  try {
-    const r = await fetch(STARS_API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: stop.signal } : { cache: 'no-store', signal: stop.signal });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error || 'Магазин не отвечает, попробуй позже');
-    return j;
-  } catch (e) { throw new Error(e.name === 'AbortError' || e instanceof TypeError ? 'Магазин не отвечает, попробуй позже' : e.message); }
-  finally { clearTimeout(timer); }
-}
-V.stars = () => {
-  if (S.net === 'testnet') return render('home');
-  let me = ''; try { me = JSON.parse(new URLSearchParams(TG_INIT).get('user')).username || ''; } catch (e) {}
-  const f = S.stars || (S.stars = { name: me, count: 100, currency: 'GRAM' });
-  let price = null, ask = 0, wait = 0;
-  app.innerHTML = `<div class="view">
-    <button class="back" id="b-back">${ic('back', 16)}Назад</button>
-    <div class="tx-head"><h2 id="st-sum">…</h2><p class="muted" id="st-sub">Звёзды Telegram от Starlify Stars</p></div>
-    <div class="box"><div class="box-main"><small>Кому (username в Telegram)</small><input id="st-name" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="33" placeholder="@username"></div></div>
-    <div class="box amount"><div class="box-main"><small>Сколько звёзд</small><input id="st-count" inputmode="numeric" maxlength="5"></div></div>
-    <div class="row">${[50, 100, 250, 500, 1000].map(n => `<button type="button" class="btn" data-n="${n}">${n}</button>`).join('')}</div>
-    <div class="row"><button type="button" class="btn" data-c="GRAM">GRAM</button><button type="button" class="btn" data-c="USDT">USDT</button></div>
-    <div class="err" id="err"></div>
-    <button class="btn primary" id="st-buy" disabled>Купить</button>
-    <p class="muted" id="st-last"></p>
-  </div>`;
-  const name = $('#st-name'), count = $('#st-count'), buy = $('#st-buy');
-  name.value = f.name ? '@' + f.name.replace(/^@/, '') : ''; count.value = f.count;
-  const alive = () => S.view === 'stars' && buy.isConnected;
-  const paint = () => {
-    app.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('primary', b.dataset.c === f.currency));
-    app.querySelectorAll('[data-n]').forEach(b => b.classList.toggle('primary', +b.dataset.n === f.count));
-    const value = price && (f.currency === 'USDT' ? `${fmt(price.usd, 2)} USDT` : price.gram ? `≈ ${fmt(price.gram, 4)} GRAM` : '');
-    $('#st-sum').textContent = value || '…';
-    $('#st-sub').textContent = price ? `${price.receive} звёзд · ${fmt(price.uah, 2)} ₴${price.discount ? ` · скидка ${price.discount}%` : ''}` : 'Звёзды Telegram от Starlify Stars';
-    buy.disabled = !(price && price.available && value && /^@?\w{4,32}$/.test(name.value.trim()));
-  };
-  const quote = () => {
-    price = null; paint(); clearTimeout(wait);
-    const my = ++ask;
-    wait = setTimeout(async () => {
-      try {
-        const j = await starsCall(`/stars?count=${f.count || 0}`);
-        if (my !== ask || !alive()) return;
-        price = j; $('#err').textContent = j.available ? '' : 'Покупка из кошелька пока выключена';
-      } catch (e) { if (my !== ask || !alive()) return; $('#err').textContent = e.message; }
-      paint();
-    }, 400);
-  };
-  name.oninput = () => { f.name = name.value.trim(); paint(); };
-  count.oninput = () => { count.value = count.value.replace(/\D/g, ''); f.count = +count.value; quote(); };
-  app.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { f.count = +b.dataset.n; count.value = f.count; quote(); });
-  app.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { f.currency = b.dataset.c; paint(); });
-  $('#b-back').onclick = () => render('home');
-  buy.onclick = async () => {
-    buy.disabled = true; $('#err').textContent = '';
-    try {
-      const j = await starsCall('/stars', { username: name.value.trim(), count: f.count, currency: f.currency });
-      try { localStorage.setItem('vxw-stars', j.order); } catch (e) {}
-      if (!alive()) return;
-      S.payId = j.invoice; render('payInv');
-    } catch (e) { if (alive()) { $('#err').textContent = e.message; paint(); } }
-  };
-  let last = ''; try { last = localStorage.getItem('vxw-stars') || ''; } catch (e) {}
-  if (last) starsCall(`/order/${encodeURIComponent(last)}`).then(j => {
-    const text = { waiting: 'ждёт оплаты', paid: 'оплачен, выдаём звёзды', done: 'выполнен, звёзды отправлены' }[j.status];
-    if (text && alive()) $('#st-last').textContent = `Прошлый заказ ${last}: ${text}`;
-  }).catch(() => {});
-  quote();
-};
 const payIdFrom = t => (String(t).match(/(?:\/pay\/i\/|[?&]invoice=|start=inv_)([0-9a-f]{16})\b/) || [])[1] || '';
 V.payInv = async () => {
   const id = S.payId; if (!id) return render('home');
