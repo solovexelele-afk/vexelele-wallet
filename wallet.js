@@ -812,11 +812,11 @@ const STARS_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden=
 V.welcome = () => {
   app.innerHTML = `<div class="view welcome">
     <div class="welcome-hero">
-      <div class="hero" aria-hidden="true"><div class="balance">
-        <div class="hero-line"><span class="muted">Баланс</span><em>Пример</em></div>
-        <div class="amt">12,48 TON</div>
-        <div class="fiat">≈ 4 320 ₽</div>
-      </div></div>
+      <div class="preview" aria-hidden="true">
+        <div class="preview-head"><span>${STAR(16)}Starlify</span>TON</div>
+        <div class="preview-row"><div class="ico sm">${TON_LOGO}</div><b>Toncoin</b><small>TON</small></div>
+        <div class="preview-row"><div class="ico sm">${USDT_LOGO}</div><b>Tether USD</b><small>USD₮</small></div>
+      </div>
       <h1>Твой TON.<br><span>Твои ключи.</span></h1>
       <p class="muted">Ключи хранятся только на твоём устройстве, мы их не видим</p>
     </div>
