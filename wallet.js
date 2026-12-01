@@ -52,7 +52,7 @@ const I18N = {
   'Стандартное': 'Standard', 'Серое': 'Gray', 'Скрывать скам': 'Hide scam', 'Скрыть нулевые': 'Hide zero', 'Показать нулевые': 'Show zero',
   'Скрыть баланс': 'Hide balance', 'Показать баланс': 'Show balance', 'Показать секретную фразу': 'Show recovery phrase',
   'Удалить кошелёк с устройства': 'Remove wallet from device', 'Удалить кошелёк': 'Remove wallet',
-  'Создать кошелёк': 'Create wallet', 'Купить звёзды': 'Buy Stars', 'Звёзды прямо в приложении': 'Stars right in the app', 'Купить в боте @StarlifyShopBot': 'Buy in the @StarlifyShopBot bot', 'Откроется бот @StarlifyShopBot': 'Opens the @StarlifyShopBot bot', 'У меня уже есть кошелёк': 'I already have a wallet', 'Импорт кошелька': 'Import wallet',
+  'Создать кошелёк': 'Create wallet', 'Купить звёзды': 'Buy Stars', 'Звёзды прямо в приложении': 'Stars right in the app', 'Купить в боте @StarlifyShopBot ›': 'Buy in the @StarlifyShopBot bot ›', 'Откроется бот @StarlifyShopBot': 'Opens the @StarlifyShopBot bot', 'У меня уже есть кошелёк': 'I already have a wallet', 'Импорт кошелька': 'Import wallet',
   'Секретная фраза': 'Recovery phrase', 'Показать слова': 'Show words', 'Скопировать фразу': 'Copy phrase',
   'Я записал(а) все 24 слова': 'I wrote down all 24 words', 'К словам': 'Back to words',
   'Подключить сайт': 'Connect site', 'Подключённые сайты': 'Connected sites', 'Пока ни одного сайта': 'No sites yet',
@@ -273,6 +273,7 @@ const IC = {
   updown: '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>',
   send: '<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>',
   ext: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
   percent: '<path d="M19 5 5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>'
 };
 const ic = (n, size = 18) => `<svg class="i" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
@@ -822,9 +823,8 @@ V.welcome = () => {
       <li>${ic('key')}<div><b>Ключи у тебя</b><small>24 слова шифруются ПИН-кодом на устройстве</small></div></li>
       <li>${ic('layers')}<div><b>TON, USDT и NFT</b><small>Все активы сети TON в одном месте</small></div></li>
       <li>${ic('percent')}<div><b>Комиссия от 0,0005 TON</b><small>Только плата сети, без наценки</small></div></li>
+      <li><a href="https://t.me/StarlifyShopBot" target="_blank" rel="noopener" style="display:contents;text-decoration:none">${ic('star')}<div><b>Звёзды прямо в приложении</b><small>Купить в боте @StarlifyShopBot ›</small></div></a></li>
     </ul>
-    <a class="panel" href="https://t.me/StarlifyShopBot" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 18px">
-      <span><b style="display:block">Звёзды прямо в приложении</b><small class="muted">Купить в боте @StarlifyShopBot</small></span>${ic('chev', 18)}</a>
     <div class="cta">
       <button class="btn primary" id="b-new">Создать кошелёк</button>
       <button class="btn" id="b-imp">У меня уже есть кошелёк</button>
