@@ -442,7 +442,7 @@
   .swap-row{display:flex;align-items:center;gap:12px}
   .swap-row input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:36px;font-weight:700}
   .tok{display:flex;align-items:center;gap:8px;color:var(--text);background:var(--raised);border-radius:99px;padding:6px 14px 6px 6px}
-  .swap .assets{display:flex;gap:8px;overflow-x:auto}
+  .swap .assets{display:flex;flex-wrap:wrap;gap:8px;max-height:132px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;padding-right:2px}
   .swap .asset{flex:none;display:flex;align-items:center;gap:8px;border-radius:99px;padding:6px 14px 6px 6px;border:1px solid var(--line);background:none}
   .swap .asset small{display:none}
   .swap .asset.on{background:var(--raised);border-color:transparent}

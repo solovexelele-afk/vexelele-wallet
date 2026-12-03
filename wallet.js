@@ -2040,6 +2040,22 @@ function spayDock(active, pick) {
 
 /* ---------- обмен через STON.fi (роутер v2) ---------- */
 const TON_STON = 'EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
+/* токены для обмена из проверенного списка STON.fi (не из сообщества, не в чёрном списке); берутся по убыванию популярности */
+const SWAP_EXTRA = [
+  { friendly: "EQA2kCVNwVsil2EM2mB0SkXytxCqQjS4mttjDpnXmwG9T6bO", name: "STON", symbol: "STON", decimals: 9, img: "https://asset.ston.fi/img/EQA2kCVNwVsil2EM2mB0SkXytxCqQjS4mttjDpnXmwG9T6bO/7c9798ce1e64707fb4cb8f025d4060f66b386ed381b50498e3b88731cedeffe8" },
+  { friendly: "EQBaCgUwOoc6gHCNln_oJzb0mVs79YG7wYoavh-o1ItaneLA", name: "Utya", symbol: "UTYA", decimals: 9, img: "https://asset.ston.fi/img/EQBaCgUwOoc6gHCNln_oJzb0mVs79YG7wYoavh-o1ItaneLA/727e6cc971afdfa8ed9c698d0909eee9de344a0b6766ff5e4ddcc3323449d6f6" },
+  { friendly: "EQBZ_cafPyDr5KUTs0aNxh0ZTDhkpEZONmLJA2SNGlLm4Cko", name: "Resistance Dog", symbol: "REDO", decimals: 9, img: "https://asset.ston.fi/img/EQBZ_cafPyDr5KUTs0aNxh0ZTDhkpEZONmLJA2SNGlLm4Cko/88d0249592ca2d167bbd0045754810f33b573193934114d7cc9fd33d150667f3" },
+  { friendly: "EQBX6K9aXVl3nXINCyPPL86C4ONVmQ8vK360u6dykFKXpHCa", name: "GEMSTON", symbol: "GEMSTON", decimals: 9, img: "https://asset.ston.fi/img/EQBX6K9aXVl3nXINCyPPL86C4ONVmQ8vK360u6dykFKXpHCa/c6ab1e58e3b9b58a7429d38b7feab731afae2f66dc301a6c42041fdf7e9d7c9c" },
+  { friendly: "EQBsosmcZrD6FHijA7qWGLw5wo_aH8UN435hi935jJ_STORM", name: "STORM", symbol: "STORM", decimals: 9, img: "https://asset.ston.fi/img/EQBsosmcZrD6FHijA7qWGLw5wo_aH8UN435hi935jJ_STORM/c862989a0b60faa178ae77a935d29a6deda782917360092351386fca33bfe0c8" },
+  { friendly: "EQA1R_LuQCLHlMgOo1S4G7Y7W1cd0FrAkbA10Zq7rddKxi9k", name: "Tether Gold", symbol: "XAUt0", decimals: 6, img: "https://asset.ston.fi/img/EQA1R_LuQCLHlMgOo1S4G7Y7W1cd0FrAkbA10Zq7rddKxi9k/7788b6c3e7fa8ef4433b25442d9e7c8280adf41eb7942244dd98d9b21a165e86" },
+  { friendly: "EQCuPm01HldiduQ55xaBF_1kaW_WAUy5DHey8suqzU_MAJOR", name: "Major", symbol: "MAJOR", decimals: 9, img: "https://asset.ston.fi/img/EQCuPm01HldiduQ55xaBF_1kaW_WAUy5DHey8suqzU_MAJOR/aea6edb39acc18a2958ed78165051844b8d4cec92b860866a25dd7f300a07e50" },
+  { friendly: "EQACLXDwit01stiqK9FvYiJo15luVzfD5zU8uwDSq6JXxbP8", name: "Spintria", symbol: "SP", decimals: 8, img: "https://asset.ston.fi/img/EQACLXDwit01stiqK9FvYiJo15luVzfD5zU8uwDSq6JXxbP8/9243e012057599cf48f7ffec5636ed0d2513b4a0bd56a22ed69d2a5d309c2d31" },
+  { friendly: "EQBKRSNRkeP1-2jcg5T_f__0s5Hj-vrbfNLMQy8dnZs7xd_p", name: "Hot Cherry", symbol: "CHERRY", decimals: 9, img: "https://asset.ston.fi/img/EQBKRSNRkeP1-2jcg5T_f__0s5Hj-vrbfNLMQy8dnZs7xd_p/01bca2cd788e49d3fc03b5e48551340907d0d582b9c73ffbead880b1404c12d8" },
+  { friendly: "EQAQXlWJvGbbFfE8F3oS8s87lIgdovS455IsWFaRdmJetTon", name: "JetTon", symbol: "JETTON", decimals: 9, img: "https://asset.ston.fi/img/EQAQXlWJvGbbFfE8F3oS8s87lIgdovS455IsWFaRdmJetTon/8f3d0eaf65c9f877a21f0b102832b431c0df7a6b7788b8df9a57a4d0305320bf" },
+  { friendly: "EQB420yQsZobGcy0VYDfSKHpG2QQlw-j1f_tPu1J488I__PX", name: "PX", symbol: "PX", decimals: 9, img: "https://asset.ston.fi/img/EQB420yQsZobGcy0VYDfSKHpG2QQlw-j1f_tPu1J488I__PX/67a56ff4fcba8f9b7d21d54840cf2c9fcfd1799a599eedbfff2653e63f08b423" },
+  { friendly: "EQATcUc69sGSCCMSadsVUKdGwM1BMKS-HKCWGPk60xZGgwsK", name: "TON FISH MEMECOIN", symbol: "FISH", decimals: 9, img: "https://asset.ston.fi/img/EQATcUc69sGSCCMSadsVUKdGwM1BMKS-HKCWGPk60xZGgwsK/eb9b85acf06559b744c0a44fdcd6131ccd2651427822059eba2c3ac284b777eb" },
+  { friendly: "EQD-cvR0Nz6XAyRBvbhz-abTrRC6sI5tvHvvpeQraV9UAAD7", name: "Catizen", symbol: "CATI", decimals: 9, img: "https://asset.ston.fi/img/EQD-cvR0Nz6XAyRBvbhz-abTrRC6sI5tvHvvpeQraV9UAAD7/7177e55473596c552cde4be5b94cc222ee229a49347f652303086b336cf188e8" }
+];
 function swapTokens() {
   const list = [{ id: 'TON', addr: TON_STON, symbol: 'TON', name: 'Toncoin', decimals: 9, balance: S.balance, logo: TON_LOGO }];
   const seen = new Set();
@@ -2052,6 +2068,12 @@ function swapTokens() {
   }
   for (const t of POPULAR) if (!seen.has(t.id)) list.push({ id: t.id, addr: t.friendly, symbol: t.symbol, name: t.name, decimals: t.decimals, balance: 0,
     logo: t.logo ? t.logo() : S.popImg[t.id] ? `<img src="${safeImg(S.popImg[t.id])}" alt="">` : esc(t.symbol[0]) });
+  for (const t of SWAP_EXTRA) {
+    let raw; try { raw = new TW.utils.Address(t.friendly).toString(false).toLowerCase(); } catch (e) { continue; }
+    if (seen.has(raw) || POPULAR.some(p => p.id === raw)) continue;
+    list.push({ id: raw, addr: t.friendly, symbol: t.symbol, name: t.name, decimals: t.decimals, balance: 0,
+      logo: safeImg(t.img) ? `<img src="${safeImg(t.img)}" alt="" loading="lazy">` : esc(t.symbol[0]) });
+  }
   return list;
 }
 async function stonSimulate(from, to, units, slippage) {
