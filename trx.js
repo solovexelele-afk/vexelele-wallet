@@ -3,8 +3,6 @@
    с независимыми реализациями (Python, pycryptodome). Ключ выводится из той же секретной фразы, что и TON,
    по стандарту BIP39/BIP32, путь m/44'/195'/0'/0/0. Транзакцию собираем сами, узлу доверяем только номер блока.
    Секретный ключ существует только внутри вызова подписи и нигде не хранится. */
-// Флаг показа пункта «Сеть TRON»: читаем адрес страницы здесь, до того как приложение уберёт параметры из ссылки
-try { if (/[?&]trx=1/.test(location.search)) localStorage.setItem('vxw-trx', '1'); if (/[?&]trx=0/.test(location.search)) localStorage.removeItem('vxw-trx'); } catch (e) {}
 (() => {
   'use strict';
   const P = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEFFFFFC2Fn;

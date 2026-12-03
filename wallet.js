@@ -382,7 +382,9 @@ async function decryptWords(pass, s = loadStore()) {
   if (!s) throw new Error('no wallet');
   const key = await deriveKey(pass, unb64(s.salt));
   const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(s.iv) }, key, unb64(s.ct));
-  return td.decode(pt).split(' ');
+  const wds = td.decode(pt).split(' ');
+  trxRemember(s.pub, wds);
+  return wds;
 }
 
 /* ---------- вход по отпечатку / Face ID (WebAuthn PRF) ----------
@@ -523,6 +525,7 @@ async function openWallet(words, ver) {
   S.ver = ver;
   const a = await w.getAddress();
   S.keyPair = kp; S.pub = kp.publicKey; S.wallet = w; S.addrObj = a;
+  trxRemember(TW.utils.bytesToHex(kp.publicKey), words);
   setAddr();
 }
 /* Обычное открытие: только публичный ключ, секретный ключ не расшифровывается */
@@ -1303,8 +1306,12 @@ function tokensHtml() {
   const visible = S.hideZero ? rows.filter(r => !r.includes(' zero"')) : rows;
   if (trxOn()) {
     const ok = TRXS.ok, hasAddr = !!trxAddr();
-    const mk = (logo, name, sub, units, sym) => `<div class="item tap${ok && units === 0n ? ' zero' : ''}" data-tron="1"><div class="ico">${logo}</div><div class="mid"><b>${name}</b><small>${sub}</small></div><div class="right">${hasAddr && ok ? hid(fmtAmt(Number(units) / 1e6)) + ' ' + sym : hasAddr ? '…' : 'Включить'}</div></div>`;
-    visible.push(mk(TRON_LOGO, 'TRX', 'Tron', TRXS.trx, 'TRX'), mk(USDT_LOGO, 'USDT', 'TRC20 · сеть TRON', TRXS.usdt, 'USDT'));
+    const mk = (logo, name, sub, units, sym, zero) => `<div class="item tap${zero ? ' zero' : ''}" data-tron="1"><div class="ico">${logo}</div><div class="mid"><b>${name}</b><small>${sub}</small></div><div class="right">${hasAddr && ok ? hid(fmtAmt(Number(units) / 1e6)) + ' ' + sym : hasAddr ? '…' : 'Открыть'}</div></div>`;
+    for (const [logo, name, sub, units, sym] of [[TRON_LOGO, 'TRX', 'Tron', TRXS.trx, 'TRX'], [USDT_LOGO, 'USDT', 'TRC20 · сеть TRON', TRXS.usdt, 'USDT']]) {
+      const zero = !hasAddr || !ok || units === 0n;
+      if (S.hideZero && zero) continue;
+      visible.push(mk(logo, name, sub, units, sym, zero));
+    }
   }
   return `<div class="list-head"><span>Активы</span><button id="b-zero">${S.hideZero ? 'Показать нулевые' : 'Скрыть нулевые'}</button></div>`
     + (visible.length ? visible.join('') : '<div class="empty">Пока пусто. Нажми «Получить», чтобы пополнить кошелёк</div>')
@@ -3052,15 +3059,23 @@ Object.assign(I18N, {
   'Комиссия сети TRON': 'TRON network fee', 'Перевод необратим': 'The transfer is irreversible'
 });
 const TRON_LOGO = '<svg class="logo-ton" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#E8123A"/><path d="M14 17l27 6-11 22zM14 17l16 9M41 23l-11 3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg>';
-// Пока сеть TRON проверяют живыми деньгами, пункт скрыт: открыть можно ссылкой starlify.xyz/?trx=1
-const trxOn = () => { try { return localStorage.getItem('vxw-trx') === '1'; } catch (e) { return false; } };
+const trxOn = () => true;
 
 const netPills = cur => !trxOn() ? '' : `<div class="seg" style="margin:0 0 14px"><button class="pill${cur === 'ton' ? ' on' : ''}" data-net="ton">TON</button><button class="pill${cur === 'tron' ? ' on' : ''}" data-net="tron">TRON</button></div>`;
 function bindNetPills(cur, goTon, goTron) {
   app.querySelectorAll('[data-net]').forEach(b => b.onclick = () => { if (b.dataset.net === cur) return; (b.dataset.net === 'ton' ? goTon : goTron)(); });
 }
 const TRXN = 'main';
-const trxKey = () => 'vxw-trx-' + (loadStore()?.id || 'w1');
+const trxKey = () => 'vxw-trx-' + ((loadStore() || {}).pub || 'x');
+// Фраза расшифровывается при каждом входе по ПИН-коду, отправке и т.п.: заодно считаем и запоминаем адрес TRON (он не секрет)
+function trxRemember(pubHex, words) {
+  try { if (!pubHex || localStorage.getItem('vxw-trx-' + pubHex)) return; } catch (e) { return; }
+  const copy = words.slice();
+  TRX.addressFromWords(copy).then(a => {
+    try { localStorage.setItem('vxw-trx-' + pubHex, a); } catch (e) {}
+    if (S.view === 'home') renderHome();
+  }).catch(() => {}).finally(() => copy.fill(''));
+}
 const trxAddr = () => { try { return localStorage.getItem(trxKey()) || ''; } catch (e) { return ''; } };
 const TRXS = { trx: 0n, usdt: 0n, exists: true, ok: false, err: '', hist: [] };
 const TRX_RESERVE = 500000n;    // 0,5 TRX остаётся на комиссию за трафик при отправке TRX
@@ -3086,8 +3101,8 @@ V.tron = () => {
     app.innerHTML = `<div class="view">${tronHeader('Сеть TRON')}
       <div class="rcv-card"><div class="ico" style="margin:0 auto 12px">${TRON_LOGO}</div>
         <p class="rcv-name">TRX и USDT в сети TRON (TRC20)</p>
-        <p class="muted">Адрес TRON считается из твоей секретной фразы, ничего нового запоминать не нужно. Ключи по-прежнему только у тебя. ПИН-код нужен один раз, чтобы создать адрес.</p></div>
-      <button class="btn primary" id="b-go">Включить TRON</button></div>`;
+        <p class="muted">Адрес TRON считается из твоей секретной фразы, ничего нового запоминать не нужно. Ключи по-прежнему только у тебя. Нужен один раз ПИН-код, чтобы показать адрес: дальше он считается сам при каждом входе.</p></div>
+      <button class="btn primary" id="b-go">Открыть TRON</button></div>`;
     $('#b-back').onclick = () => render('home');
     $('#b-go').onclick = () => pinPad({
       title: 'Введи ПИН-код', sub: 'Чтобы создать адрес TRON из твоей фразы', throttle: true, back: () => render('tron'),
