@@ -187,24 +187,36 @@ try { if (/[?&]trx=1/.test(location.search)) localStorage.setItem('vxw-trx', '1'
 
   /* ---- сети и узел ---- */
   const NETS = {
-    main: { api: 'https://api.trongrid.io', usdt: 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t', scan: 'https://tronscan.org/#/transaction/' },
+    main: { api: 'https://api.trongrid.io', alt: 'https://api.tronstack.io', usdt: 'TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t', scan: 'https://tronscan.org/#/transaction/' },
     nile: { api: 'https://nile.trongrid.io', usdt: 'TXLAQ63Xg1NAzckPwKHvzw7CSEmLMEqcdj', scan: 'https://nile.tronscan.org/#/transaction/' }
   };
   async function call(net, path, body) {
-    for (let i = 0; ; i++) {
-      const r = await fetch(NETS[net].api + path, body === undefined ? undefined : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-      if (r.ok) return r.json();
-      if ((r.status === 429 || r.status === 503) && i < 3) { await new Promise(res => setTimeout(res, 900 * (i + 1))); continue; }   // лимит бесплатного узла
-      throw new Error('TRON API ' + r.status);
+    const bases = [NETS[net].api].concat(NETS[net].alt ? [NETS[net].alt] : []);
+    let last = 'network';
+    for (let i = 0; i < 4; i++) {
+      for (const base of bases) {
+        try {
+          const r = await fetch(base + path, body === undefined ? undefined : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+          if (r.ok) return await r.json();
+          last = 'HTTP ' + r.status;
+          if (r.status !== 429 && r.status < 500) throw new Error('TRON API ' + r.status);
+        } catch (e) { if (/^TRON API/.test(e.message)) throw e; last = e.message || 'network'; }
+      }
+      await new Promise(res => setTimeout(res, 700 * (i + 1)));   // лимит бесплатного узла или обрыв связи
     }
+    throw new Error('TRON API: ' + last);
   }
+  /* Баланс через POST-методы узла: они отдают CORS-заголовки и у основного, и у запасного узла
+     (у GET /v1/accounts при лимите запросов заголовков нет, и браузер видит просто «Failed to fetch»). */
   async function balances(net, addr) {
-    const j = await call(net, '/v1/accounts/' + addr);
-    const a = j.data && j.data[0];
-    if (!a) return { trx: 0n, usdt: 0n, exists: false };
+    const acc = await call(net, '/wallet/getaccount', { address: addr, visible: true });
+    const exists = !!(acc && acc.address);
+    const trx = BigInt((acc && acc.balance) || 0);
     let usdt = 0n;
-    for (const t of a.trc20 || []) if (t[NETS[net].usdt] !== undefined) usdt = BigInt(t[NETS[net].usdt]);
-    return { trx: BigInt(a.balance || 0), usdt, exists: true };
+    const r = await call(net, '/wallet/triggerconstantcontract', { owner_address: addr, contract_address: NETS[net].usdt, function_selector: 'balanceOf(address)', parameter: hex(cat(new Uint8Array(12), (await addrToBytes(addr)).slice(1))), visible: true });
+    const hx = r && r.constant_result && r.constant_result[0];
+    if (hx && /^[0-9a-f]+$/i.test(hx)) usdt = BigInt('0x' + hx);
+    return { trx, usdt, exists };
   }
   async function history(net, addr, limit = 20) {
     const j = await call(net, '/v1/accounts/' + addr + '/transactions/trc20?limit=' + limit + '&contract_address=' + NETS[net].usdt);

@@ -1164,6 +1164,7 @@ function renderHome() {
   $('#list').innerHTML = S.tab === 'tokens' ? tokensHtml() : S.tab === 'nft' ? nftHtml() : historyHtml();
   if (again) scrollTo(0, y);
   if (S.tab === 'tokens') loadMarket();
+  if (S.tab === 'tokens' && trxOn() && trxAddr() && !TRXS.ok && !TRXS.loading) { TRXS.loading = true; tronLoad().finally(() => { TRXS.loading = false; if (S.view === 'home' && S.tab === 'tokens' && TRXS.ok) renderHome(); }); }
   app.querySelectorAll('.item.tap').forEach(el => el.onclick = () => {
     if (el.dataset.tron) return render('tron');
     S.draft = null;
@@ -1300,8 +1301,11 @@ function tokensHtml() {
       sub: usd ? '$' + fmt(usd, usd < 0.01 ? 6 : 3) : esc(t.symbol), amount: 0, symbol: t.symbol, usdLine: '', zero: true }));
   }
   const visible = S.hideZero ? rows.filter(r => !r.includes(' zero"')) : rows;
-  const tronItem = `<div class="item tap" data-tron="1"><div class="ico">${TRON_LOGO}</div><div class="mid"><b>Сеть TRON</b><small>TRX и USDT TRC20</small></div><div class="right">${ic('chev', 16)}</div></div>`;
-  if (trxOn()) visible.push(tronItem);
+  if (trxOn()) {
+    const ok = TRXS.ok, hasAddr = !!trxAddr();
+    const mk = (logo, name, sub, units, sym) => `<div class="item tap${ok && units === 0n ? ' zero' : ''}" data-tron="1"><div class="ico">${logo}</div><div class="mid"><b>${name}</b><small>${sub}</small></div><div class="right">${hasAddr && ok ? hid(fmtAmt(Number(units) / 1e6)) + ' ' + sym : hasAddr ? '…' : 'Включить'}</div></div>`;
+    visible.push(mk(TRON_LOGO, 'TRX', 'Tron', TRXS.trx, 'TRX'), mk(USDT_LOGO, 'USDT', 'TRC20 · сеть TRON', TRXS.usdt, 'USDT'));
+  }
   return `<div class="list-head"><span>Активы</span><button id="b-zero">${S.hideZero ? 'Показать нулевые' : 'Скрыть нулевые'}</button></div>`
     + (visible.length ? visible.join('') : '<div class="empty">Пока пусто. Нажми «Получить», чтобы пополнить кошелёк</div>')
     + (S.hideZero ? '' : marketHtml());
@@ -2492,6 +2496,7 @@ V.receive = () => {
   let cur = 'TON';
   app.innerHTML = `<div class="view rcv">
     <div class="sheet-head"><button class="round" id="b-back" aria-label="Назад">${ic('back', 18)}</button><h2>Получить</h2><span></span></div>
+    ${netPills('ton')}
     <div class="rcv-card">
       <div class="qr" id="qr"></div>
       <p class="rcv-name">${esc(walletName())}</p>
@@ -2524,6 +2529,7 @@ V.receive = () => {
     const q = qrcode(0, 'M'); q.addData(link()); q.make();
     $('#qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
   };
+  bindNetPills('ton', () => {}, () => render('tron'));
   draw();
   $('#amt').oninput = draw;
   const rc = $('#b-rcur'); if (rc) rc.onclick = () => { cur = cur === 'TON' ? 'UAH' : 'TON'; rc.textContent = cur === 'UAH' ? FC : cur; draw(); };
@@ -2603,6 +2609,7 @@ V.send = preset => {
       <h2>Отправить ${esc(cur.symbol)}</h2>
       <button class="round" id="b-close" aria-label="Закрыть">${ic('x', 18)}</button>
     </div>
+    ${netPills('ton')}
     <div class="box addr">
       <div class="box-main"><small>Адрес</small><textarea id="to" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="UQ…, EQ… или имя.ton">${esc(d.to || '')}</textarea></div>
       ${(!window.NativeApp?.scan && 'BarcodeDetector' in window) ? '<button class="pill" id="b-scanto" type="button">QR</button>' : ''}
@@ -2693,6 +2700,7 @@ V.send = preset => {
   $('#amt').oninput = () => { check(); };
   $('#b-back').onclick = () => { S.draft = null; render('home'); };
   $('#b-close').onclick = () => { S.draft = null; render('home'); };
+  bindNetPills('ton', () => {}, () => { S.draft = null; S.trx = { token: 'USDT', to: '', amount: '' }; render('trxsend'); });
   app.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { ta.value = b.dataset.to; grow(); check(); $('#amt').focus(); });
   $('#b-paste').onclick = async () => { try { ta.value = (await navigator.clipboard.readText()).trim(); fromLink(); fromDomain(); grow(); check(); } catch (e) { toast('Браузер не дал прочитать буфер. Вставь вручную'); } };
   { const bsc = $('#b-scanto'); if (bsc) bsc.onclick = () => { S.draft = Object.assign({}, keep(), { asset: cur.id }); render('scanTo'); }; }
@@ -3046,6 +3054,11 @@ Object.assign(I18N, {
 const TRON_LOGO = '<svg class="logo-ton" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#E8123A"/><path d="M14 17l27 6-11 22zM14 17l16 9M41 23l-11 3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg>';
 // Пока сеть TRON проверяют живыми деньгами, пункт скрыт: открыть можно ссылкой starlify.xyz/?trx=1
 const trxOn = () => { try { return localStorage.getItem('vxw-trx') === '1'; } catch (e) { return false; } };
+
+const netPills = cur => !trxOn() ? '' : `<div class="seg" style="margin:0 0 14px"><button class="pill${cur === 'ton' ? ' on' : ''}" data-net="ton">TON</button><button class="pill${cur === 'tron' ? ' on' : ''}" data-net="tron">TRON</button></div>`;
+function bindNetPills(cur, goTon, goTron) {
+  app.querySelectorAll('[data-net]').forEach(b => b.onclick = () => { if (b.dataset.net === cur) return; (b.dataset.net === 'ton' ? goTon : goTron)(); });
+}
 const TRXN = 'main';
 const trxKey = () => 'vxw-trx-' + (loadStore()?.id || 'w1');
 const trxAddr = () => { try { return localStorage.getItem(trxKey()) || ''; } catch (e) { return ''; } };
@@ -3064,7 +3077,7 @@ async function tronLoad() {
   try {
     const [b, h] = await Promise.all([TRX.balances(TRXN, a), TRX.history(TRXN, a, 15).catch(() => [])]);
     Object.assign(TRXS, { trx: b.trx, usdt: b.usdt, exists: b.exists, ok: true, err: '', hist: h });
-  } catch (e) { TRXS.ok = false; TRXS.err = 'Не удалось загрузить баланс. Попробуй чуть позже.'; }
+  } catch (e) { TRXS.ok = false; TRXS.err = 'Не удалось загрузить баланс (' + String(e.message || e).slice(0, 60) + '). Нажми «Обновить».'; }
 }
 
 V.tron = () => {
@@ -3098,6 +3111,7 @@ V.tron = () => {
     }).join('') : '<div class="empty">Операций USDT пока нет</div>');
   };
   app.innerHTML = `<div class="view rcv">${tronHeader('Сеть TRON')}
+    ${netPills('tron')}
     <div class="rcv-card"><div class="qr" id="qr"></div><p class="rcv-name">${esc(walletName())} · TRON</p><p class="rcv-addr">${esc(addr)}</p></div>
     <div class="rcv-actions">
       <button class="btn primary" id="b-copy">${ic('copy', 18)}<span>Копировать</span></button>
@@ -3112,6 +3126,7 @@ V.tron = () => {
     <div id="trx-hist"></div></div>`;
   if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(addr); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); }
   $('#b-back').onclick = () => render('home');
+  bindNetPills('tron', () => render('receive'), () => {});
   $('#b-copy').onclick = () => copy(addr, 'Адрес скопирован');
   $('#b-send').onclick = () => { S.trx = { token: 'USDT', to: '', amount: '' }; render('trxsend'); };
   const load = async () => { draw(); await tronLoad(); draw(); };
@@ -3122,7 +3137,7 @@ V.tron = () => {
 V.trxsend = () => {
   const addr = trxAddr(), d = S.trx || (S.trx = { token: 'USDT', to: '', amount: '' });
   let fee = null, feeErr = '', recipientNew = false, seq = 0;
-  app.innerHTML = `<div class="view sheet">${tronHeader('Отправить')}
+  app.innerHTML = `<div class="view sheet">${tronHeader('Отправить')}${netPills('tron')}
     <div class="seg"><button class="pill${d.token === 'USDT' ? ' on' : ''}" data-tk="USDT">USDT</button><button class="pill${d.token === 'TRX' ? ' on' : ''}" data-tk="TRX">TRX</button></div>
     <div class="box"><div class="box-main"><small>Адрес получателя (T…)</small><input id="to" autocomplete="off" spellcheck="false" placeholder="T…" value="${esc(d.to)}"></div><button type="button" class="pill" id="b-paste">Вставить</button></div>
     <div class="box amount"><div class="box-main"><small>Сумма</small><input id="amt" inputmode="decimal" placeholder="0" value="${esc(d.amount)}"></div><button type="button" class="pill" id="b-max">Макс</button></div>
@@ -3154,6 +3169,7 @@ V.trxsend = () => {
   }
   app.querySelectorAll('[data-tk]').forEach(b => b.onclick = () => { d.token = b.dataset.tk; render('trxsend'); });
   $('#b-back').onclick = () => render('tron');
+  bindNetPills('tron', () => render('send'), () => {});
   $('#to').oninput = check; $('#amt').oninput = check;
   $('#b-paste').onclick = async () => { try { $('#to').value = (await navigator.clipboard.readText()).trim(); check(); } catch (e) { toast('Нет доступа к буферу'); } };
   $('#b-max').onclick = () => {
