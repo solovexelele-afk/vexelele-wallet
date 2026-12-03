@@ -1165,6 +1165,7 @@ function renderHome() {
   if (again) scrollTo(0, y);
   if (S.tab === 'tokens') loadMarket();
   app.querySelectorAll('.item.tap').forEach(el => el.onclick = () => {
+    if (el.dataset.tron) return render('tron');
     S.draft = null;
     render('asset', el.dataset.asset);
   });
@@ -1299,6 +1300,8 @@ function tokensHtml() {
       sub: usd ? '$' + fmt(usd, usd < 0.01 ? 6 : 3) : esc(t.symbol), amount: 0, symbol: t.symbol, usdLine: '', zero: true }));
   }
   const visible = S.hideZero ? rows.filter(r => !r.includes(' zero"')) : rows;
+  const tronItem = `<div class="item tap" data-tron="1"><div class="ico">${TRON_LOGO}</div><div class="mid"><b>Сеть TRON</b><small>TRX и USDT TRC20</small></div><div class="right">${ic('chev', 16)}</div></div>`;
+  if (trxOn()) visible.push(tronItem);
   return `<div class="list-head"><span>Активы</span><button id="b-zero">${S.hideZero ? 'Показать нулевые' : 'Скрыть нулевые'}</button></div>`
     + (visible.length ? visible.join('') : '<div class="empty">Пока пусто. Нажми «Получить», чтобы пополнить кошелёк</div>')
     + (S.hideZero ? '' : marketHtml());
@@ -3030,6 +3033,172 @@ async function switchNet() {
   if (S.addrObj) setAddr();
   S.balance = 0; S.jettons = []; S.events = []; S.loaded = false;
 }
+
+/* ---------- сеть TRON: TRX и USDT TRC20 (код сети в trx.js) ----------
+   Адрес TRON считается из той же секретной фразы, что и TON (стандарт BIP44, монета 195).
+   Сам адрес не секрет, поэтому хранится на устройстве; ключ появляется только на время подписи. */
+Object.assign(I18N, {
+  'Сеть TRON': 'TRON network', 'TRX и USDT в сети TRON (TRC20)': 'TRX and USDT on TRON (TRC20)',
+  'Включить TRON': 'Enable TRON', 'Адрес TRON': 'TRON address', 'Отправлено': 'Sent', 'Операции USDT': 'USDT activity',
+  'Введи ПИН-код': 'Enter PIN', 'Подтверди ПИН-кодом': 'Confirm with PIN', 'Не удалось отправить': 'Could not send',
+  'Комиссия сети TRON': 'TRON network fee', 'Перевод необратим': 'The transfer is irreversible'
+});
+const TRON_LOGO = '<svg class="logo-ton" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#E8123A"/><path d="M14 17l27 6-11 22zM14 17l16 9M41 23l-11 3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg>';
+// Пока сеть TRON проверяют живыми деньгами, пункт скрыт: открыть можно ссылкой starlify.xyz/?trx=1
+const trxOn = () => { try { if (/[?&]trx=1/.test(location.search)) localStorage.setItem('vxw-trx', '1'); return localStorage.getItem('vxw-trx') === '1'; } catch (e) { return false; } };
+const TRXN = 'main';
+const trxKey = () => 'vxw-trx-' + (loadStore()?.id || 'w1');
+const trxAddr = () => { try { return localStorage.getItem(trxKey()) || ''; } catch (e) { return ''; } };
+const TRXS = { trx: 0n, usdt: 0n, exists: true, ok: false, err: '', hist: [] };
+const TRX_RESERVE = 500000n;    // 0,5 TRX остаётся на комиссию за трафик при отправке TRX
+const dt = ms => new Date(ms).toLocaleDateString(numLocale(), { day: '2-digit', month: '2-digit' });
+
+function tronHeader(title, back) {
+  return `<div class="sheet-head"><button class="round" id="b-back" aria-label="Назад">${ic('back', 18)}</button><h2>${esc(title)}</h2><span></span></div>`;
+}
+function tronRow(logo, name, sub, right) {
+  return `<div class="item"><div class="ico">${logo}</div><div class="mid"><b>${esc(name)}</b><small>${esc(sub)}</small></div><div class="right">${right}</div></div>`;
+}
+async function tronLoad() {
+  const a = trxAddr(); if (!a) return;
+  try {
+    const [b, h] = await Promise.all([TRX.balances(TRXN, a), TRX.history(TRXN, a, 15).catch(() => [])]);
+    Object.assign(TRXS, { trx: b.trx, usdt: b.usdt, exists: b.exists, ok: true, err: '', hist: h });
+  } catch (e) { TRXS.ok = false; TRXS.err = 'Не удалось загрузить баланс. Попробуй чуть позже.'; }
+}
+
+V.tron = () => {
+  const addr = trxAddr();
+  if (!addr) {
+    app.innerHTML = `<div class="view">${tronHeader('Сеть TRON')}
+      <div class="rcv-card"><div class="ico" style="margin:0 auto 12px">${TRON_LOGO}</div>
+        <p class="rcv-name">TRX и USDT в сети TRON (TRC20)</p>
+        <p class="muted">Адрес TRON считается из твоей секретной фразы, ничего нового запоминать не нужно. Ключи по-прежнему только у тебя. ПИН-код нужен один раз, чтобы создать адрес.</p></div>
+      <button class="btn primary" id="b-go">Включить TRON</button></div>`;
+    $('#b-back').onclick = () => render('home');
+    $('#b-go').onclick = () => pinPad({
+      title: 'Введи ПИН-код', sub: 'Чтобы создать адрес TRON из твоей фразы', throttle: true, back: () => render('tron'),
+      check: async pin => {
+        let w; try { w = await decryptWords(pin); } catch (e) { return false; }
+        try { localStorage.setItem(trxKey(), await TRX.addressFromWords(w)); } finally { w.fill(''); }
+        render('tron'); return true;
+      }
+    });
+    return;
+  }
+  const draw = () => {
+    if (S.view !== 'tron') return;
+    const set = (id, t) => { const el = $(id); if (el) el.innerHTML = t; };
+    set('#tb-trx', TRXS.ok ? hid(TRX.fmtUnits(TRXS.trx, 6) + ' TRX') : '…');
+    set('#tb-usdt', TRXS.ok ? hid(TRX.fmtUnits(TRXS.usdt, 6) + ' USDT') : '…');
+    set('#trx-err', esc(TRXS.err));
+    set('#trx-hist', TRXS.hist.length ? TRXS.hist.map(t => {
+      const inc = t.to === addr;
+      return `<div class="item"><div class="mid"><b>${inc ? 'Получено' : 'Отправлено'} USDT</b><small>${esc(short(inc ? t.from : t.to))} · ${dt(t.time)}</small></div><div class="right ${inc ? 'plus' : ''}">${inc ? '+' : '−'}${esc(TRX.fmtUnits(t.value, 6))}</div></div>`;
+    }).join('') : '<div class="empty">Операций USDT пока нет</div>');
+  };
+  app.innerHTML = `<div class="view rcv">${tronHeader('Сеть TRON')}
+    <div class="rcv-card"><div class="qr" id="qr"></div><p class="rcv-name">${esc(walletName())} · TRON</p><p class="rcv-addr">${esc(addr)}</p></div>
+    <div class="rcv-actions">
+      <button class="btn primary" id="b-copy">${ic('copy', 18)}<span>Копировать</span></button>
+      <button class="btn" id="b-send">${ic('send', 18)}<span>Отправить</span></button>
+    </div>
+    <div class="list-head"><span>Активы</span><button id="b-ref">Обновить</button></div>
+    ${tronRow(TRON_LOGO, 'TRX', 'Tron', '<span id="tb-trx">…</span>')}
+    ${tronRow(USDT_LOGO, 'USDT', 'TRC20', '<span id="tb-usdt">…</span>')}
+    <p class="err" id="trx-err"></p>
+    <p class="muted">Сюда приходят только TRX и USDT в сети TRON (TRC20). Токены из других сетей на этот адрес не отправляй, они пропадут.</p>
+    <div class="list-head"><span>Операции USDT</span></div>
+    <div id="trx-hist"></div></div>`;
+  if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(addr); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); }
+  $('#b-back').onclick = () => render('home');
+  $('#b-copy').onclick = () => copy(addr, 'Адрес скопирован');
+  $('#b-send').onclick = () => { S.trx = { token: 'USDT', to: '', amount: '' }; render('trxsend'); };
+  const load = async () => { draw(); await tronLoad(); draw(); };
+  $('#b-ref').onclick = load;
+  load();
+};
+
+V.trxsend = () => {
+  const addr = trxAddr(), d = S.trx || (S.trx = { token: 'USDT', to: '', amount: '' });
+  let fee = null, feeErr = '', recipientNew = false, seq = 0;
+  app.innerHTML = `<div class="view sheet">${tronHeader('Отправить')}
+    <div class="seg"><button class="pill${d.token === 'USDT' ? ' on' : ''}" data-tk="USDT">USDT</button><button class="pill${d.token === 'TRX' ? ' on' : ''}" data-tk="TRX">TRX</button></div>
+    <div class="box"><div class="box-main"><small>Адрес получателя (T…)</small><input id="to" autocomplete="off" spellcheck="false" placeholder="T…" value="${esc(d.to)}"></div><button type="button" class="pill" id="b-paste">Вставить</button></div>
+    <div class="box amount"><div class="box-main"><small>Сумма</small><input id="amt" inputmode="decimal" placeholder="0" value="${esc(d.amount)}"></div><button type="button" class="pill" id="b-max">Макс</button></div>
+    <p class="muted" id="avail"></p><p class="muted" id="feeline"></p><div class="err" id="err"></div>
+    <button class="btn primary" id="b-next" disabled>Продолжить</button></div>`;
+  const bal = () => d.token === 'USDT' ? TRXS.usdt : TRXS.trx;
+  const amount = () => TRX.parseUnits($('#amt').value, 6);
+  const avail = () => { const el = $('#avail'); if (el) el.textContent = TRXS.ok ? `Доступно: ${TRX.fmtUnits(bal(), 6)} ${d.token}` + (d.token === 'USDT' ? ` · TRX на комиссию: ${TRX.fmtUnits(TRXS.trx, 6)}` : '') : 'Баланс загружается…'; };
+  async function check() {
+    d.to = $('#to').value.trim(); d.amount = $('#amt').value.trim();
+    const el = $('#err'), next = $('#b-next'), feel = $('#feeline'); el.textContent = ''; next.disabled = true; fee = null;
+    const amt = amount();
+    if (!d.to || !(await TRX.validAddress(d.to))) { feel.textContent = ''; if (d.to) el.textContent = 'Неверный адрес TRON'; return; }
+    if (d.to === addr) { el.textContent = 'Нельзя отправить самому себе'; return; }
+    if (!amt || amt <= 0n) { feel.textContent = ''; return; }
+    const my = ++seq;
+    feel.textContent = 'Считаю комиссию…';
+    try {
+      if (d.token === 'USDT') fee = await TRX.estimateUsdtFee(TRXN, addr, d.to, amt);
+      else { recipientNew = !(await TRX.balances(TRXN, d.to)).exists; fee = TRX_RESERVE + (recipientNew ? 1000000n : 0n); }
+    } catch (e) { if (my === seq) { feel.textContent = ''; el.textContent = 'Не удалось посчитать комиссию. Попробуй ещё раз.'; } return; }
+    if (my !== seq) return;
+    feel.textContent = `Комиссия сети TRON: до ${TRX.fmtUnits(fee, 6)} TRX` + (d.token === 'USDT' ? '. Если на адресе есть энергия TRON, спишется меньше' : '') + (recipientNew && d.token === 'TRX' ? ' (включая 1 TRX за активацию нового адреса)' : '');
+    if (amt > bal()) el.textContent = 'Не хватает средств';
+    else if (d.token === 'USDT' && TRXS.trx < fee) el.textContent = `Для отправки USDT нужно примерно ${TRX.fmtUnits(fee, 6)} TRX на комиссию. Пополни TRX на этом адресе.`;
+    else if (d.token === 'TRX' && amt + fee > TRXS.trx) el.textContent = 'Не хватает TRX с учётом комиссии';
+    else next.disabled = false;
+    d.fee = fee; d.amountUnits = amt;
+  }
+  app.querySelectorAll('[data-tk]').forEach(b => b.onclick = () => { d.token = b.dataset.tk; render('trxsend'); });
+  $('#b-back').onclick = () => render('tron');
+  $('#to').oninput = check; $('#amt').oninput = check;
+  $('#b-paste').onclick = async () => { try { $('#to').value = (await navigator.clipboard.readText()).trim(); check(); } catch (e) { toast('Нет доступа к буферу'); } };
+  $('#b-max').onclick = () => {
+    const m = d.token === 'TRX' ? (TRXS.trx > TRX_RESERVE ? TRXS.trx - TRX_RESERVE : 0n) : TRXS.usdt;
+    $('#amt').value = TRX.fmtUnits(m, 6); check();
+  };
+  $('#b-next').onclick = () => render('trxconfirm');
+  avail(); tronLoad().then(() => { avail(); check(); });
+  if (d.to || d.amount) check();
+};
+
+V.trxconfirm = () => {
+  const d = S.trx, addr = trxAddr();
+  if (!d || !d.amountUnits) return render('trxsend');
+  app.innerHTML = `<div class="view sheet">${tronHeader('Подтверди перевод')}
+    <div class="rcv-card"><p class="rcv-name">${esc(TRX.fmtUnits(d.amountUnits, 6))} ${esc(d.token)}</p>
+      <p class="muted">Кому</p><p class="rcv-addr">${esc(d.to)}</p>
+      <p class="muted">Комиссия сети TRON: примерно ${esc(TRX.fmtUnits(d.fee, 6))} TRX</p></div>
+    <p class="muted">Сверь адрес до последнего символа. Перевод необратим.</p>
+    <button class="btn primary" id="b-yes">Подтвердить</button></div>`;
+  $('#b-back').onclick = () => render('trxsend');
+  $('#b-yes').onclick = () => pinPad({
+    title: 'Подтверди ПИН-кодом', sub: `${TRX.fmtUnits(d.amountUnits, 6)} ${d.token} на ${short(d.to)}`, throttle: true, back: () => render('trxconfirm'),
+    check: async pin => {
+      let w; try { w = await decryptWords(pin); } catch (e) { return false; }
+      let priv = 0n, result;
+      try {
+        priv = await TRX.derivePriv(w);
+        if ((await TRX.addressOf(priv)) !== addr) throw new Error('Ключ не совпадает с адресом');
+        const built = await TRX.buildTransfer({ net: TRXN, from: addr, to: d.to, token: d.token, amount: d.amountUnits, feeLimit: d.token === 'USDT' ? BigInt(Math.ceil(Math.min(Number(d.fee) * 1.25, 150e6))) : 0 });
+        result = { ok: true, id: await TRX.signAndSend(TRXN, built, priv) };
+      } catch (e) { result = { ok: false, msg: String(e.message || e).slice(0, 160) }; }
+      finally { priv = 0n; w.fill(''); }
+      S.trx = null; render('trxdone', result); return true;
+    }
+  });
+};
+
+V.trxdone = r => {
+  app.innerHTML = `<div class="view sheet">${tronHeader(r.ok ? 'Отправлено' : 'Не удалось отправить')}
+    <div class="rcv-card">${r.ok ? `<p class="rcv-name">Транзакция отправлена в сеть</p><p class="rcv-addr">${esc(r.id)}</p>
+      <a class="btn" href="${TRX.NETS[TRXN].scan}${esc(r.id)}" target="_blank" rel="noopener">Посмотреть в TRONSCAN</a>` : `<p class="rcv-name">Перевод не подтверждён</p><p class="muted">${esc(r.msg)}</p><p class="muted">Прежде чем пробовать снова, проверь баланс и операции: деньги могли уйти.</p>`}</div>
+    <button class="btn primary" id="b-ok">Готово</button></div>`;
+  $('#b-back').onclick = $('#b-ok').onclick = () => render('tron');
+};
 
 /* ---------- start ---------- */
 function setThemeColor() { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = S.theme === 'ny' ? '#121315' : '#141415'; }
