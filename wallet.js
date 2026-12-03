@@ -3045,7 +3045,7 @@ Object.assign(I18N, {
 });
 const TRON_LOGO = '<svg class="logo-ton" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#E8123A"/><path d="M14 17l27 6-11 22zM14 17l16 9M41 23l-11 3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg>';
 // Пока сеть TRON проверяют живыми деньгами, пункт скрыт: открыть можно ссылкой starlify.xyz/?trx=1
-const trxOn = () => { try { if (/[?&]trx=1/.test(location.search)) localStorage.setItem('vxw-trx', '1'); return localStorage.getItem('vxw-trx') === '1'; } catch (e) { return false; } };
+const trxOn = () => { try { return localStorage.getItem('vxw-trx') === '1'; } catch (e) { return false; } };
 const TRXN = 'main';
 const trxKey = () => 'vxw-trx-' + (loadStore()?.id || 'w1');
 const trxAddr = () => { try { return localStorage.getItem(trxKey()) || ''; } catch (e) { return ''; } };
