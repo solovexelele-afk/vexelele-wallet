@@ -779,7 +779,7 @@ function render(view, arg) {
   const prev = S.view, prevArg = S.viewArg;
   if (view === 'home') hist.length = 0;
   else if (prev && prev !== view && !goingBack && !NOHIST.has(prev)) { hist.push([prev, prevArg]); if (hist.length > 30) hist.shift(); }
-  goingBack = false;
+  const wasBack = goingBack; goingBack = false;
   S.view = view; S.viewArg = arg;
   document.getElementById('splash')?.remove();
   document.body.classList.remove('still');
@@ -794,7 +794,7 @@ function render(view, arg) {
   if (bb && S.view === view && view !== 'home' && !NOBACK.has(view) && hist.length) {
     bb.onclick = () => { const [v, a] = hist.pop(); goingBack = true; render(v, a); };
   }
-  if (prev !== view) { document.body.classList.add('nav'); clearTimeout(navTimer); navTimer = setTimeout(() => document.body.classList.remove('nav'), 260); }
+  if (prev !== view) { document.body.classList.toggle('navb', wasBack); document.body.classList.add('nav'); clearTimeout(navTimer); navTimer = setTimeout(() => document.body.classList.remove('nav'), 260); }
 }
 const V = {};
 V.banned = viewBanned;
