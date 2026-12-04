@@ -3387,13 +3387,14 @@ V.chnrcv = arg => {
   app.innerHTML = `<div class="view rcv">${tronHeader('Получить')}
     <div class="rcv-card"><div class="qr" id="qr"></div></div>
     <div class="rcv-card"><div style="display:flex;justify-content:space-between;gap:12px;text-align:left;color:var(--muted);font-size:14px"><span>Мой адрес</span><span>${esc(sym)} (${esc(n.sub)})</span></div>
-      <p class="rcv-addr" style="margin:10px 0 0">${esc(addr)}</p></div>
-    <div class="rcv-actions"><button class="btn primary" id="b-copy">${ic('copy', 18)}<span>Копировать</span></button><a class="btn" href="${esc(CH_SCAN[net] || '#')}${esc(addr)}" target="_blank" rel="noopener">Открыть в обозревателе</a>${chnId(coin, net) ? `<button class="btn" id="b-sendc">${ic('up', 18)}<span>Отправить</span></button>` : ''}</div>
+      <button type="button" class="rcv-addr cp" id="b-addr">${esc(addr)}</button></div>
+    <div class="rcv-actions"><button class="btn primary" id="b-copy">${ic('copy', 18)}<span>Копировать</span></button>${chnId(coin, net) || net === 'trc' ? `<button class="btn" id="b-sendc">${ic('up', 18)}<span>Отправить</span></button>` : ''}<a class="btn" href="${esc(CH_SCAN[net] || '#')}${esc(addr)}" target="_blank" rel="noopener">В обозревателе</a></div>
     <p class="muted">Отправляйте только ${esc(sym)} через сеть ${esc(n.sub)}, иначе монеты будут утеряны.${coin === 'USDT' ? ' Минимум пополнения: 1 USDT.' : ''}</p></div>`;
   if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(addr); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); }
   $('#b-back').onclick = () => render(S.rcvFrom === 'home' ? 'home' : CH_COINS.find(x => x.k === coin)?.nets.length > 1 ? 'rcvnet' : 'receive', coin);
   $('#b-copy').onclick = () => copy(addr, 'Адрес скопирован');
-  { const sb = $('#b-sendc'); if (sb) sb.onclick = () => { S.chn = { id: chnId(coin, net), to: '', amount: '', max: false }; render('chnsend'); }; }
+  $('#b-addr').onclick = () => copy(addr, 'Адрес скопирован');
+  { const sb = $('#b-sendc'); if (sb) sb.onclick = () => { if (net === 'trc') { S.trx = { token: coin === 'TRX' ? 'TRX' : 'USDT', to: '', amount: '' }; return render('trxsend'); } S.chn = { id: chnId(coin, net), to: '', amount: '', max: false }; render('chnsend'); }; }
 };
 V.trxrcv = token => V.chnrcv(token + ':trc');
 
