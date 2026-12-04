@@ -2522,17 +2522,13 @@ V.asset = id => {
   const only = isTon ? e => e.actions?.[0]?.type === 'TonTransfer'
     : isMkt ? () => false
     : e => String(e.actions?.[0]?.JettonTransfer?.jetton?.address || '').toLowerCase() === raw;
-  app.innerHTML = `<div class="view">
-    <button class="back" id="b-back">${ic('back', 16)}Назад</button>
-    <div class="asset-head">
-      <div class="ico big">${logo}</div>
-      <small class="muted">${esc(name)}</small>
-      <div class="amt">${S.hide ? '••••' : money(bal, Math.min(dec, 4), symbol)}</div>
-      <div class="muted">${price ? (bal ? `≈ $${fmt(bal * price, 2)} · ` : '') + `1 ${esc(symbol)} = $${fmt(price, price < 0.01 ? 6 : price < 1 ? 4 : 2)}` : ''}${chg}</div>
-    </div>
-    <div class="actions two">
-      <button class="act primary" id="a-send"${isMkt || !bal ? ' disabled' : ''}><b>${ic('up', 20)}</b>Отправить</button>
-      <button class="act" id="a-recv"${isMkt ? ' disabled' : ''}><b>${ic('down', 20)}</b>Получить</button>
+  app.innerHTML = `<div class="view coin">${tronHeader(symbol || name)}
+    <div class="coin-top"><div class="ico big">${logo}</div><p class="muted">Ваш баланс ${esc(name)}</p>
+      <p class="coin-bal">${S.hide ? '••••' : fmt(bal, Math.min(dec, 4))} <span>${esc(symbol)}</span></p>
+      <p class="muted">${price ? (bal ? `≈ $${fmt(bal * price, 2)} · ` : '') + `1 ${esc(symbol)} = $${fmt(price, price < 0.01 ? 6 : price < 1 ? 4 : 2)}` : ''}${chg}</p></div>
+    <div class="coin-acts">
+      <button class="act${isMkt || !bal ? ' off' : ''}" id="a-send"${isMkt || !bal ? ' disabled' : ''}><b>${ic('up', 24)}</b>Отправить</button>
+      <button class="act${isMkt ? ' off' : ''}" id="a-recv"${isMkt ? ' disabled' : ''}><b>${ic('down', 24)}</b>Получить</button>
     </div>
     ${isMkt ? `<div class="note">${esc(name)} работает в своей сети. Starlify Wallet пока хранит только TON и токены сети TON, поэтому отправка и получение ${esc(symbol)} недоступны</div>` : ''}
     <div class="list">${historyHtml(only, isMkt ? 'Истории нет' : `Операций с ${esc(symbol)} пока нет`)}</div>
