@@ -2511,9 +2511,10 @@ function priceChart(host, cgId) {
   let days = '1', seq = 0;
   host.innerHTML = `<div class="pc"><div class="pc-top"><b class="pc-price">…</b><span class="pc-chg"></span></div><div class="pc-plot"></div>
     <div class="pc-tabs">${CHART_RANGES.map(([d, t]) => `<button type="button" data-d="${d}"${d === days ? ' class="on"' : ''}>${t}</button>`).join('')}</div></div>`;
+  let load;
   const draw = pts => {
     const plot = host.querySelector('.pc-plot'); if (!plot) return;
-    if (!pts || pts.length < 2) { plot.innerHTML = '<p class="muted pc-empty">Нет данных</p>'; return; }
+    if (!pts || pts.length < 2) { plot.innerHTML = '<p class="muted pc-empty">Не удалось загрузить<br><button type="button" class="pc-retry">Повторить</button></p>'; plot.querySelector('.pc-retry').onclick = load; return; }
     const step = Math.max(1, Math.floor(pts.length / 140)), p = pts.filter((_, i) => i % step === 0 || i === pts.length - 1);
     const ys = p.map(x => x[1]), lo = Math.min(...ys), hi = Math.max(...ys), span = hi - lo || 1, W = 340, H = 150;
     const X = i => (i / (p.length - 1)) * W, Y = v => 8 + (1 - (v - lo) / span) * (H - 16);
@@ -2525,12 +2526,14 @@ function priceChart(host, cgId) {
     plot.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="pcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
       <path d="${line}L${W} ${H}L0 ${H}Z" fill="url(#pcg)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
   };
-  const load = async () => {
+  load = async () => {
     const my = ++seq, key = cgId + days;
     if (CHART_CACHE[key]) return draw(CHART_CACHE[key]);
     const plot = host.querySelector('.pc-plot'); if (plot) plot.innerHTML = '<div class="pc-load"></div>';
     try {
-      const r = await fetch(`https://api.coingecko.com/api/v3/coins/${cgId}/market_chart?vs_currency=usd&days=${days}`);
+      const url = `https://api.coingecko.com/api/v3/coins/${cgId}/market_chart?vs_currency=usd&days=${days === 'max' ? 365 : days}`;
+      let r = await fetch(url);
+      if (r.status === 429) { await new Promise(x => setTimeout(x, 1800)); r = await fetch(url); }
       if (!r.ok) throw 0;
       const j = await r.json(); CHART_CACHE[key] = j.prices || [];
       if (my === seq && host.isConnected) draw(CHART_CACHE[key]);
@@ -2569,6 +2572,7 @@ V.asset = id => {
     <div class="coin-acts">
       <button class="act${isMkt || !bal ? ' off' : ''}" id="a-send"${isMkt || !bal ? ' disabled' : ''}><b>${ic('up', 24)}</b>Отправить</button>
       <button class="act${isMkt ? ' off' : ''}" id="a-recv"${isMkt ? ' disabled' : ''}><b>${ic('down', 24)}</b>Получить</button>
+      ${isMkt ? '' : `<button class="act" id="a-swap"><b>${ic('swap', 24)}</b>Обмен</button><button class="act" id="a-addr"><b>${ic('copy', 24)}</b>Адрес</button>`}
     </div>
     ${isMkt ? `<div class="note">${esc(name)} работает в своей сети. Starlify Wallet пока хранит только TON и токены сети TON, поэтому отправка и получение ${esc(symbol)} недоступны</div>` : ''}
     <div id="pchart"></div>
@@ -2576,6 +2580,7 @@ V.asset = id => {
   </div>`;
   $('#b-back').onclick = () => render('home');
   priceChart($('#pchart'), isTon ? CG_ID.TON : mkt ? mkt.id : pop?.symbol === 'USD₮' ? CG_ID.USDT : '');
+  { const sw = $('#a-swap'); if (sw) { sw.onclick = () => { S.swap = isTon ? { from: 'TON', to: POPULAR[0].id, amount: '', slip: 0.01 } : null; render('swap'); }; $('#a-addr').onclick = () => copy(S.addr, 'Адрес скопирован'); } }
   $('#a-send').onclick = () => { S.draft = null; render('send', isTon ? 'TON' : j?.jetton.address); };
   $('#a-recv').onclick = () => render('receive');
   app.querySelectorAll('.item.ev').forEach(el => el.onclick = () => render('tx', S.events[+el.dataset.i]));
@@ -3470,12 +3475,14 @@ V.chncoin = id => {
     <div class="coin-acts">
       <button class="act" id="c-recv"><b>${ic('down', 24)}</b>Получить</button>
       <button class="act${CSEND.can(id) ? '' : ' off'}" id="c-send"><b>${ic('up', 24)}</b>Отправить</button>
+      <button class="act" id="c-copy"><b>${ic('copy', 24)}</b>Адрес</button>
     </div>
     <div class="rcv-card"><div style="display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px;width:100%"><span>Адрес</span><span>${esc(CH_NET[net].name)}</span></div>
       <button type="button" class="rcv-addr cp" id="c-addr">${esc(chnAddress(net))}</button></div>
     <div id="pchart"></div>
     ${CSEND.can(id) ? '' : '<p class="muted">Отправка этой монеты пока не готова: можно получать и смотреть баланс.</p>'}</div>`;
   $('#b-back').onclick = () => render('home');
+  $('#c-copy').onclick = () => copy(chnAddress(net), 'Адрес скопирован');
   $('#c-addr').onclick = () => copy(chnAddress(net), 'Адрес скопирован');
   $('#c-recv').onclick = () => { S.rcvFrom = 'coin'; render('chnrcv', coin + ':' + net); };
   $('#c-send').onclick = () => { if (!CSEND.can(id)) return toast('Отправка этой монеты пока не готова'); S.chn = { id, to: '', amount: '', max: false, from: 'coin' }; render('chnsend'); };
