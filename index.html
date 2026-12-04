@@ -642,6 +642,19 @@
   .btn,.act,.item.tap,.hero-ico{transition:transform .12s ease,opacity .12s ease}
   .btn:active,.act:active,.item.tap:active,.hero-ico:active{transform:scale(.96);opacity:.85}
   @media (prefers-reduced-motion:reduce){html body.nav .view{animation:none!important}}
+
+  .pc{background:var(--card,rgba(255,255,255,.06));border-radius:20px;padding:14px 14px 12px;margin:6px 0 14px}
+  .pc-top{display:flex;align-items:baseline;gap:10px}
+  .pc-price{font-size:20px;font-weight:700;color:var(--text)}
+  .pc-chg{font-size:14px;font-weight:600}
+  .pc-plot{height:150px;margin:10px 0 8px;position:relative}
+  .pc-plot svg{width:100%;height:100%;display:block}
+  .pc-empty{text-align:center;padding-top:56px}
+  .pc-load{position:absolute;inset:0;border-radius:12px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);background-size:200% 100%;animation:pcs 1.1s linear infinite}
+  @keyframes pcs{from{background-position:200% 0}to{background-position:-200% 0}}
+  .pc-tabs{display:flex;justify-content:space-between;gap:4px}
+  .pc-tabs button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;font-size:14px;padding:8px 0;border-radius:12px;transition:background .15s,color .15s}
+  .pc-tabs button.on{background:rgba(255,255,255,.1);color:var(--text)}
 </style>
 </head>
 <body>
