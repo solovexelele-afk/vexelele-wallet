@@ -2216,7 +2216,7 @@ V.swap = () => {
     } catch (e) {
       if (my !== seq) return;
       $('#quote').innerHTML = '<div class="q-main">—</div>';
-      $('#err').textContent = e && e.message === 'router locked' ? 'STON.fi временно остановил обмен по этому маршруту. Деньги не списаны, попробуй позже' : 'Обмен этой пары сейчас недоступен';
+      $('#err').textContent = e && e.message === 'router locked' ? 'Для такой маленькой суммы STON.fi использует остановленный пул. Деньги не списаны. Попробуй сумму побольше: от 0,5 TON работает через рабочий пул' : 'Обмен этой пары сейчас недоступен';
     }
   };
   const earn = async () => {
