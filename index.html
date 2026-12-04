@@ -584,6 +584,15 @@
   @keyframes ny-snow{to{background-position:12px 79px,40px 89px}}
   html[data-theme="ny"] .hero .balance{position:relative;z-index:2;background:none;border:0;box-shadow:none}
   @media (prefers-reduced-motion:reduce){html[data-theme="ny"] .hero::after{animation:none}}
+
+  /* снежок лежит на кнопках, адресе и сумме, как в CryptoBot */
+  html[data-theme="ny"]{--snowcap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M2 12C2 5 8 1 16 1H84C92 1 98 5 98 12C98 16 94 15 90 17S82 12 76 15S66 19 58 15S46 13 40 16S28 19 22 15S12 15 8 17S2 16 2 12Z'/%3E%3C/svg%3E")}
+  html[data-theme="ny"] .act b,html[data-theme="ny"] .addr-chip,html[data-theme="ny"] .balance .amt,html[data-theme="ny"] .bal-tools button{position:relative}
+  html[data-theme="ny"] .act b::before{content:"";position:absolute;left:16%;right:16%;top:-7px;height:9px;background:var(--snowcap) center/100% 100% no-repeat;pointer-events:none}
+  html[data-theme="ny"] .addr-chip::before{content:"";position:absolute;left:10%;right:10%;top:-5px;height:7px;background:var(--snowcap) center/100% 100% no-repeat;pointer-events:none}
+  html[data-theme="ny"] .bal-tools button::before{content:"";position:absolute;left:14%;right:14%;top:-5px;height:7px;background:var(--snowcap) center/100% 100% no-repeat;pointer-events:none}
+  html[data-theme="ny"] .balance .amt{display:inline-block}
+  html[data-theme="ny"] .balance .amt::before{content:"";position:absolute;left:0;right:55%;top:-4px;height:10px;background:var(--snowcap) center/100% 100% no-repeat;pointer-events:none}
 </style>
 </head>
 <body>

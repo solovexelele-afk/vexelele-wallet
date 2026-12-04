@@ -2082,6 +2082,8 @@ async function stonSimulate(from, to, units, slippage) {
   if (!r.ok) { let m = ''; try { m = (await r.json()).message || ''; } catch (e) {} throw new Error(m || 'HTTP ' + r.status); }
   const j = await r.json();
   if (j.router?.major_version !== 2) throw new Error('unsupported router');
+  // STON.fi временно блокирует роутеры v2.1: обмен через заблокированный роутер возвращается назад с потерей на газ
+  if (j.router?.is_locked) throw new Error('router locked');
   return j;
 }
 function swapBody(sim, deadline) {
@@ -2210,7 +2212,7 @@ V.swap = () => {
     } catch (e) {
       if (my !== seq) return;
       $('#quote').innerHTML = '<div class="q-main">—</div>';
-      $('#err').textContent = 'Обмен этой пары сейчас недоступен';
+      $('#err').textContent = e && e.message === 'router locked' ? 'STON.fi временно остановил обмен по этому маршруту. Деньги не списаны, попробуй позже' : 'Обмен этой пары сейчас недоступен';
     }
   };
   const earn = async () => {
@@ -2520,12 +2522,11 @@ V.asset = id => {
   bindHistoryTools();
 };
 
-V.receive = () => {
+V.receiveTon = () => {
   const uahTon = S.net === 'testnet' ? 0 : S.rate.uah || 0;
   let cur = 'TON';
   app.innerHTML = `<div class="view rcv">
     <div class="sheet-head"><button class="round" id="b-back" aria-label="Назад">${ic('back', 18)}</button><h2>Получить</h2><span></span></div>
-    ${netPills('ton')}
     <div class="rcv-card">
       <div class="qr" id="qr"></div>
       <p class="rcv-name">${esc(walletName())}</p>
@@ -2558,11 +2559,10 @@ V.receive = () => {
     const q = qrcode(0, 'M'); q.addData(link()); q.make();
     $('#qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
   };
-  bindNetPills('ton', () => {}, () => render('tron'));
   draw();
   $('#amt').oninput = draw;
   const rc = $('#b-rcur'); if (rc) rc.onclick = () => { cur = cur === 'TON' ? 'UAH' : 'TON'; rc.textContent = cur === 'UAH' ? FC : cur; draw(); };
-  $('#b-back').onclick = () => render('home');
+  $('#b-back').onclick = () => render(S.rcvFrom || 'receive');
   { const bn = $('#b-copyname'); if (bn) bn.onclick = () => copy(S.tonName, 'Имя скопировано'); }
   $('#b-copy').onclick = () => copy(S.addr, 'Адрес скопирован');
   $('#b-shareaddr').onclick = () => {
@@ -3131,6 +3131,7 @@ V.tron = () => {
       check: async pin => {
         let w; try { w = await decryptWords(pin); } catch (e) { return false; }
         try { localStorage.setItem(trxKey(), await TRX.addressFromWords(w)); } finally { w.fill(''); }
+        if (S.rcvAfter) { const t = S.rcvAfter; S.rcvAfter = null; render('trxrcv', t); return true; }
         render('tron'); return true;
       }
     });
@@ -3251,6 +3252,45 @@ V.trxdone = r => {
       <a class="btn" href="${TRX.NETS[TRXN].scan}${esc(r.id)}" target="_blank" rel="noopener">Посмотреть в TRONSCAN</a>` : `<p class="rcv-name">Перевод не подтверждён</p><p class="muted">${esc(r.msg)}</p><p class="muted">Прежде чем пробовать снова, проверь баланс и операции: деньги могли уйти.</p>`}</div>
     <button class="btn primary" id="b-ok">Готово</button></div>`;
   $('#b-back').onclick = $('#b-ok').onclick = () => render('tron');
+};
+
+
+/* ---------- пополнение: монета → сеть → адрес (как в CryptoBot) ---------- */
+const rcvRow = (k, logo, sym, name) => `<div class="item tap" data-rc="${k}"><div class="ico">${logo}</div><div class="mid"><b>${esc(sym)}</b><small>${esc(name)}</small></div><div class="right">${ic('chev', 16)}</div></div>`;
+V.receive = () => {
+  app.innerHTML = `<div class="view">${tronHeader('Пополнение криптовалюты')}
+    <div class="list">${rcvRow('usdt', USDT_LOGO, 'USDT', 'Tether')}${rcvRow('ton', TON_LOGO, 'GRAM', 'Gram')}${trxOn() ? rcvRow('trx', TRON_LOGO, 'TRX', 'TRON') : ''}</div>
+    <p class="muted">Другие монеты и сети пока не поддерживаются: отправляй только то, что указано в списке.</p></div>`;
+  $('#b-back').onclick = () => render('home');
+  app.querySelectorAll('[data-rc]').forEach(el => el.onclick = () => {
+    const k = el.dataset.rc;
+    if (k === 'usdt') return render('rcvnet');
+    if (k === 'ton') { S.rcvFrom = 'receive'; return render('receiveTon'); }
+    render('trxrcv', 'TRX');
+  });
+};
+V.rcvnet = () => {
+  app.innerHTML = `<div class="view">${tronHeader('Выберите сеть')}
+    <div class="list">${rcvRow('trc', TRON_LOGO, 'Tron', 'TRC20')}${rcvRow('ton', TON_LOGO, 'TON', 'TON')}</div></div>`;
+  $('#b-back').onclick = () => render('receive');
+  app.querySelectorAll('[data-rc]').forEach(el => el.onclick = () => {
+    if (el.dataset.rc === 'ton') { S.rcvFrom = 'rcvnet'; return render('receiveTon'); }
+    render('trxrcv', 'USDT');
+  });
+};
+V.trxrcv = token => {
+  const addr = trxAddr();
+  if (!addr) { S.rcvAfter = token; return render('tron'); }
+  const usdt = token === 'USDT', sym = usdt ? 'USDT' : 'TRX', net = usdt ? 'TRC20' : 'TRON';
+  app.innerHTML = `<div class="view rcv">${tronHeader('Получить')}
+    <div class="rcv-card"><div class="qr" id="qr"></div></div>
+    <div class="rcv-card"><div style="display:flex;justify-content:space-between;gap:12px;text-align:left;color:var(--muted);font-size:14px"><span>Мой адрес</span><span>${sym} (${net})</span></div>
+      <p class="rcv-addr" style="margin:10px 0 0">${esc(addr)}</p></div>
+    <div class="rcv-actions"><button class="btn primary" id="b-copy">${ic('copy', 18)}<span>Копировать</span></button><a class="btn" href="https://tronscan.org/#/address/${esc(addr)}" target="_blank" rel="noopener">Открыть в обозревателе</a></div>
+    <p class="muted">Отправляйте только ${sym} через сеть ${net}, иначе монеты будут утеряны.${usdt ? ' Минимум пополнения: 1 USDT.' : ''}</p></div>`;
+  if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(addr); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); }
+  $('#b-back').onclick = () => render(usdt ? 'rcvnet' : 'receive');
+  $('#b-copy').onclick = () => copy(addr, 'Адрес скопирован');
 };
 
 /* ---------- start ---------- */
