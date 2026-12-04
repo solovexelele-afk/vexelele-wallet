@@ -236,5 +236,65 @@
     if (p.kind === 'evm') return rpc(p.cfg.url, 'eth_sendRawTransaction', [await signEvm(p, words)]);
     return rpc(SOL_URL, 'sendTransaction', [await signSol(p, words), { encoding: 'base64', preflightCommitment: 'confirmed' }]);
   }
-  window.CSEND = { can, prepare, send, validAddress, _t: { rlp, rlpInt, der, outScript, bech32Decode, signUtxo, signEvm, signSol, planUtxo } };
+
+  /* ---------- история операций: [{dir:'in'|'out', amt:'0.1', time:ms, hash, other}] ---------- */
+  const jget = async u => { const r = await fetch(u); if (!r.ok) throw new Error('http ' + r.status); return r.json(); };
+  const fmtU = (v, d) => { v = BigInt(v); const s = v.toString().padStart(d + 1, '0'); const i = s.slice(0, -d || undefined), f = d ? s.slice(-d).replace(/0+$/, '') : ''; return f ? i + '.' + f : i; };
+  async function utxoHist(base, addr, d) {
+    const txs = await jget(base + '/address/' + addr + '/txs');
+    return txs.slice(0, 20).map(t => {
+      let net = 0;
+      for (const o of t.vout) if (o.scriptpubkey_address === addr) net += o.value;
+      for (const i of t.vin) if (i.prevout && i.prevout.scriptpubkey_address === addr) net -= i.prevout.value;
+      const other = net >= 0 ? (t.vin[0]?.prevout?.scriptpubkey_address || '') : (t.vout.find(o => o.scriptpubkey_address !== addr)?.scriptpubkey_address || '');
+      return { dir: net >= 0 ? 'in' : 'out', amt: fmtU(Math.abs(net), d), time: (t.status.block_time || Date.now() / 1000) * 1000, hash: t.txid, other };
+    });
+  }
+  async function dogeHist(addr) {
+    const j = await jget('https://api.blockcypher.com/v1/doge/main/addrs/' + addr + '/full?limit=15');
+    return (j.txs || []).map(t => {
+      let net = 0;
+      for (const o of t.outputs) if ((o.addresses || []).includes(addr)) net += o.value;
+      for (const i of t.inputs) if ((i.addresses || []).includes(addr)) net -= i.output_value;
+      const other = net >= 0 ? (t.inputs[0]?.addresses || [''])[0] : (t.outputs.find(o => !(o.addresses || []).includes(addr))?.addresses || [''])[0];
+      return { dir: net >= 0 ? 'in' : 'out', amt: fmtU(Math.abs(net), 8), time: new Date(t.confirmed || t.received).getTime(), hash: t.hash, other };
+    });
+  }
+  async function ethHist(addr, token) {
+    const lc = addr.toLowerCase();
+    if (!token) {
+      const j = await jget('https://eth.blockscout.com/api/v2/addresses/' + addr + '/transactions');
+      return (j.items || []).filter(t => t.value && t.value !== '0').slice(0, 20).map(t => {
+        const inn = (t.to?.hash || '').toLowerCase() === lc;
+        return { dir: inn ? 'in' : 'out', amt: fmtU(t.value, 18), time: new Date(t.timestamp).getTime(), hash: t.hash, other: inn ? t.from?.hash : t.to?.hash };
+      });
+    }
+    const j = await jget('https://eth.blockscout.com/api/v2/addresses/' + addr + '/token-transfers?type=ERC-20');
+    return (j.items || []).filter(t => (t.token?.address_hash || t.token?.address || '').toLowerCase() === token.toLowerCase()).slice(0, 20).map(t => {
+      const inn = (t.to?.hash || '').toLowerCase() === lc;
+      return { dir: inn ? 'in' : 'out', amt: fmtU(t.total?.value || '0', +(t.total?.decimals || 6)), time: new Date(t.timestamp).getTime(), hash: t.transaction_hash || t.tx_hash, other: inn ? t.from?.hash : t.to?.hash };
+    });
+  }
+  async function solHist(addr) {
+    const sigs = await rpc(SOL_URL, 'getSignaturesForAddress', [addr, { limit: 10 }]);
+    const out = await Promise.all(sigs.filter(s => !s.err).map(async s => {
+      try {
+        const t = await rpc(SOL_URL, 'getTransaction', [s.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }]);
+        const keys = t.transaction.message.accountKeys.map(k => k.pubkey || k), i = keys.indexOf(addr);
+        const net = BigInt(t.meta.postBalances[i]) - BigInt(t.meta.preBalances[i]);
+        return { dir: net >= 0n ? 'in' : 'out', amt: fmtU(net < 0n ? -net : net, 9), time: (s.blockTime || Date.now() / 1000) * 1000, hash: s.signature, other: keys.find(k => k !== addr) || '' };
+      } catch (e) { return null; }
+    }));
+    return out.filter(Boolean);
+  }
+  const history = (id, addr) => {
+    if (id === 'BTC') return utxoHist('https://mempool.space/api', addr, 8);
+    if (id === 'LTC') return utxoHist('https://litecoinspace.org/api', addr, 8);
+    if (id === 'DOGE') return dogeHist(addr);
+    if (id === 'ETH') return ethHist(addr, '');
+    if (id === 'ETH_USDT') return ethHist(addr, '0xdAC17F958D2ee523a2206206994597C13D831ec7');
+    if (id === 'SOL') return solHist(addr);
+    return Promise.resolve(null);
+  };
+  window.CSEND = { can, prepare, send, validAddress, history, _t: { rlp, rlpInt, der, outScript, bech32Decode, signUtxo, signEvm, signSol, planUtxo } };
 })();

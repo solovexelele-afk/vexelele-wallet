@@ -2509,7 +2509,7 @@ const CHART_RANGES = [['1', '1Д'], ['7', '7Д'], ['30', '1М'], ['365', '1Г'],
 function priceChart(host, cgId) {
   if (!host || !cgId) return;
   let days = '1', seq = 0;
-  host.innerHTML = `<div class="pc"><div class="pc-top"><b class="pc-price">…</b><span class="pc-chg"></span></div><div class="pc-plot"></div>
+  host.innerHTML = `<div class="pc"><div class="pc-top"><b class="pc-price">…</b><span class="pc-chg"></span></div><div class="pc-date muted">&nbsp;</div><div class="pc-plot"></div>
     <div class="pc-tabs">${CHART_RANGES.map(([d, t]) => `<button type="button" data-d="${d}"${d === days ? ' class="on"' : ''}>${t}</button>`).join('')}</div></div>`;
   let load;
   const draw = pts => {
@@ -2524,7 +2524,19 @@ function priceChart(host, cgId) {
     host.querySelector('.pc-price').textContent = '$' + fmt(last, last < 0.01 ? 6 : last < 1 ? 4 : 2);
     const c = host.querySelector('.pc-chg'); c.textContent = (chg >= 0 ? '+' : '−') + fmt(Math.abs(chg), 2) + '%'; c.style.color = col;
     plot.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="pcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".35"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
-      <path d="${line}L${W} ${H}L0 ${H}Z" fill="url(#pcg)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+      <path d="${line}L${W} ${H}L0 ${H}Z" fill="url(#pcg)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg><i class="pc-line"></i><i class="pc-dot" style="background:${col}"></i>`;
+    const pr = host.querySelector('.pc-price'), dtEl = host.querySelector('.pc-date'), ln = plot.querySelector('.pc-line'), dot = plot.querySelector('.pc-dot');
+    const fp = v => '$' + fmt(v, v < 0.01 ? 6 : v < 1 ? 4 : 2);
+    const long = days === '1' ? { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' } : days === '7' ? { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' } : { day: '2-digit', month: 'short', year: 'numeric' };
+    const move = ev => {
+      const b = plot.getBoundingClientRect(), x = Math.min(Math.max((ev.clientX - b.left) / b.width, 0), 1), i = Math.round(x * (p.length - 1));
+      pr.textContent = fp(p[i][1]); dtEl.textContent = new Date(p[i][0]).toLocaleString(numLocale(), long);
+      const px = X(i) / W * b.width, py = Y(p[i][1]) / H * b.height;
+      ln.style.cssText = `display:block;left:${px}px`; dot.style.cssText = `display:block;left:${px}px;top:${py}px`;
+    };
+    const end = () => { pr.textContent = fp(last); dtEl.innerHTML = '&nbsp;'; ln.style.display = dot.style.display = 'none'; };
+    plot.onpointerdown = ev => { try { plot.setPointerCapture(ev.pointerId); } catch (e) {} move(ev); };
+    plot.onpointermove = move; plot.onpointerup = plot.onpointercancel = plot.onpointerleave = end;
   };
   load = async () => {
     const my = ++seq, key = cgId + days;
@@ -3479,7 +3491,7 @@ V.chncoin = id => {
     </div>
     <div class="rcv-card"><div style="display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px;width:100%"><span>Адрес</span><span>${esc(CH_NET[net].name)}</span></div>
       <button type="button" class="rcv-addr cp" id="c-addr">${esc(chnAddress(net))}</button></div>
-    <div id="pchart"></div>
+    <div id="pchart"></div><div class="list-head"><span>Операции</span></div><div id="chist"><div class="pc-load" style="position:relative;height:120px"></div></div>
     ${CSEND.can(id) ? '' : '<p class="muted">Отправка этой монеты пока не готова: можно получать и смотреть баланс.</p>'}</div>`;
   $('#b-back').onclick = () => render('home');
   $('#c-copy').onclick = () => copy(chnAddress(net), 'Адрес скопирован');
@@ -3487,6 +3499,15 @@ V.chncoin = id => {
   $('#c-recv').onclick = () => { S.rcvFrom = 'coin'; render('chnrcv', coin + ':' + net); };
   $('#c-send').onclick = () => { if (!CSEND.can(id)) return toast('Отправка этой монеты пока не готова'); S.chn = { id, to: '', amount: '', max: false, from: 'coin' }; render('chnsend'); };
   priceChart($('#pchart'), CG_ID[sym]);
+  (async () => {
+    let list = null, err = false;
+    try { list = await CSEND.history(id, chnAddress(net)); } catch (e) { err = true; }
+    const el = $('#chist'); if (!el || S.view !== 'chncoin' || S.coinId !== id) return;
+    const link = `<a class="btn" href="${esc(CH_SCAN[net])}${esc(chnAddress(net))}" target="_blank" rel="noopener">Открыть в обозревателе</a>`;
+    if (list === null || err) { el.innerHTML = `<p class="muted">${err ? 'Не удалось загрузить операции.' : 'Историю этой сети смотри в обозревателе.'}</p>${link}`; return; }
+    if (!list.length) { el.innerHTML = '<div class="empty">Операций пока нет</div>'; return; }
+    el.innerHTML = '<div class="list">' + list.map(t => `<a class="item" href="${esc((CH_TX[id] || '#') + t.hash)}" target="_blank" rel="noopener"><div class="ico hist-ico">${ic(t.dir === 'in' ? 'down' : 'up', 20)}</div><div class="mid"><b>${t.dir === 'in' ? 'Получено' : 'Отправлено'}</b><small>${esc(short(t.other || ''))} · ${esc(dt(t.time))}</small></div><div class="right ${t.dir === 'in' ? 'plus' : ''}">${t.dir === 'in' ? '+' : '−'}${esc(t.amt)} ${esc(sym)}</div></a>`).join('') + '</div>';
+  })();
   chnLoad().then(() => { const el = $('.coin-bal'); if (el && CHS.v[id] !== undefined && S.view === 'chncoin') el.firstChild.textContent = hid(chnFmt(CHS.v[id], id)) + ' '; });
 };
 
