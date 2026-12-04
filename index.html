@@ -593,6 +593,21 @@
   html[data-theme="ny"] .hero .balance{align-items:center;text-align:center}
   html[data-theme="ny"] .hero .hero-line{justify-content:center;gap:10px}
   html[data-theme="ny"] .hero .balance .amt,html[data-theme="ny"] .hero .balance .fiat{justify-content:center;text-align:center;width:100%}
+
+  /* снег ложится на верх круглой кнопки и повторяет её дугу, кнопки стоят на карте без разделителя */
+  html[data-theme="ny"]{--snowcap2:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 24' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 0H100V12C93 12 91 19 84 18S70 11 62 16S47 22 39 17S25 11 17 16S5 18 0 13Z'/%3E%3C/svg%3E")}
+  html[data-theme="ny"] .act b{overflow:hidden}
+  html[data-theme="ny"] .act b::before{left:5%;right:5%;top:0;height:26%;background:var(--snowcap2) center/100% 100% no-repeat}
+  html[data-theme="ny"] .mono .actions,html[data-theme="ny"] .hero .actions{border-top:0;padding-top:6px}
+  /* баннер «Быстрые обмены» */
+  .quick{display:flex;align-items:center;gap:14px;width:100%;margin:12px 0 4px;padding:14px 16px;border-radius:18px;text-align:left;background:var(--card);border:1px solid var(--line);color:var(--text)}
+  .quick i{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#e9b659;color:#1a1b1e;font-style:normal}
+  .quick span{flex:1;min-width:0}.quick b{display:block;color:var(--acc);font-size:16px}.quick small{color:var(--text2);font-size:14px}
+  /* цветные плитки значков в профиле */
+  .prof .s-ico{width:30px;height:30px;border-radius:8px;color:#fff;background:var(--tile,#3a3d44)}
+  .prof .setting.danger .s-ico{background:var(--down);color:#fff}
+  .prof .s-ico svg,.prof .setting.danger .s-ico svg{stroke:#fff;color:#fff}
+  .prof a.setting{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text)}
 </style>
 </head>
 <body>

@@ -1140,9 +1140,10 @@ function renderHome() {
         <button type="button" class="amt" id="b-hide" aria-label="Скрыть или показать баланс">${S.hide && S.loaded ? '••••' : usd}</button>
         <div class="fiat">${hid(under)} ${ch}</div>
       </div>
-      <div class="actions">${act('b-send', 'up', 'Отправить')}${act('b-recv', 'down', 'Получить')}${act('b-swap', 'updown', 'Обмен')}${act('b-stk', 'stake', 'Стейкинг')}</div>
+      <div class="actions">${act('b-send', 'up', 'Отправить')}${act('b-recv', 'down', 'Получить')}${act('b-swap', 'updown', 'Обмен')}${act('b-hist', 'clock', 'История')}</div>
     </div>
     <small class="ago" id="ago">${agoText()}</small>
+    ${main ? `<button type="button" class="quick" id="b-quick"><i>${ic('updown', 26)}</i><span><b>Быстрые обмены</b><small>Обменивайте криптовалюту в несколько кликов</small></span>${ic('chev', 18)}</button>` : ''}
     ${main ? `<a class="panel" href="https://t.me/StarlifyShopBot" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 18px">
       ${STARS_ICON}<span style="flex:1"><b style="display:block">Купить звёзды</b><small class="muted">Откроется бот @StarlifyShopBot</small></span>${ic('chev', 18)}</a>` : ''}
     <section class="panel">${main ? '<header><h3>Активы</h3></header>' : ''}<div class="list" id="list"></div></section>
@@ -1153,7 +1154,8 @@ function renderHome() {
   app.querySelectorAll('[data-own]').forEach(b => b.onclick = () => render('nft', +b.dataset.own));
   if (main && !test) showApy();
   app.querySelectorAll('#ops .item.ev').forEach(el => el.onclick = () => render('tx', S.events[+el.dataset.i]));
-  $('#b-stk').onclick = () => openStake();
+  $('#b-hist').onclick = () => { S.tab = 'history'; renderHome(); scrollTo(0, 0); };
+  { const q = $('#b-quick'); if (q) q.onclick = () => { S.swap = null; render('swap'); }; }
   $('#b-addr').onclick = () => copy(S.addr, 'Адрес скопирован');
   $('#b-send').onclick = () => { S.draft = null; render('send'); };
   $('#b-recv').onclick = () => render('receive');
@@ -2960,6 +2962,21 @@ V.settings = () => {
   } else {
     card(Object.entries(PAGES).map(([k, p]) => row('pg-' + k, p[1], p[0])).join(''));
     card(row('b-spay', 'layers', 'Starlify Pay'));
+    card(`<a class="setting" href="https://t.me/StarlifyShopBot" target="_blank" rel="noopener" id="l-stars"><i class="s-ico">${ic('star', 22)}</i><span>Купить звёзды</span></a>`
+      + `<a class="setting" href="security.html" target="_blank" rel="noopener" id="l-help"><i class="s-ico">${ic('check', 22)}</i><span>Справка и безопасность</span></a>`
+      + `<a class="setting" href="https://t.me/StarlifyShopBot" target="_blank" rel="noopener" id="l-support"><i class="s-ico">${ic('send', 22)}</i><span>Написать в поддержку</span></a>`);
+    // профиль: имя и @username из Telegram, если кошелёк открыт в нём
+    try {
+      const u = JSON.parse(new URLSearchParams(TG_INIT).get('user') || 'null');
+      if (u) {
+        const nm = [u.first_name, u.last_name].filter(Boolean).join(' ');
+        const photo = u.photo_url && /^https:\/\//.test(u.photo_url) ? `<img src="${esc(u.photo_url)}" alt="" style="width:92px;height:92px;border-radius:50%;object-fit:cover">` : walletAvatar(loadStore(), 92);
+        view.querySelector('.profile').innerHTML = `${photo}<button type="button" class="name-pill" id="b-name"><span>${esc(nm)}<small class="muted" style="display:block;font-weight:500;font-size:14px">${u.username ? '@' + esc(u.username) : esc(walletName())}</small></span>${ic('edit', 18)}</button>`;
+      }
+    } catch (e) {}
+    // цветные плитки значков, как в CryptoBot
+    const tiles = { 'pg-data': '#2F9FF0', 'pg-sec': '#30A46C', 'pg-app': '#8A8F98', 'b-spay': '#5B6CF0', 'l-stars': '#E9B659', 'l-help': '#2F9FF0', 'l-support': '#9B5CF6', 'b-locknow': '#E8A23A' };
+    for (const [id, col] of Object.entries(tiles)) { const el = document.getElementById(id); if (el) el.style.setProperty('--tile', col); }
     card(row('b-locknow', 'key', 'Заблокировать'));
     card('').append($('#b-del'));
     $('#b-del').innerHTML = `<i class="s-ico">${ic('x', 22)}</i><span>Удалить кошелёк</span>`;
