@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src https://tonapi.io https://api.trongrid.io https://api.tronstack.io https://testnet.tonapi.io https://api.coingecko.com https://api.ston.fi https://bridge.tonapi.io https://walletbot.me https://tonconnectbridge.mytonwallet.org https://starlify-bot.onrender.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src https://tonapi.io https://api.trongrid.io https://solana-rpc.publicnode.com https://bsc-rpc.publicnode.com https://ethereum-rpc.publicnode.com https://api.blockcypher.com https://litecoinspace.org https://mempool.space https://api.tronstack.io https://testnet.tonapi.io https://api.coingecko.com https://api.ston.fi https://bridge.tonapi.io https://walletbot.me https://tonconnectbridge.mytonwallet.org https://starlify-bot.onrender.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#141415">
 <link rel="manifest" href="manifest.json">
@@ -587,12 +587,12 @@
 
   /* снежок лежит на кнопках, адресе и сумме, как в CryptoBot */
   html[data-theme="ny"]{--snowcap:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M2 12C2 5 8 1 16 1H84C92 1 98 5 98 12C98 16 94 15 90 17S82 12 76 15S66 19 58 15S46 13 40 16S28 19 22 15S12 15 8 17S2 16 2 12Z'/%3E%3C/svg%3E")}
-  html[data-theme="ny"] .act b,html[data-theme="ny"] .addr-chip,html[data-theme="ny"] .balance .amt,html[data-theme="ny"] .bal-tools button{position:relative}
+  html[data-theme="ny"] .act b{position:relative}
   html[data-theme="ny"] .act b::before{content:"";position:absolute;left:16%;right:16%;top:-7px;height:9px;background:var(--snowcap) center/100% 100% no-repeat;pointer-events:none}
-  html[data-theme="ny"] .addr-chip::before{content:"";position:absolute;left:10%;right:10%;top:-5px;height:7px;background:var(--snowcap) center/100% 100% no-repeat;pointer-events:none}
-  html[data-theme="ny"] .bal-tools button::before{content:"";position:absolute;left:14%;right:14%;top:-5px;height:7px;background:var(--snowcap) center/100% 100% no-repeat;pointer-events:none}
-  html[data-theme="ny"] .balance .amt{display:inline-block}
-  html[data-theme="ny"] .balance .amt::before{content:"";position:absolute;left:0;right:55%;top:-4px;height:10px;background:var(--snowcap) center/100% 100% no-repeat;pointer-events:none}
+  /* сумма и адрес по центру */
+  html[data-theme="ny"] .hero .balance{align-items:center;text-align:center}
+  html[data-theme="ny"] .hero .hero-line{justify-content:center;gap:10px}
+  html[data-theme="ny"] .hero .balance .amt,html[data-theme="ny"] .hero .balance .fiat{justify-content:center;text-align:center;width:100%}
 </style>
 </head>
 <body>
@@ -607,6 +607,7 @@
 <script src="https://cdn.jsdelivr.net/npm/tonweb-mnemonic@1.0.1/dist/web/index.js" integrity="sha384-QzafGEyv0Qc2I1s68zD3aHcfSG4Mz3UJRYrCrR+x9pUFugYvio3MFW/YW4loELe7" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" integrity="sha384-lQXOAyZwHXE55JFyrOMB7nY2Wv+m5ZWNtJcHrd1rceRQXAYNLak8ukN5TjBTcIwz" crossorigin="anonymous"></script>
 <script src="trx.js"></script>
+<script src="chains.js"></script>
 <script src="wallet.js"></script>
 
 </body>

@@ -1167,9 +1167,11 @@ function renderHome() {
   $('#list').innerHTML = S.tab === 'tokens' ? tokensHtml() : S.tab === 'nft' ? nftHtml() : historyHtml();
   if (again) scrollTo(0, y);
   if (S.tab === 'tokens') loadMarket();
+  if (S.tab === 'tokens') chnLoad();
   if (S.tab === 'tokens' && trxOn() && trxAddr() && !TRXS.ok && !TRXS.loading) { TRXS.loading = true; tronLoad().finally(() => { TRXS.loading = false; if (S.view === 'home' && S.tab === 'tokens' && TRXS.ok) renderHome(); }); }
   app.querySelectorAll('.item.tap').forEach(el => el.onclick = () => {
     if (el.dataset.tron) return render('tron');
+    if (el.dataset.chn) { const id = el.dataset.chn, r = CH_ROWS.find(x => x[0] === id); S.rcvFrom = 'home'; return render('chnrcv', (r[1] === 'USDT' ? 'USDT' : r[1]) + ':' + r[3]); }
     S.draft = null;
     render('asset', el.dataset.asset);
   });
@@ -1313,6 +1315,7 @@ function tokensHtml() {
       visible.push(mk(logo, name, sub, units, sym, zero));
     }
   }
+  visible.push(...chnRowsHtml(S.hideZero));
   return `<div class="list-head"><span>Активы</span><button id="b-zero">${S.hideZero ? 'Показать нулевые' : 'Скрыть нулевые'}</button></div>`
     + (visible.length ? visible.join('') : '<div class="empty">Пока пусто. Нажми «Получить», чтобы пополнить кошелёк</div>')
     + (S.hideZero ? '' : marketHtml());
@@ -3091,12 +3094,20 @@ const TRXN = 'main';
 const trxKey = () => 'vxw-trx-' + ((loadStore() || {}).pub || 'x');
 // Фраза расшифровывается при каждом входе по ПИН-коду, отправке и т.п.: заодно считаем и запоминаем адрес TRON (он не секрет)
 function trxRemember(pubHex, words) {
-  try { if (!pubHex || localStorage.getItem('vxw-trx-' + pubHex)) return; } catch (e) { return; }
+  walletAddrs(pubHex, words).then(ok => { if (ok && S.view === 'home') renderHome(); }).catch(() => {});
+}
+// считает и запоминает адреса TRON и остальных сетей (BTC, LTC, DOGE, ETH/BNB, Solana); возвращает true, если что-то добавилось
+async function walletAddrs(pubHex, words) {
+  if (!pubHex) return false;
+  let needTrx = true, needChn = true;
+  try { needTrx = !localStorage.getItem('vxw-trx-' + pubHex); needChn = !localStorage.getItem('vxw-chn-' + pubHex); } catch (e) { return false; }
+  if (!needTrx && !needChn) return false;
   const copy = words.slice();
-  TRX.addressFromWords(copy).then(a => {
-    try { localStorage.setItem('vxw-trx-' + pubHex, a); } catch (e) {}
-    if (S.view === 'home') renderHome();
-  }).catch(() => {}).finally(() => copy.fill(''));
+  try {
+    if (needTrx) localStorage.setItem('vxw-trx-' + pubHex, await TRX.addressFromWords(copy));
+    if (needChn) localStorage.setItem('vxw-chn-' + pubHex, JSON.stringify(await CHN.addresses(copy)));
+    return true;
+  } finally { copy.fill(''); }
 }
 const trxAddr = () => { try { return localStorage.getItem(trxKey()) || ''; } catch (e) { return ''; } };
 const TRXS = { trx: 0n, usdt: 0n, exists: true, ok: false, err: '', hist: [] };
@@ -3119,7 +3130,7 @@ async function tronLoad() {
 
 V.tron = () => {
   const addr = trxAddr();
-  if (!addr) {
+  if (!addr || !chnAddrs()) {
     app.innerHTML = `<div class="view">${tronHeader('Сеть TRON')}
       <div class="rcv-card"><div class="ico" style="margin:0 auto 12px">${TRON_LOGO}</div>
         <p class="rcv-name">TRX и USDT в сети TRON (TRC20)</p>
@@ -3130,8 +3141,8 @@ V.tron = () => {
       title: 'Введи ПИН-код', sub: 'Чтобы создать адрес TRON из твоей фразы', throttle: true, back: () => render('tron'),
       check: async pin => {
         let w; try { w = await decryptWords(pin); } catch (e) { return false; }
-        try { localStorage.setItem(trxKey(), await TRX.addressFromWords(w)); } finally { w.fill(''); }
-        if (S.rcvAfter) { const t = S.rcvAfter; S.rcvAfter = null; render('trxrcv', t); return true; }
+        try { await walletAddrs((loadStore() || {}).pub, w); } finally { w.fill(''); }
+        if (S.rcvAfter) { const t = S.rcvAfter; S.rcvAfter = null; render('chnrcv', t); return true; }
         render('tron'); return true;
       }
     });
@@ -3255,43 +3266,94 @@ V.trxdone = r => {
 };
 
 
+/* ---------- другие сети: приём и баланс (отправка пока только TON и TRON) ---------- */
+const chnAddrs = () => { try { return JSON.parse(localStorage.getItem('vxw-chn-' + ((loadStore() || {}).pub || 'x'))); } catch (e) { return null; } };
+const coinLogo = (bg, glyph, fs = 26) => `<svg class="logo-ton" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="${bg}"/><text x="28" y="${28 + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="700" font-family="system-ui,sans-serif" fill="#fff">${glyph}</text></svg>`;
+const LOGOS = { BTC: coinLogo('#F7931A', '₿'), LTC: coinLogo('#345D9D', 'Ł'), DOGE: coinLogo('#C2A633', 'Ð'), ETH: coinLogo('#627EEA', 'Ξ'), BNB: coinLogo('#F0B90B', 'B', 24), SOL: coinLogo('#7B4DFF', '◎') };
+const CH_NET = { trc: { name: 'Tron', sub: 'TRC20', logo: () => TRON_LOGO }, bsc: { name: 'BNB Smart Chain', sub: 'BEP20', logo: () => LOGOS.BNB }, ton: { name: 'TON', sub: 'TON', logo: () => TON_LOGO }, sol: { name: 'Solana', sub: 'SPL', logo: () => LOGOS.SOL }, eth: { name: 'Ethereum', sub: 'ERC20', logo: () => LOGOS.ETH } };
+const CH_COINS = [
+  { k: 'USDT', sym: 'USDT', name: 'Tether', logo: () => USDT_LOGO, nets: ['trc', 'bsc', 'ton', 'sol', 'eth'] },
+  { k: 'GRAM', sym: 'GRAM', name: 'Gram', logo: () => TON_LOGO, nets: ['ton'] },
+  { k: 'TRX', sym: 'TRX', name: 'TRON', logo: () => TRON_LOGO, nets: ['trc'] },
+  { k: 'BNB', sym: 'BNB', name: 'BNB', logo: () => LOGOS.BNB, nets: ['bsc'] },
+  { k: 'ETH', sym: 'ETH', name: 'Ethereum', logo: () => LOGOS.ETH, nets: ['eth'] },
+  { k: 'SOL', sym: 'SOL', name: 'Solana', logo: () => LOGOS.SOL, nets: ['sol'] },
+  { k: 'BTC', sym: 'BTC', name: 'Bitcoin', logo: () => LOGOS.BTC, nets: ['btc'] },
+  { k: 'LTC', sym: 'LTC', name: 'Litecoin', logo: () => LOGOS.LTC, nets: ['ltc'] },
+  { k: 'DOGE', sym: 'DOGE', name: 'Dogecoin', logo: () => LOGOS.DOGE, nets: ['doge'] }
+];
+Object.assign(CH_NET, { btc: { name: 'Bitcoin', sub: 'BTC', logo: () => LOGOS.BTC }, ltc: { name: 'Litecoin', sub: 'LTC', logo: () => LOGOS.LTC }, doge: { name: 'Dogecoin', sub: 'DOGE', logo: () => LOGOS.DOGE } });
+// адрес монеты в сети и адрес в обозревателе
+function chnAddress(net) {
+  const a = chnAddrs() || {};
+  return { trc: trxAddr(), ton: S.addr, bsc: a.EVM, eth: a.EVM, sol: a.SOL, btc: a.BTC, ltc: a.LTC, doge: a.DOGE }[net] || '';
+}
+const CH_SCAN = { trc: 'https://tronscan.org/#/address/', bsc: 'https://bscscan.com/address/', eth: 'https://etherscan.io/address/', sol: 'https://solscan.io/account/', btc: 'https://mempool.space/address/', ltc: 'https://litecoinspace.org/address/', doge: 'https://blockchair.com/dogecoin/address/', ton: 'https://tonviewer.com/' };
+// балансы (в минимальных единицах), грузятся по очереди, чтобы не упереться в лимиты узлов
+const CHS = { v: {}, at: 0, loading: false };
+async function chnLoad() {
+  const a = chnAddrs(); if (!a || CHS.loading || Date.now() - CHS.at < 60000) return;
+  CHS.loading = true;
+  for (const id of ['BTC', 'LTC', 'DOGE', 'ETH', 'ETH_USDT', 'BNB', 'BSC_USDT', 'SOL', 'SOL_USDT']) {
+    try { CHS.v[id] = await CHN.balance(id, a); } catch (e) { /* узел не ответил: оставляем прежнее значение */ }
+    await new Promise(r => setTimeout(r, 350));
+  }
+  CHS.at = Date.now(); CHS.loading = false;
+  if (S.view === 'home') renderHome();
+}
+const CH_ROWS = [['BTC', 'BTC', 'Bitcoin', 'btc'], ['LTC', 'LTC', 'Litecoin', 'ltc'], ['DOGE', 'DOGE', 'Dogecoin', 'doge'], ['ETH', 'ETH', 'Ethereum', 'eth'], ['ETH_USDT', 'USDT', 'ERC20 · Ethereum', 'eth'], ['BNB', 'BNB', 'BNB Smart Chain', 'bsc'], ['BSC_USDT', 'USDT', 'BEP20 · BNB Smart Chain', 'bsc'], ['SOL', 'SOL', 'Solana', 'sol'], ['SOL_USDT', 'USDT', 'SPL · Solana', 'sol']];
+function chnRowsHtml(hideZero) {
+  if (!chnAddrs()) return [];
+  const out = [];
+  for (const [id, sym, sub, net] of CH_ROWS) {
+    const v = CHS.v[id], zero = v === undefined || v === 0n;
+    if (hideZero && zero) continue;
+    const logo = sym === 'USDT' ? USDT_LOGO : LOGOS[sym === 'BNB' ? 'BNB' : sym];
+    out.push(`<div class="item tap${zero ? ' zero' : ''}" data-chn="${id}"><div class="ico">${logo}</div><div class="mid"><b>${esc(sym)}</b><small>${esc(sub)}</small></div><div class="right">${v === undefined ? '…' : hid(fmtAmt(Number(v) / 10 ** CHN.DEC[id]))} ${esc(sym)}</div></div>`);
+  }
+  return out;
+}
+
 /* ---------- пополнение: монета → сеть → адрес (как в CryptoBot) ---------- */
 const rcvRow = (k, logo, sym, name) => `<div class="item tap" data-rc="${k}"><div class="ico">${logo}</div><div class="mid"><b>${esc(sym)}</b><small>${esc(name)}</small></div><div class="right">${ic('chev', 16)}</div></div>`;
 V.receive = () => {
   app.innerHTML = `<div class="view">${tronHeader('Пополнение криптовалюты')}
-    <div class="list">${rcvRow('usdt', USDT_LOGO, 'USDT', 'Tether')}${rcvRow('ton', TON_LOGO, 'GRAM', 'Gram')}${trxOn() ? rcvRow('trx', TRON_LOGO, 'TRX', 'TRON') : ''}</div>
-    <p class="muted">Другие монеты и сети пока не поддерживаются: отправляй только то, что указано в списке.</p></div>`;
+    <div class="list">${CH_COINS.map(c => rcvRow(c.k, c.logo(), c.sym, c.name)).join('')}</div>
+    <p class="muted">Отправка пока работает в сетях TON и TRON. В остальные сети можно получать и смотреть баланс.</p></div>`;
   $('#b-back').onclick = () => render('home');
   app.querySelectorAll('[data-rc]').forEach(el => el.onclick = () => {
-    const k = el.dataset.rc;
-    if (k === 'usdt') return render('rcvnet');
-    if (k === 'ton') { S.rcvFrom = 'receive'; return render('receiveTon'); }
-    render('trxrcv', 'TRX');
+    const c = CH_COINS.find(x => x.k === el.dataset.rc);
+    if (c.nets.length > 1) return render('rcvnet', c.k);
+    openRcv(c.k, c.nets[0], 'receive');
   });
 };
-V.rcvnet = () => {
+function openRcv(coin, net, from) {
+  S.rcvFrom = from;
+  if (net === 'ton') return render('receiveTon');
+  render('chnrcv', coin + ':' + net);
+}
+V.rcvnet = coin => {
+  const c = CH_COINS.find(x => x.k === coin) || CH_COINS[0];
   app.innerHTML = `<div class="view">${tronHeader('Выберите сеть')}
-    <div class="list">${rcvRow('trc', TRON_LOGO, 'Tron', 'TRC20')}${rcvRow('ton', TON_LOGO, 'TON', 'TON')}</div></div>`;
+    <div class="list">${c.nets.map(n => rcvRow(n, CH_NET[n].logo(), CH_NET[n].name, CH_NET[n].sub)).join('')}</div></div>`;
   $('#b-back').onclick = () => render('receive');
-  app.querySelectorAll('[data-rc]').forEach(el => el.onclick = () => {
-    if (el.dataset.rc === 'ton') { S.rcvFrom = 'rcvnet'; return render('receiveTon'); }
-    render('trxrcv', 'USDT');
-  });
+  app.querySelectorAll('[data-rc]').forEach(el => el.onclick = () => { S.rcvCoin = c.k; openRcv(c.k, el.dataset.rc, 'rcvnet'); S.rcvNetCoin = c.k; });
 };
-V.trxrcv = token => {
-  const addr = trxAddr();
-  if (!addr) { S.rcvAfter = token; return render('tron'); }
-  const usdt = token === 'USDT', sym = usdt ? 'USDT' : 'TRX', net = usdt ? 'TRC20' : 'TRON';
+V.chnrcv = arg => {
+  const [coin, net] = String(arg).split(':'), n = CH_NET[net] || CH_NET.trc, addr = chnAddress(net);
+  if (!addr) { S.rcvAfter = arg; return render('tron'); }
+  const sym = coin === 'GRAM' ? 'TON' : coin;
   app.innerHTML = `<div class="view rcv">${tronHeader('Получить')}
     <div class="rcv-card"><div class="qr" id="qr"></div></div>
-    <div class="rcv-card"><div style="display:flex;justify-content:space-between;gap:12px;text-align:left;color:var(--muted);font-size:14px"><span>Мой адрес</span><span>${sym} (${net})</span></div>
+    <div class="rcv-card"><div style="display:flex;justify-content:space-between;gap:12px;text-align:left;color:var(--muted);font-size:14px"><span>Мой адрес</span><span>${esc(sym)} (${esc(n.sub)})</span></div>
       <p class="rcv-addr" style="margin:10px 0 0">${esc(addr)}</p></div>
-    <div class="rcv-actions"><button class="btn primary" id="b-copy">${ic('copy', 18)}<span>Копировать</span></button><a class="btn" href="https://tronscan.org/#/address/${esc(addr)}" target="_blank" rel="noopener">Открыть в обозревателе</a></div>
-    <p class="muted">Отправляйте только ${sym} через сеть ${net}, иначе монеты будут утеряны.${usdt ? ' Минимум пополнения: 1 USDT.' : ''}</p></div>`;
+    <div class="rcv-actions"><button class="btn primary" id="b-copy">${ic('copy', 18)}<span>Копировать</span></button><a class="btn" href="${esc(CH_SCAN[net] || '#')}${esc(addr)}" target="_blank" rel="noopener">Открыть в обозревателе</a></div>
+    <p class="muted">Отправляйте только ${esc(sym)} через сеть ${esc(n.sub)}, иначе монеты будут утеряны.${coin === 'USDT' ? ' Минимум пополнения: 1 USDT.' : ''}</p></div>`;
   if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(addr); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); }
-  $('#b-back').onclick = () => render(usdt ? 'rcvnet' : 'receive');
+  $('#b-back').onclick = () => render(S.rcvFrom === 'home' ? 'home' : CH_COINS.find(x => x.k === coin)?.nets.length > 1 ? 'rcvnet' : 'receive', coin);
   $('#b-copy').onclick = () => copy(addr, 'Адрес скопирован');
 };
+V.trxrcv = token => V.chnrcv(token + ':trc');
 
 /* ---------- start ---------- */
 function setThemeColor() { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = S.theme === 'ny' ? '#121315' : '#141415'; }
