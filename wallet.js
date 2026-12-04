@@ -3451,7 +3451,7 @@ const rcvRow = (k, logo, sym, name) => `<div class="item tap" data-rc="${k}"><di
 V.receive = () => {
   app.innerHTML = `<div class="view">${tronHeader('Пополнение криптовалюты')}
     <div class="list">${CH_COINS.map(c => rcvRow(c.k, c.logo(), c.sym, c.name)).join('')}</div>
-    <p class="muted">Отправлять можно во всех этих сетях, кроме USDT в Solana.</p></div>`;
+    <p class="muted">Отправлять можно во всех этих сетях.</p></div>`;
   $('#b-back').onclick = () => render('home');
   app.querySelectorAll('[data-rc]').forEach(el => el.onclick = () => {
     const c = CH_COINS.find(x => x.k === el.dataset.rc);
@@ -3490,7 +3490,7 @@ V.chnrcv = arg => {
 V.trxrcv = token => V.chnrcv(token + ':trc');
 
 /* ---------- отправка в других сетях ---------- */
-const chnId = (coin, net) => ({ 'BTC:btc': 'BTC', 'LTC:ltc': 'LTC', 'DOGE:doge': 'DOGE', 'ETH:eth': 'ETH', 'USDT:eth': 'ETH_USDT', 'BNB:bsc': 'BNB', 'USDT:bsc': 'BSC_USDT', 'SOL:sol': 'SOL' })[coin + ':' + net] || '';
+const chnId = (coin, net) => ({ 'BTC:btc': 'BTC', 'LTC:ltc': 'LTC', 'DOGE:doge': 'DOGE', 'ETH:eth': 'ETH', 'USDT:eth': 'ETH_USDT', 'BNB:bsc': 'BNB', 'USDT:bsc': 'BSC_USDT', 'SOL:sol': 'SOL', 'USDT:sol': 'SOL_USDT' })[coin + ':' + net] || '';
 const CH_TX = { BTC: 'https://mempool.space/tx/', LTC: 'https://litecoinspace.org/tx/', DOGE: 'https://blockchair.com/dogecoin/transaction/', ETH: 'https://etherscan.io/tx/', ETH_USDT: 'https://etherscan.io/tx/', BNB: 'https://bscscan.com/tx/', BSC_USDT: 'https://bscscan.com/tx/', SOL: 'https://solscan.io/tx/' };
 const chnInfo = id => CH_ROWS.find(r => r[0] === id);
 const chnFmt = (v, id) => TRX.fmtUnits(v, CHN.DEC[id]);
@@ -3535,7 +3535,7 @@ V.chnpick = () => {
     return `<div class="item tap" data-pk="${id}"><div class="ico">${logo}</div><div class="mid"><b>${esc(sym)}</b><small>${esc(sub)}</small></div><div class="right">${v === undefined ? '…' : hid(fmtAmt(Number(v) / 10 ** CHN.DEC[id]))}</div></div>`;
   }).join('');
   app.innerHTML = `<div class="view">${tronHeader('Отправить в другой сети')}${netPills('oth')}<div class="list">${rows}</div>
-    <p class="muted">Для USDT в сети Solana отправка пока не готова. TON и TRON отправляются на своих вкладках.</p></div>`;
+    <p class="muted">TON и TRON отправляются на своих вкладках.</p></div>`;
   $('#b-back').onclick = () => render('home');
   bindNetPills('oth', () => render('send'), () => render('tron'));
   app.querySelectorAll('[data-pk]').forEach(el => el.onclick = () => { S.chn = { id: el.dataset.pk, to: '', amount: '', max: false }; render('chnsend'); });

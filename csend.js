@@ -59,7 +59,7 @@
   }
   const EVMCFG = { ETH: { chain: 1, url: 'https://ethereum-rpc.publicnode.com', native: 'ETH', token: '0xdAC17F958D2ee523a2206206994597C13D831ec7' },
     BSC: { chain: 56, url: 'https://bsc-rpc.publicnode.com', native: 'BNB', token: '0x55d398326f99059fF775485246999027B3197955' } };
-  const COIN = { BTC: { k: 'utxo' }, LTC: { k: 'utxo' }, DOGE: { k: 'utxo' }, ETH: { k: 'evm', n: 'ETH' }, ETH_USDT: { k: 'evm', n: 'ETH', token: true }, BNB: { k: 'evm', n: 'BSC' }, BSC_USDT: { k: 'evm', n: 'BSC', token: true }, SOL: { k: 'sol' } };
+  const COIN = { BTC: { k: 'utxo' }, LTC: { k: 'utxo' }, DOGE: { k: 'utxo' }, ETH: { k: 'evm', n: 'ETH' }, ETH_USDT: { k: 'evm', n: 'ETH', token: true }, BNB: { k: 'evm', n: 'BSC' }, BSC_USDT: { k: 'evm', n: 'BSC', token: true }, SOL: { k: 'sol' }, SOL_USDT: { k: 'spl' } };
   const NATIVE = { ETH_USDT: 'ETH', BSC_USDT: 'BNB' };
   const can = id => !!COIN[id];
 
@@ -221,6 +221,54 @@
     } finally { kp.secretKey.fill(0); }
   }
 
+  /* ---------- Solana: USDT (SPL, 6 знаков) ---------- */
+  const SPL_MINT = 'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB', TOKEN_PROG = 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', ATA_PROG = 'ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL', SYS_PROG = '11111111111111111111111111111111', ATA_RENT = 2039280n;
+  const P25519 = (1n << 255n) - 19n, D25519 = ((P25519 - 121665n * modInv(121666n, P25519)) % P25519 + P25519) % P25519;
+  function modPow(b, e, m) { let r = 1n; b %= m; while (e > 0n) { if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; }
+  function modInv(a, m) { return modPow(((a % m) + m) % m, m - 2n, m); }
+  function onCurve(bytes) {
+    let y = 0n; for (let i = 31; i >= 0; i--) y = (y << 8n) | BigInt(i === 31 ? bytes[i] & 127 : bytes[i]);
+    if (y >= P25519) return false;
+    const y2 = y * y % P25519, u = (y2 - 1n + P25519) % P25519, v = (D25519 * y2 + 1n) % P25519, x2 = u * modInv(v, P25519) % P25519;
+    return x2 === 0n || modPow(x2, (P25519 - 1n) / 2n, P25519) === 1n;
+  }
+  async function findAta(owner58) {
+    const seeds = cat(T.b58dec(owner58), T.b58dec(TOKEN_PROG), T.b58dec(SPL_MINT)), prog = T.b58dec(ATA_PROG), tail = enc.encode('ProgramDerivedAddress');
+    for (let bump = 255; bump >= 0; bump--) {
+      const h = await sha(cat(seeds, Uint8Array.of(bump), prog, tail));
+      if (!onCurve(h)) return T.b58enc(h);
+    }
+    throw new Error('Не удалось вычислить токен-аккаунт');
+  }
+  async function planSpl(id, addrs, to, amount) {
+    const r = await rpc(SOL_URL, 'getTokenAccountsByOwner', [addrs.SOL, { mint: SPL_MINT }, { encoding: 'jsonParsed' }]);
+    const accs = r.value.map(a => ({ pk: a.pubkey, v: BigInt(a.account.data.parsed.info.tokenAmount.amount) })).sort((a, b) => (b.v > a.v ? 1 : b.v < a.v ? -1 : 0));
+    if (!accs.length || accs[0].v === 0n) throw new Error('На адресе нет USDT');
+    const bal = accs[0].v, amt = amount === null ? bal : amount;
+    if (amt <= 0n) throw new Error('Введи сумму');
+    if (amt > bal) throw new Error('Не хватает USDT');
+    const destAta = await findAta(to), info = await rpc(SOL_URL, 'getAccountInfo', [destAta, { encoding: 'base64' }]), needCreate = !info.value;
+    const fee = SOL_FEE + (needCreate ? ATA_RENT : 0n), sol = BigInt((await rpc(SOL_URL, 'getBalance', [addrs.SOL])).value);
+    if (sol < fee) throw new Error(`Нужно ${needCreate ? '0,00204' : '0,000005'} SOL на комиссию${needCreate ? ' (у получателя ещё нет USDT-счёта)' : ''}`);
+    return { id, kind: 'spl', to, amount: amt, fee, feeId: 'SOL', max: amount === null, mine: addrs.SOL, srcAta: accs[0].pk, destAta, needCreate };
+  }
+  function buildSplMsg(p, ownerPub, bh) {
+    const keys = [ownerPub, T.b58dec(p.srcAta), T.b58dec(p.destAta), T.b58dec(p.to), T.b58dec(SPL_MINT), T.b58dec(SYS_PROG), T.b58dec(TOKEN_PROG), T.b58dec(ATA_PROG)];
+    const ins = [];
+    if (p.needCreate) ins.push(cat(Uint8Array.of(7, 6, 0, 2, 3, 4, 5, 6, 1, 1)));
+    ins.push(cat(Uint8Array.of(6, 4, 1, 4, 2, 0, 10, 12), le(p.amount, 8), Uint8Array.of(6)));
+    return cat(Uint8Array.of(1, 0, 5, 8), ...keys, T.b58dec(bh), Uint8Array.of(ins.length), ...ins);
+  }
+  async function signSpl(p, words) {
+    const seed = await C.slip10(words, "m/44'/501'/0'/0'"), kp = window.TonWeb.utils.nacl.sign.keyPair.fromSeed(seed); seed.fill(0);
+    try {
+      if (T.b58enc(kp.publicKey) !== p.mine) throw new Error('Ключ не совпадает с адресом');
+      const bh = (await rpc(SOL_URL, 'getLatestBlockhash', [{ commitment: 'finalized' }])).value.blockhash;
+      const msg = buildSplMsg(p, kp.publicKey, bh), sig = window.TonWeb.utils.nacl.sign.detached(msg, kp.secretKey);
+      return b64(cat(Uint8Array.of(1), sig, msg));
+    } finally { kp.secretKey.fill(0); }
+  }
+
   /* ---------- общий вход ---------- */
   async function prepare(id, addrs, to, amount) {
     const c = COIN[id]; if (!c) throw new Error('Эта монета не поддерживается');
@@ -229,11 +277,13 @@
     if (c.k === 'utxo') return planUtxo(id, addrs, to, amount);
     if (c.k === 'evm') { if (to.toLowerCase() === addrs.EVM.toLowerCase()) throw new Error('Нельзя отправить самому себе'); return planEvm(id, addrs, to, amount); }
     if (to === addrs.SOL) throw new Error('Нельзя отправить самому себе');
+    if (c.k === 'spl') return planSpl(id, addrs, to, amount);
     return planSol(id, addrs, to, amount);
   }
   async function send(p, words) {
     if (p.kind === 'utxo') return broadcastUtxo(p.id, await signUtxo(p, words));
     if (p.kind === 'evm') return rpc(p.cfg.url, 'eth_sendRawTransaction', [await signEvm(p, words)]);
+    if (p.kind === 'spl') return rpc(SOL_URL, 'sendTransaction', [await signSpl(p, words), { encoding: 'base64', preflightCommitment: 'confirmed' }]);
     return rpc(SOL_URL, 'sendTransaction', [await signSol(p, words), { encoding: 'base64', preflightCommitment: 'confirmed' }]);
   }
 
@@ -296,5 +346,5 @@
     if (id === 'SOL') return solHist(addr);
     return Promise.resolve(null);
   };
-  window.CSEND = { can, prepare, send, validAddress, history, _t: { rlp, rlpInt, der, outScript, bech32Decode, signUtxo, signEvm, signSol, planUtxo } };
+  window.CSEND = { can, prepare, send, validAddress, history, _t: { rlp, rlpInt, der, outScript, bech32Decode, signUtxo, signEvm, signSol, planUtxo, onCurve, findAta, buildSplMsg, planSpl } };
 })();
