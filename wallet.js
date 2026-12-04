@@ -627,7 +627,7 @@ async function refresh() {
   const raw = encodeURIComponent(S.raw);
   try {
     // 1) баланс TON — сразу на экран
-    try { const a = await get(`/v2/accounts/${raw}`); S.balance = Number(a.balance) / 1e9; S.status = a.status; S.loaded = true; S.updated = Date.now(); paint(); } catch (e) {}
+    try { const a = await get(`/v2/accounts/${raw}`); const nb = Number(a.balance) / 1e9; if (S.loaded && nb > S.balance + 1e-7) chime('in'); S.balance = nb; S.status = a.status; S.loaded = true; S.updated = Date.now(); paint(); } catch (e) {}
     // 2) курсы TON и популярных токенов одним запросом
     if (Date.now() - (S.rateAt || 0) > 60000) {
       try {
@@ -1817,6 +1817,7 @@ V.tcTx = () => {
         if (!r.ok) throw new Error('Сеть отклонила транзакцию (' + r.status + ')');
         q.reply({ result: boc }); S.tcReq = null;
         app.innerHTML = `<div class="view status"><div class="big ok-state">${ic('check', 36)}</div><h2>Отправлено</h2><p class="muted">Вернись на ${esc(sess.host)}</p><button class="btn primary" id="b-home">К кошельку</button></div>`;
+        chime('ok');
         $('#b-home').onclick = () => { render('home'); refresh(); };
       } catch (e) {
         q.reply({ error: { code: 0, message: String(e.message || e) } }); S.tcReq = null;
@@ -2900,6 +2901,7 @@ async function sendNow(secretKey) {
       try { const s2 = (await get(`/v2/wallet/${raw}/seqno`)).seqno; if (s2 > seqno) done = true; } catch (e) {}
     }
     S.draft = null;
+    if (done) chime('ok');
     app.innerHTML = `<div class="view status"><div class="big ${done ? 'ok-state' : ''}">${ic(done ? 'check' : 'clock', 36)}</div>
       <h2>${done ? (d.kind === 'swap' ? 'Обмен отправлен' : 'Отправлено') : 'Перевод отправлен в сеть'}</h2>
       <p class="muted">${done ? (d.doneText ? esc(d.doneText) : `${esc(d.amount)} ${esc(d.symbol)} ушли на ${esc(short(d.shown || d.to))}`) : 'Подтверждение задерживается. Проверь историю через минуту'}</p>
@@ -2935,6 +2937,7 @@ V.settings = () => {
       <button class="setting" id="b-lock"><span>Авто-блокировка</span><span class="setting-val">${lockLabel()}${ic('chev', 16)}</span></button>
       ${window.NativeApp ? '' : `<button class="setting" id="b-webbio"><span>Вход по отпечатку / Face ID</span><span class="switch ${bioEnabled() ? 'on' : ''}"></span></button>`}
       <button class="setting" id="b-hidescam"><span>Скрывать скам</span><span class="switch ${S.hideScam ? 'on' : ''}"></span></button>
+      <button class="setting" id="b-sound"><span>Звуки оплаты</span><span class="switch ${soundOn() ? 'on' : ''}"></span></button>
       <button class="setting" id="b-theme"><span>Оформление</span><span class="setting-val">${{ ny: 'Новогоднее', std: 'Тёмное', gray: 'Серое' }[S.theme] || 'Новогоднее'}${ic('chev', 16)}</span></button>
       <button class="setting" id="b-fiat"><span>Валюта</span><span class="setting-val">${FC}${ic('chev', 16)}</span></button>
       <button class="setting" id="b-lang"><span>Язык</span><span class="setting-val">${lang() === 'en' ? 'English' : 'Русский'}${ic('chev', 16)}</span></button>
@@ -2949,10 +2952,10 @@ V.settings = () => {
   $('#b-pin').onclick = () => render('changepin');
   const list = app.querySelector('.list.group'), view = list.parentElement;
   const page = S.setPage || '';
-  const PAGES = { data: ['Мои данные', 'layers', ['b-wallets', 'b-book', 'b-tc', 'b-phrase']], sec: ['Безопасность', 'key', ['b-pin', 'b-bio', 'b-webbio', 'b-lock', 'b-notify', 'b-hidescam']], app: ['Настройки приложения', 'settings', ['b-theme', 'b-fiat', 'b-lang']] };
+  const PAGES = { data: ['Мои данные', 'layers', ['b-wallets', 'b-book', 'b-tc', 'b-phrase']], sec: ['Безопасность', 'key', ['b-pin', 'b-bio', 'b-webbio', 'b-lock', 'b-notify', 'b-hidescam']], app: ['Настройки приложения', 'settings', ['b-sound', 'b-theme', 'b-fiat', 'b-lang']] };
   const row = (id, icon, name) => `<button class="setting" id="${id}"><i class="s-ico">${ic(icon, 22)}</i><span>${name}</span></button>`;
   const card = html => { const d = document.createElement('div'); d.className = 'list group'; d.innerHTML = html; list.before(d); return d; };
-  const icons = { 'b-wallets': 'layers', 'b-book': 'edit', 'b-tc': 'link', 'b-phrase': 'key', 'b-pin': 'key', 'b-bio': 'check', 'b-webbio': 'check', 'b-lock': 'clock', 'b-notify': 'activity', 'b-hidescam': 'eyeOff', 'b-theme': 'image', 'b-lang': 'refresh', 'b-fiat': 'percent' };
+  const icons = { 'b-wallets': 'layers', 'b-book': 'edit', 'b-tc': 'link', 'b-phrase': 'key', 'b-pin': 'key', 'b-bio': 'check', 'b-webbio': 'check', 'b-lock': 'clock', 'b-notify': 'activity', 'b-hidescam': 'eyeOff', 'b-sound': 'activity', 'b-theme': 'image', 'b-lang': 'refresh', 'b-fiat': 'percent' };
   for (const [id, n] of Object.entries(icons)) document.getElementById(id)?.insertAdjacentHTML('afterbegin', `<i class="s-ico">${ic(n, 22)}</i>`);
   view.classList.add('prof');
   if (page) {
@@ -3030,6 +3033,7 @@ V.settings = () => {
     });
   };
   $('#b-lang').onclick = () => { try { localStorage.setItem('vxw-lang', lang() === 'en' ? 'ru' : 'en'); } catch (e) {} location.reload(); };
+  $('#b-sound').onclick = () => { try { localStorage.setItem('vxw-snd', soundOn() ? '0' : '1'); } catch (e) {} if (soundOn()) chime('ok'); render('settings'); };
   $('#b-hidescam').onclick = () => { S.hideScam = !S.hideScam; try { localStorage.setItem('vxw-hidescam', S.hideScam ? '1' : '0'); } catch (e) {} lastSig = ''; render('settings'); };
   $('#b-del').onclick = () => render('reset');
   $('#b-fiat').onclick = () => {
@@ -3096,7 +3100,7 @@ async function switchNet() {
    Сам адрес не секрет, поэтому хранится на устройстве; ключ появляется только на время подписи. */
 Object.assign(I18N, {
   'Сеть TRON': 'TRON network', 'TRX и USDT в сети TRON (TRC20)': 'TRX and USDT on TRON (TRC20)',
-  'Включить TRON': 'Enable TRON', 'Адрес TRON': 'TRON address', 'Отправлено': 'Sent', 'Операции USDT': 'USDT activity',
+  'Звуки оплаты': 'Payment sounds', 'Включить TRON': 'Enable TRON', 'Адрес TRON': 'TRON address', 'Отправлено': 'Sent', 'Операции USDT': 'USDT activity',
   'Введи ПИН-код': 'Enter PIN', 'Подтверди ПИН-кодом': 'Confirm with PIN', 'Не удалось отправить': 'Could not send',
   'Комиссия сети TRON': 'TRON network fee', 'Перевод необратим': 'The transfer is irreversible'
 });
@@ -3141,6 +3145,7 @@ async function tronLoad() {
   const a = trxAddr(); if (!a) return;
   try {
     const [b, h] = await Promise.all([TRX.balances(TRXN, a), TRX.history(TRXN, a, 15).catch(() => [])]);
+    if (TRXS.ok && (b.trx > TRXS.trx || b.usdt > TRXS.usdt)) chime('in');
     Object.assign(TRXS, { trx: b.trx, usdt: b.usdt, exists: b.exists, ok: true, err: '', hist: h });
   } catch (e) { TRXS.ok = false; TRXS.err = 'Не удалось загрузить баланс (' + String(e.message || e).slice(0, 60) + '). Нажми «Обновить».'; }
 }
@@ -3275,6 +3280,7 @@ V.trxconfirm = () => {
 };
 
 V.trxdone = r => {
+  if (r.ok) chime('ok');
   app.innerHTML = `<div class="view sheet">${tronHeader(r.ok ? 'Отправлено' : 'Не удалось отправить')}
     <div class="rcv-card">${r.ok ? `<p class="rcv-name">Транзакция отправлена в сеть</p><p class="rcv-addr">${esc(r.id)}</p>
       <a class="btn" href="${TRX.NETS[TRXN].scan}${esc(r.id)}" target="_blank" rel="noopener">Посмотреть в TRONSCAN</a>` : `<p class="rcv-name">Перевод не подтверждён</p><p class="muted">${esc(r.msg)}</p><p class="muted">Прежде чем пробовать снова, проверь баланс и операции: деньги могли уйти.</p>`}</div>
@@ -3371,6 +3377,27 @@ V.chnrcv = arg => {
   $('#b-copy').onclick = () => copy(addr, 'Адрес скопирован');
 };
 V.trxrcv = token => V.chnrcv(token + ':trc');
+
+/* ---------- звуки оплаты (синтез в браузере, файлов нет) ---------- */
+let _ac = null;
+const soundOn = () => { try { return localStorage.getItem('vxw-snd') !== '0'; } catch (e) { return true; } };
+function chime(kind) {
+  if (!soundOn()) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    _ac = _ac || new AC(); if (_ac.state === 'suspended') _ac.resume();
+    // отправлено: два светлых тона вверх; получено: три тона арпеджио
+    const seq = kind === 'in' ? [[784, 0], [1047, 0.12], [1319, 0.24]] : [[988, 0], [1319, 0.13]];
+    const t0 = _ac.currentTime + 0.02, master = _ac.createGain(); master.gain.value = 0.5; master.connect(_ac.destination);
+    for (const [f, dt] of seq) for (const [mult, vol] of [[1, 0.22], [2, 0.07], [3, 0.03]]) {
+      const o = _ac.createOscillator(), g = _ac.createGain(), t = t0 + dt;
+      o.type = 'sine'; o.frequency.value = f * mult;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+      o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.75);
+    }
+    if (navigator.vibrate) navigator.vibrate(kind === 'in' ? [18, 40, 18] : 22);
+  } catch (e) {}
+}
 
 /* ---------- start ---------- */
 function setThemeColor() { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = S.theme === 'ny' ? '#121315' : '#141415'; }
