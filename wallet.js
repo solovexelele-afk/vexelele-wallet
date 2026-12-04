@@ -3118,9 +3118,9 @@ Object.assign(I18N, {
 const TRON_LOGO = '<svg class="logo-ton" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="#E8123A"/><path d="M14 17l27 6-11 22zM14 17l16 9M41 23l-11 3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/></svg>';
 const trxOn = () => true;
 
-const netPills = cur => !trxOn() ? '' : `<div class="seg" style="margin:0 0 14px"><button class="pill${cur === 'ton' ? ' on' : ''}" data-net="ton">TON</button><button class="pill${cur === 'tron' ? ' on' : ''}" data-net="tron">TRON</button></div>`;
+const netPills = cur => !trxOn() ? '' : `<div class="seg" style="margin:0 0 14px"><button class="pill${cur === 'ton' ? ' on' : ''}" data-net="ton">TON</button><button class="pill${cur === 'tron' ? ' on' : ''}" data-net="tron">TRON</button><button class="pill${cur === 'oth' ? ' on' : ''}" data-net="oth">Другие</button></div>`;
 function bindNetPills(cur, goTon, goTron) {
-  app.querySelectorAll('[data-net]').forEach(b => b.onclick = () => { if (b.dataset.net === cur) return; (b.dataset.net === 'ton' ? goTon : goTron)(); });
+  app.querySelectorAll('[data-net]').forEach(b => b.onclick = () => { if (b.dataset.net === cur) return; if (b.dataset.net === 'oth') return render('chnpick'); (b.dataset.net === 'ton' ? goTon : goTron)(); });
 }
 const TRXN = 'main';
 const trxKey = () => 'vxw-trx-' + ((loadStore() || {}).pub || 'x');
@@ -3302,8 +3302,15 @@ V.trxdone = r => {
 
 /* ---------- другие сети: приём и баланс (отправка пока только TON и TRON) ---------- */
 const chnAddrs = () => { try { return JSON.parse(localStorage.getItem('vxw-chn-' + ((loadStore() || {}).pub || 'x'))); } catch (e) { return null; } };
-const coinLogo = (bg, glyph, fs = 26) => `<svg class="logo-ton" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="${bg}"/><text x="28" y="${28 + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="700" font-family="system-ui,sans-serif" fill="#fff">${glyph}</text></svg>`;
-const LOGOS = { BTC: coinLogo('#F7931A', '₿'), LTC: coinLogo('#345D9D', 'Ł'), DOGE: coinLogo('#C2A633', 'Ð'), ETH: coinLogo('#627EEA', 'Ξ'), BNB: coinLogo('#F0B90B', 'B', 24), SOL: coinLogo('#7B4DFF', '◎') };
+const coinSvg = (bg, inner) => `<svg class="logo-ton" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="28" fill="${bg}"/>${inner}</svg>`;
+const LOGOS = {
+  BTC: coinSvg('#F7931A', '<g transform="rotate(14 28 28)" fill="none" stroke="#fff" stroke-linejoin="round" stroke-linecap="round"><path stroke-width="5" d="M22 17h10a6 6 0 0 1 0 12H22M22 29h12.5a6.5 6.5 0 0 1 0 13H22M22 17v25"/><path stroke-width="3.5" d="M27 11.5V17M33 11.5V17M27 42v5.5M33 42v5.5"/></g>'),
+  LTC: coinSvg('#345D9D', '<g fill="none" stroke="#fff" stroke-linejoin="round" stroke-linecap="round" stroke-width="5"><path d="M25 13 20 36h17"/><path d="M16.5 30 32 24"/></g>'),
+  DOGE: coinSvg('#C2A633', '<g fill="none" stroke="#fff" stroke-linejoin="round" stroke-linecap="round" stroke-width="4.5"><path d="M21 15v26h6.5a13 13 0 0 0 0-26z"/><path d="M16.5 28.5h15"/></g>'),
+  ETH: coinSvg('#627EEA', '<path fill="#fff" d="M28 10 40 28.5 28 35.5 16 28.5z"/><path fill="#fff" fill-opacity=".75" d="M28 38.5 40 31.5 28 46 16 31.5z"/>'),
+  BNB: coinSvg('#F0B90B', '<g fill="#fff"><path d="M28 22.5l5.5 5.5-5.5 5.5-5.5-5.5z"/><path d="M28 12l6 6-3 3-3-3-3 3-3-3z"/><path d="M28 44l6-6-3-3-3 3-3-3-3 3z"/><path d="M12 28l6-6 3 3-3 3 3 3-3 3z"/><path d="M44 28l-6-6-3 3 3 3-3 3 3 3z"/></g>'),
+  SOL: coinSvg('#6B3FD4', '<g fill="#fff"><path d="M20 15h23l-4.5 5.5H15.5z"/><path d="M20 25.5h23l-4.5 5.5H15.5z" transform="matrix(1 0 0 -1 0 56.5)"/><path d="M20 36h23l-4.5 5.5H15.5z"/></g>')
+};
 const CH_NET = { trc: { name: 'Tron', sub: 'TRC20', logo: () => TRON_LOGO }, bsc: { name: 'BNB Smart Chain', sub: 'BEP20', logo: () => LOGOS.BNB }, ton: { name: 'TON', sub: 'TON', logo: () => TON_LOGO }, sol: { name: 'Solana', sub: 'SPL', logo: () => LOGOS.SOL }, eth: { name: 'Ethereum', sub: 'ERC20', logo: () => LOGOS.ETH } };
 const CH_COINS = [
   { k: 'USDT', sym: 'USDT', name: 'Tether', logo: () => USDT_LOGO, nets: ['trc', 'bsc', 'ton', 'sol', 'eth'] },
@@ -3353,7 +3360,7 @@ const rcvRow = (k, logo, sym, name) => `<div class="item tap" data-rc="${k}"><di
 V.receive = () => {
   app.innerHTML = `<div class="view">${tronHeader('Пополнение криптовалюты')}
     <div class="list">${CH_COINS.map(c => rcvRow(c.k, c.logo(), c.sym, c.name)).join('')}</div>
-    <p class="muted">Отправка пока работает в сетях TON и TRON. В остальные сети можно получать и смотреть баланс.</p></div>`;
+    <p class="muted">Отправлять можно во всех этих сетях, кроме USDT в Solana.</p></div>`;
   $('#b-back').onclick = () => render('home');
   app.querySelectorAll('[data-rc]').forEach(el => el.onclick = () => {
     const c = CH_COINS.find(x => x.k === el.dataset.rc);
@@ -3381,13 +3388,106 @@ V.chnrcv = arg => {
     <div class="rcv-card"><div class="qr" id="qr"></div></div>
     <div class="rcv-card"><div style="display:flex;justify-content:space-between;gap:12px;text-align:left;color:var(--muted);font-size:14px"><span>Мой адрес</span><span>${esc(sym)} (${esc(n.sub)})</span></div>
       <p class="rcv-addr" style="margin:10px 0 0">${esc(addr)}</p></div>
-    <div class="rcv-actions"><button class="btn primary" id="b-copy">${ic('copy', 18)}<span>Копировать</span></button><a class="btn" href="${esc(CH_SCAN[net] || '#')}${esc(addr)}" target="_blank" rel="noopener">Открыть в обозревателе</a></div>
+    <div class="rcv-actions"><button class="btn primary" id="b-copy">${ic('copy', 18)}<span>Копировать</span></button><a class="btn" href="${esc(CH_SCAN[net] || '#')}${esc(addr)}" target="_blank" rel="noopener">Открыть в обозревателе</a>${chnId(coin, net) ? `<button class="btn" id="b-sendc">${ic('up', 18)}<span>Отправить</span></button>` : ''}</div>
     <p class="muted">Отправляйте только ${esc(sym)} через сеть ${esc(n.sub)}, иначе монеты будут утеряны.${coin === 'USDT' ? ' Минимум пополнения: 1 USDT.' : ''}</p></div>`;
   if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(addr); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); }
   $('#b-back').onclick = () => render(S.rcvFrom === 'home' ? 'home' : CH_COINS.find(x => x.k === coin)?.nets.length > 1 ? 'rcvnet' : 'receive', coin);
   $('#b-copy').onclick = () => copy(addr, 'Адрес скопирован');
+  { const sb = $('#b-sendc'); if (sb) sb.onclick = () => { S.chn = { id: chnId(coin, net), to: '', amount: '', max: false }; render('chnsend'); }; }
 };
 V.trxrcv = token => V.chnrcv(token + ':trc');
+
+/* ---------- отправка в других сетях ---------- */
+const chnId = (coin, net) => ({ 'BTC:btc': 'BTC', 'LTC:ltc': 'LTC', 'DOGE:doge': 'DOGE', 'ETH:eth': 'ETH', 'USDT:eth': 'ETH_USDT', 'BNB:bsc': 'BNB', 'USDT:bsc': 'BSC_USDT', 'SOL:sol': 'SOL' })[coin + ':' + net] || '';
+const CH_TX = { BTC: 'https://mempool.space/tx/', LTC: 'https://litecoinspace.org/tx/', DOGE: 'https://blockchair.com/dogecoin/transaction/', ETH: 'https://etherscan.io/tx/', ETH_USDT: 'https://etherscan.io/tx/', BNB: 'https://bscscan.com/tx/', BSC_USDT: 'https://bscscan.com/tx/', SOL: 'https://solscan.io/tx/' };
+const chnInfo = id => CH_ROWS.find(r => r[0] === id);
+const chnFmt = (v, id) => TRX.fmtUnits(v, CHN.DEC[id]);
+
+V.chnpick = () => {
+  const rows = CH_ROWS.filter(r => CSEND.can(r[0])).map(([id, sym, sub]) => {
+    const v = CHS.v[id], logo = sym === 'USDT' ? USDT_LOGO : LOGOS[sym];
+    return `<div class="item tap" data-pk="${id}"><div class="ico">${logo}</div><div class="mid"><b>${esc(sym)}</b><small>${esc(sub)}</small></div><div class="right">${v === undefined ? '…' : hid(fmtAmt(Number(v) / 10 ** CHN.DEC[id]))}</div></div>`;
+  }).join('');
+  app.innerHTML = `<div class="view">${tronHeader('Отправить в другой сети')}${netPills('oth')}<div class="list">${rows}</div>
+    <p class="muted">Для USDT в сети Solana отправка пока не готова. TON и TRON отправляются на своих вкладках.</p></div>`;
+  $('#b-back').onclick = () => render('home');
+  bindNetPills('oth', () => render('send'), () => render('tron'));
+  app.querySelectorAll('[data-pk]').forEach(el => el.onclick = () => { S.chn = { id: el.dataset.pk, to: '', amount: '', max: false }; render('chnsend'); });
+  chnLoad().then(() => app.querySelectorAll('[data-pk]').forEach(el => { const v = CHS.v[el.dataset.pk], r = el.querySelector('.right'); if (r && v !== undefined) r.textContent = fmtAmt(Number(v) / 10 ** CHN.DEC[el.dataset.pk]); }));
+};
+
+V.chnsend = () => {
+  const d = S.chn; if (!d || !d.id) return render('chnpick');
+  const id = d.id, info = chnInfo(id), sym = info[1], dec = CHN.DEC[id], addrs = chnAddrs() || {};
+  let seq = 0;
+  app.innerHTML = `<div class="view sheet">${tronHeader('Отправить ' + sym)}
+    <p class="muted" style="margin:0 0 10px">${esc(info[2])}</p>
+    <div class="box"><div class="box-main"><small>Адрес получателя</small><input id="to" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Адрес ${esc(sym)}" value="${esc(d.to)}"></div><button type="button" class="pill" id="b-paste">Вставить</button></div>
+    <div class="box amount"><div class="box-main"><small>Сумма</small><input id="amt" inputmode="decimal" placeholder="0" value="${esc(d.amount)}"></div><button type="button" class="pill" id="b-max">Макс</button></div>
+    <p class="muted" id="avail"></p><p class="muted" id="feeline"></p><div class="err" id="err"></div>
+    <button class="btn primary" id="b-next" disabled>Продолжить</button></div>`;
+  const avail = () => { const el = $('#avail'); if (el) el.textContent = CHS.v[id] === undefined ? 'Баланс загружается…' : `Доступно: ${chnFmt(CHS.v[id], id)} ${sym}`; };
+  async function check() {
+    d.to = $('#to').value.trim(); d.amount = $('#amt').value.trim();
+    const el = $('#err'), next = $('#b-next'), feel = $('#feeline'); el.textContent = ''; feel.textContent = ''; next.disabled = true; d.plan = null;
+    const amt = d.max ? null : TRX.parseUnits(d.amount, dec);
+    if (!d.to) return;
+    if (!(await CSEND.validAddress(id, d.to))) { el.textContent = 'Неверный адрес ' + sym; return; }
+    if (!d.max && (!amt || amt <= 0n)) return;
+    const my = ++seq; feel.textContent = 'Считаю комиссию…';
+    try {
+      const plan = await CSEND.prepare(id, addrs, d.to, amt);
+      if (my !== seq) return;
+      d.plan = plan;
+      if (d.max) $('#amt').value = chnFmt(plan.amount, id);
+      feel.textContent = `Комиссия сети: ${chnFmt(plan.fee, plan.feeId)} ${chnInfo(plan.feeId)[1]}`;
+      next.disabled = false;
+    } catch (e) { if (my === seq) { feel.textContent = ''; el.textContent = String(e.message || e).slice(0, 140); } }
+  }
+  $('#b-back').onclick = () => render('chnpick');
+  $('#to').oninput = check;
+  $('#amt').oninput = () => { d.max = false; check(); };
+  $('#b-paste').onclick = async () => { try { $('#to').value = (await navigator.clipboard.readText()).trim(); check(); } catch (e) { toast('Нет доступа к буферу'); } };
+  $('#b-max').onclick = () => { d.max = true; check(); };
+  $('#b-next').onclick = () => render('chnconfirm');
+  avail(); chnLoad().then(() => avail());
+  if (d.to || d.amount) check();
+};
+
+V.chnconfirm = () => {
+  const d = S.chn; if (!d || !d.plan) return render('chnsend');
+  const p = d.plan, info = chnInfo(d.id), sym = info[1], fsym = chnInfo(p.feeId)[1];
+  app.innerHTML = `<div class="view sheet">${tronHeader('Подтверди перевод')}
+    <div class="rcv-card"><p class="rcv-name">${esc(chnFmt(p.amount, d.id))} ${esc(sym)}</p>
+      <p class="muted">${esc(info[2])}</p><p class="muted">Кому</p><p class="rcv-addr">${esc(p.to)}</p>
+      <p class="muted">Комиссия сети: ${esc(chnFmt(p.fee, p.feeId))} ${esc(fsym)}</p></div>
+    <p class="muted">Сверь адрес до последнего символа и проверь, что сеть та же, что у получателя. Перевод необратим.</p>
+    <button class="btn primary" id="b-yes">Подтвердить</button></div>`;
+  $('#b-back').onclick = () => render('chnsend');
+  $('#b-yes').onclick = () => pinPad({
+    title: 'Подтверди ПИН-кодом', sub: `${chnFmt(p.amount, d.id)} ${sym} на ${short(p.to)}`, throttle: true, back: () => render('chnconfirm'),
+    check: async pin => {
+      let w; try { w = await decryptWords(pin); } catch (e) { return false; }
+      let result;
+      try {
+        const fresh = await CSEND.prepare(d.id, chnAddrs() || {}, p.to, d.max ? null : p.amount);   // заново: баланс и комиссия могли измениться
+        result = { ok: true, id: await CSEND.send(fresh, w), coin: d.id };
+      } catch (e) { result = { ok: false, msg: String(e.message || e).slice(0, 160), coin: d.id }; }
+      finally { w.fill(''); }
+      S.chn = null; CHS.at = 0; render('chndone', result); return true;
+    }
+  });
+};
+
+V.chndone = r => {
+  if (r.ok) chime('ok');
+  app.innerHTML = `<div class="view sheet">${tronHeader(r.ok ? 'Отправлено' : 'Не удалось отправить')}
+    <div class="rcv-card">${r.ok ? `<p class="rcv-name">Транзакция отправлена в сеть</p><p class="rcv-addr">${esc(r.id)}</p>
+      <a class="btn" href="${esc(CH_TX[r.coin] || '#')}${esc(r.id)}" target="_blank" rel="noopener">Посмотреть в обозревателе</a>` : `<p class="rcv-name">Перевод не подтверждён</p><p class="muted">${esc(r.msg)}</p><p class="muted">Прежде чем пробовать снова, проверь баланс и операции: деньги могли уйти.</p>`}</div>
+    <button class="btn primary" id="b-ok">Готово</button></div>`;
+  $('#b-back').onclick = $('#b-ok').onclick = () => render('home');
+  chnLoad();
+};
 
 /* ---------- звуки оплаты (синтез в браузере, файлов нет) ---------- */
 let _ac = null;
