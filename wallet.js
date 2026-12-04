@@ -1132,9 +1132,9 @@ function renderHome() {
   app.innerHTML = `<div class="view mono${main ? '' : ' sub'}">
     <div class="m-top">
       <button class="wsw" id="b-wsw">${walletAvatar(loadStore(), 32)}<span>${esc(walletName())}</span>${ic('chevDown', 16)}</button>
-      <span class="t-right">${top('b-link', 'scan', 'Подключить сайт')}${top('b-ref', 'refresh', 'Обновить')}</span>
     </div>
     <div class="hero">
+      <span class="hero-ico l">${top('b-link', 'scan', 'Подключить сайт')}</span><span class="hero-ico r">${top('b-ref', 'refresh', 'Обновить')}</span>
       <div class="balance">
         <div class="hero-line"><button class="addr-chip" id="b-addr">${esc(short(S.addr))}${ic('copy', 14)}</button><em>${S.ver === 'v5R1' ? 'W5' : esc(VER_NAME[S.ver] || 'TON')}</em></div>
         <button type="button" class="amt" id="b-hide" aria-label="Скрыть или показать баланс">${S.hide && S.loaded ? '••••' : usd}</button>
