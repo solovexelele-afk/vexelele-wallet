@@ -616,7 +616,7 @@ function loadCache() {
 let lastSig = '';
 const paint = () => {
   if (S.view !== 'home') return;
-  const sig = JSON.stringify([Object.entries(CHS.v).map(([k, v]) => k + v).join(), S.balance, S.rate, S.prices, S.jettons.map(j => j.balance + j.jetton.address), S.tab === 'history' ? S.events.length : 0, S.nfts.length, S.hide, S.hideZero, S.tab]);
+  const sig = JSON.stringify([S.market?.at, Object.entries(CHS.v).map(([k, v]) => k + v).join(), S.balance, S.rate, S.prices, S.jettons.map(j => j.balance + j.jetton.address), S.tab === 'history' ? S.events.length : 0, S.nfts.length, S.hide, S.hideZero, S.tab]);
   if (sig === lastSig && document.querySelector('#app .balance')) { const a = document.getElementById('ago'); if (a) a.textContent = agoText(); return; }
   lastSig = sig; renderHome();
 };
@@ -1119,8 +1119,23 @@ V.rename = (id, from) => {
 };
 
 const hid = s => S.hide ? '••••' : s;
+/* цена и изменение за 24ч монеты другой сети: из общего списка рынка */
+const CG_SYM = { BTC: 'bitcoin', LTC: 'litecoin', DOGE: 'dogecoin', ETH: 'ethereum', BNB: 'binancecoin', SOL: 'solana', TRX: 'tron' };
+function coinPx(sym) {
+  if (sym === 'USDT') return { p: 1, ch: null };
+  const c = (S.market?.list || []).find(x => x.id === CG_SYM[sym]);
+  return c && c.price ? { p: c.price, ch: c.ch } : null;
+}
+const chgHtml = ch => Number.isFinite(ch) ? ` <span class="chg ${ch >= 0 ? 'plus' : 'minus'}">${ch >= 0 ? '+' : '−'}${fmt(Math.abs(ch), 2)}%</span>` : '';
+function otherUsd() {
+  let usd = 0;
+  for (const [id, sym] of CH_ROWS) { const v = CHS.v[id], px = coinPx(sym); if (v !== undefined && px) usd += Number(v) / 10 ** CHN.DEC[id] * px.p; }
+  if (trxOn() && TRXS.ok) { const t = coinPx('TRX'); if (t) usd += Number(TRXS.trx) / 1e6 * t.p; usd += Number(TRXS.usdt) / 1e6; }
+  return usd;
+}
 function portfolio() {
   let usd = S.balance * (S.rate.usd || 0);
+  usd += otherUsd();
   for (const j of S.jettons) { const p = j.price?.prices?.USD; if (p) usd += Number(j.balance) / 10 ** (j.jetton.decimals ?? 9) * p; }
   return { usd, uah: S.rate.usd ? usd / S.rate.usd * S.rate.uah : 0 };
 }
@@ -1326,7 +1341,7 @@ function tokensHtml() {
   const visible = S.hideZero ? rows.filter(r => !r.includes(' zero"')) : rows;
   if (trxOn()) {
     const ok = TRXS.ok, hasAddr = !!trxAddr();
-    const mk = (logo, name, sub, units, sym, zero) => `<div class="item tap${zero ? ' zero' : ''}" data-tron="1"><div class="ico">${logo}</div><div class="mid"><b>${name}</b><small>${sub}</small></div><div class="right">${hasAddr && ok ? hid(fmtAmt(Number(units) / 1e6)) + ' ' + sym : hasAddr ? '…' : 'Открыть'}</div></div>`;
+    const mk = (logo, name, sub, units, sym, zero) => `<div class="item tap${zero ? ' zero' : ''}" data-tron="1"><div class="ico">${logo}</div><div class="mid"><b>${name}</b><small>${(() => { const px = coinPx(sym); return px && sym === 'TRX' ? '$' + fmt(px.p, 4) + chgHtml(px.ch) + ' · ' : ''; })()}${sub}</small></div><div class="right">${hasAddr && ok ? hid(fmtAmt(Number(units) / 1e6)) + ' ' + sym : hasAddr ? '…' : 'Открыть'}<small>${hasAddr && ok && units ? (() => { const px = coinPx(sym); return px ? hid('$' + fmt(Number(units) / 1e6 * px.p, 2)) : ''; })() : ''}</small></div></div>`;
     for (const [logo, name, sub, units, sym] of [[TRON_LOGO, 'TRX', 'Tron', TRXS.trx, 'TRX'], [USDT_LOGO, 'USDT', 'TRC20 · сеть TRON', TRXS.usdt, 'USDT']]) {
       const zero = !hasAddr || !ok || units === 0n;
       if (S.hideZero && zero) continue;
@@ -3423,7 +3438,9 @@ function chnRowsHtml(hideZero) {
     const v = CHS.v[id], zero = v === undefined || v === 0n;
     if (hideZero && zero) continue;
     const logo = sym === 'USDT' ? USDT_LOGO : LOGOS[sym === 'BNB' ? 'BNB' : sym];
-    out.push(`<div class="item tap${zero ? ' zero' : ''}" data-chn="${id}"><div class="ico">${logo}</div><div class="mid"><b>${esc(sym)}</b><small>${esc(sub)}</small></div><div class="right">${v === undefined ? '…' : hid(fmtAmt(Number(v) / 10 ** CHN.DEC[id]))} ${esc(sym)}</div></div>`);
+    const px = coinPx(sym), amt = v === undefined ? 0 : Number(v) / 10 ** CHN.DEC[id];
+    const price = px ? '$' + fmt(px.p, px.p < 0.01 ? 6 : px.p < 1 ? 4 : 2) + chgHtml(px.ch) : '';
+    out.push(`<div class="item tap${zero ? ' zero' : ''}" data-chn="${id}"><div class="ico">${logo}</div><div class="mid"><b>${esc(sym)}</b><small>${price ? price + ' · ' : ''}${esc(sub)}</small></div><div class="right">${v === undefined ? '…' : hid(fmtAmt(amt)) + ' ' + esc(sym)}<small>${px && v !== undefined && amt ? hid('$' + fmt(amt * px.p, 2)) : ''}</small></div></div>`);
   }
   return out;
 }
