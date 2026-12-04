@@ -621,6 +621,19 @@
   .prof .setting.pcard .pc{flex:1;min-width:0}
   .prof .setting.pcard .pc b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .prof .setting.pcard .pc small{color:var(--muted);font-size:14px}
+
+  /* плавная смена экрана: только прозрачность, повторная отрисовка без мигания */
+  html body.nav .view{animation:fade .22s var(--ease)!important}
+  button,a,.item.tap{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  html,body{-webkit-text-size-adjust:100%}
+  /* экран монеты */
+  .coin-top{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 4px;text-align:center}
+  .coin-top svg{width:84px;height:84px;margin-bottom:6px}
+  .coin-top p{margin:0}
+  .coin-bal{font-size:34px;font-weight:700;letter-spacing:-.02em;color:var(--text)}
+  .coin-bal span{font-size:20px;color:var(--text2);font-weight:600}
+  .coin-acts{display:flex;justify-content:center;gap:28px;padding:6px 0 10px}
+  .coin-acts .act.off{opacity:.45}
 </style>
 </head>
 <body>

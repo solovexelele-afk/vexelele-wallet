@@ -616,7 +616,7 @@ function loadCache() {
 let lastSig = '';
 const paint = () => {
   if (S.view !== 'home') return;
-  const sig = JSON.stringify([S.balance, S.rate, S.prices, S.jettons.map(j => j.balance + j.jetton.address), S.tab === 'history' ? S.events.length : 0, S.nfts.length, S.hide, S.hideZero, S.tab]);
+  const sig = JSON.stringify([Object.entries(CHS.v).map(([k, v]) => k + v).join(), S.balance, S.rate, S.prices, S.jettons.map(j => j.balance + j.jetton.address), S.tab === 'history' ? S.events.length : 0, S.nfts.length, S.hide, S.hideZero, S.tab]);
   if (sig === lastSig && document.querySelector('#app .balance')) { const a = document.getElementById('ago'); if (a) a.textContent = agoText(); return; }
   lastSig = sig; renderHome();
 };
@@ -771,12 +771,20 @@ function pinPad(opts) {
 }
 
 /* ---------- views ---------- */
+let navTimer = 0;
 function render(view, arg) {
+  const prev = S.view;
   S.view = view;
   document.getElementById('splash')?.remove();
   document.body.classList.remove('still');
-  (V[view] || V.welcome)(arg);
+  try { (V[view] || V.welcome)(arg); }
+  catch (e) {
+    console.error(e);
+    if (view !== 'home' && V.home) { S.view = 'home'; try { V.home(); } catch (e2) { console.error(e2); } }
+    toast('Что-то пошло не так, экран перезапущен');
+  }
   scrollTo(0, 0);
+  if (prev !== view) { document.body.classList.add('nav'); clearTimeout(navTimer); navTimer = setTimeout(() => document.body.classList.remove('nav'), 260); }
 }
 const V = {};
 V.banned = viewBanned;
@@ -1171,7 +1179,7 @@ function renderHome() {
   if (S.tab === 'tokens' && trxOn() && trxAddr() && !TRXS.ok && !TRXS.loading) { TRXS.loading = true; tronLoad().finally(() => { TRXS.loading = false; if (S.view === 'home' && S.tab === 'tokens' && TRXS.ok) renderHome(); }); }
   app.querySelectorAll('.item.tap').forEach(el => el.onclick = () => {
     if (el.dataset.tron) return render('tron');
-    if (el.dataset.chn) { const id = el.dataset.chn, r = CH_ROWS.find(x => x[0] === id); S.rcvFrom = 'home'; return render('chnrcv', (r[1] === 'USDT' ? 'USDT' : r[1]) + ':' + r[3]); }
+    if (el.dataset.chn) return render('chncoin', el.dataset.chn);
     S.draft = null;
     render('asset', el.dataset.asset);
   });
@@ -3340,7 +3348,7 @@ async function chnLoad() {
     await new Promise(r => setTimeout(r, 350));
   }
   CHS.at = Date.now(); CHS.loading = false;
-  if (S.view === 'home') renderHome();
+  paint();
 }
 const CH_ROWS = [['BTC', 'BTC', 'Bitcoin', 'btc'], ['LTC', 'LTC', 'Litecoin', 'ltc'], ['DOGE', 'DOGE', 'Dogecoin', 'doge'], ['ETH', 'ETH', 'Ethereum', 'eth'], ['ETH_USDT', 'USDT', 'ERC20 · Ethereum', 'eth'], ['BNB', 'BNB', 'BNB Smart Chain', 'bsc'], ['BSC_USDT', 'USDT', 'BEP20 · BNB Smart Chain', 'bsc'], ['SOL', 'SOL', 'Solana', 'sol'], ['SOL_USDT', 'USDT', 'SPL · Solana', 'sol']];
 function chnRowsHtml(hideZero) {
@@ -3391,7 +3399,7 @@ V.chnrcv = arg => {
     <div class="rcv-actions"><button class="btn primary" id="b-copy">${ic('copy', 18)}<span>Копировать</span></button>${chnId(coin, net) || net === 'trc' ? `<button class="btn" id="b-sendc">${ic('up', 18)}<span>Отправить</span></button>` : ''}<a class="btn" href="${esc(CH_SCAN[net] || '#')}${esc(addr)}" target="_blank" rel="noopener">В обозревателе</a></div>
     <p class="muted">Отправляйте только ${esc(sym)} через сеть ${esc(n.sub)}, иначе монеты будут утеряны.${coin === 'USDT' ? ' Минимум пополнения: 1 USDT.' : ''}</p></div>`;
   if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(addr); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); }
-  $('#b-back').onclick = () => render(S.rcvFrom === 'home' ? 'home' : CH_COINS.find(x => x.k === coin)?.nets.length > 1 ? 'rcvnet' : 'receive', coin);
+  $('#b-back').onclick = () => render(S.rcvFrom === 'coin' ? 'chncoin' : S.rcvFrom === 'home' ? 'home' : CH_COINS.find(x => x.k === coin)?.nets.length > 1 ? 'rcvnet' : 'receive', S.rcvFrom === 'coin' ? S.coinId : coin);
   $('#b-copy').onclick = () => copy(addr, 'Адрес скопирован');
   $('#b-addr').onclick = () => copy(addr, 'Адрес скопирован');
   { const sb = $('#b-sendc'); if (sb) sb.onclick = () => { if (net === 'trc') { S.trx = { token: coin === 'TRX' ? 'TRX' : 'USDT', to: '', amount: '' }; return render('trxsend'); } S.chn = { id: chnId(coin, net), to: '', amount: '', max: false }; render('chnsend'); }; }
@@ -3403,6 +3411,27 @@ const chnId = (coin, net) => ({ 'BTC:btc': 'BTC', 'LTC:ltc': 'LTC', 'DOGE:doge':
 const CH_TX = { BTC: 'https://mempool.space/tx/', LTC: 'https://litecoinspace.org/tx/', DOGE: 'https://blockchair.com/dogecoin/transaction/', ETH: 'https://etherscan.io/tx/', ETH_USDT: 'https://etherscan.io/tx/', BNB: 'https://bscscan.com/tx/', BSC_USDT: 'https://bscscan.com/tx/', SOL: 'https://solscan.io/tx/' };
 const chnInfo = id => CH_ROWS.find(r => r[0] === id);
 const chnFmt = (v, id) => TRX.fmtUnits(v, CHN.DEC[id]);
+
+V.chncoin = id => {
+  const info = chnInfo(id); if (!info) return render('home');
+  S.coinId = id;
+  const [, sym, sub, net] = info, v = CHS.v[id], logo = sym === 'USDT' ? USDT_LOGO : LOGOS[sym], coin = sym === 'USDT' ? 'USDT' : sym;
+  const bal = v === undefined ? '…' : hid(chnFmt(v, id));
+  app.innerHTML = `<div class="view coin">${tronHeader(sym)}
+    <div class="coin-top">${logo}<p class="muted">Ваш баланс ${esc(sym)}</p><p class="coin-bal">${bal} <span>${esc(sym)}</span></p><p class="muted">${esc(sub)}</p></div>
+    <div class="coin-acts">
+      <button class="act" id="c-recv"><b>${ic('down', 24)}</b>Получить</button>
+      <button class="act${CSEND.can(id) ? '' : ' off'}" id="c-send"><b>${ic('up', 24)}</b>Отправить</button>
+    </div>
+    <div class="rcv-card"><div style="display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px;width:100%"><span>Адрес</span><span>${esc(CH_NET[net].name)}</span></div>
+      <button type="button" class="rcv-addr cp" id="c-addr">${esc(chnAddress(net))}</button></div>
+    ${CSEND.can(id) ? '' : '<p class="muted">Отправка этой монеты пока не готова: можно получать и смотреть баланс.</p>'}</div>`;
+  $('#b-back').onclick = () => render('home');
+  $('#c-addr').onclick = () => copy(chnAddress(net), 'Адрес скопирован');
+  $('#c-recv').onclick = () => { S.rcvFrom = 'coin'; render('chnrcv', coin + ':' + net); };
+  $('#c-send').onclick = () => { if (!CSEND.can(id)) return toast('Отправка этой монеты пока не готова'); S.chn = { id, to: '', amount: '', max: false, from: 'coin' }; render('chnsend'); };
+  chnLoad().then(() => { const el = $('.coin-bal'); if (el && CHS.v[id] !== undefined && S.view === 'chncoin') el.firstChild.textContent = hid(chnFmt(CHS.v[id], id)) + ' '; });
+};
 
 V.chnpick = () => {
   const rows = CH_ROWS.filter(r => CSEND.can(r[0])).map(([id, sym, sub]) => {
@@ -3445,7 +3474,7 @@ V.chnsend = () => {
       next.disabled = false;
     } catch (e) { if (my === seq) { feel.textContent = ''; el.textContent = String(e.message || e).slice(0, 140); } }
   }
-  $('#b-back').onclick = () => render('chnpick');
+  $('#b-back').onclick = () => d.from === 'coin' ? render('chncoin', id) : render('chnpick');
   $('#to').oninput = check;
   $('#amt').oninput = () => { d.max = false; check(); };
   $('#b-paste').onclick = async () => { try { $('#to').value = (await navigator.clipboard.readText()).trim(); check(); } catch (e) { toast('Нет доступа к буферу'); } };
@@ -3510,6 +3539,17 @@ function chime(kind) {
     if (navigator.vibrate) navigator.vibrate(kind === 'in' ? [18, 40, 18] : 22);
   } catch (e) {}
 }
+
+/* ---------- Telegram: без случайного закрытия свайпом ---------- */
+function tgEvent(name, data) {
+  try {
+    if (window.TelegramWebviewProxy) window.TelegramWebviewProxy.postEvent(name, JSON.stringify(data || {}));
+    else if (window.parent !== window) window.parent.postMessage(JSON.stringify({ eventType: name, eventData: data || {} }), '*');
+  } catch (e) {}
+}
+if (TG_INIT) { tgEvent('web_app_ready'); tgEvent('web_app_expand'); tgEvent('web_app_setup_swipe_behavior', { allow_vertical_swipe: false }); }
+addEventListener('error', e => { console.error(e.error || e.message); });
+addEventListener('unhandledrejection', e => { console.error(e.reason); e.preventDefault(); });
 
 /* ---------- start ---------- */
 function setThemeColor() { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = S.theme === 'ny' ? '#121315' : '#141415'; }
