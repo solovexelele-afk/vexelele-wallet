@@ -578,7 +578,7 @@
   html[data-theme="ny"] body{--bg:#121315;--deep:#0e0f11;--card:#1a1b1e;--raised:#242629;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.11);--text:#f3f4f6;--text2:#a4a8b0;--muted:#7d828b;--acc:#e9b659;--acc-fill:#e9b659}
   html[data-theme="ny"] .hero{position:relative;isolation:isolate;background:#1a1b1e}
   html[data-theme="ny"] .hero::before{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;z-index:1;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent)}
-  html[data-theme="ny"] .hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-repeat:repeat;opacity:1;
+  html[data-theme="ny"] .hero::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-repeat:repeat;opacity:1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);
     background-image:radial-gradient(circle,rgba(255,255,255,.85) 0 1.4px,transparent 2px),radial-gradient(circle,rgba(255,255,255,.55) 0 1px,transparent 1.7px);
     background-size:83px 71px,53px 59px;background-position:12px 8px,40px 30px;animation:ny-snow 18s linear infinite}
   @keyframes ny-snow{to{background-position:12px 79px,40px 89px}}
