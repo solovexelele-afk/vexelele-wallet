@@ -3341,6 +3341,7 @@ V.trxsend = () => {
   $('#b-back').onclick = () => render('tron');
   bindNetPills('tron', () => render('send'), () => {});
   $('#to').oninput = check; $('#amt').oninput = check;
+  mountContacts('trc');
   $('#b-paste').onclick = async () => { try { $('#to').value = (await navigator.clipboard.readText()).trim(); check(); } catch (e) { toast('Нет доступа к буферу'); } };
   $('#b-max').onclick = () => {
     const m = d.token === 'TRX' ? (TRXS.trx > TRX_RESERVE ? TRXS.trx - TRX_RESERVE : 0n) : TRXS.usdt;
@@ -3541,6 +3542,26 @@ V.chnpick = () => {
   chnLoad().then(() => app.querySelectorAll('[data-pk]').forEach(el => { const v = CHS.v[el.dataset.pk], r = el.querySelector('.right'); if (r && v !== undefined) r.textContent = fmtAmt(Number(v) / 10 ** CHN.DEC[el.dataset.pk]); }));
 };
 
+/* ---------- адресная книга: имя + адрес, по сетям, хранится только на устройстве ---------- */
+const ctRead = () => { try { const l = JSON.parse(localStorage.getItem('vxw-contacts') || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
+const ctWrite = l => { try { localStorage.setItem('vxw-contacts', JSON.stringify(l.slice(0, 80))); } catch (e) {} };
+function mountContacts(net) {
+  const to = $('#to'), first = to && to.closest('.box'); if (!first) return;
+  const host = document.createElement('div'); host.className = 'ct'; first.after(host);
+  const draw = () => {
+    const all = ctRead(), mine = all.filter(c => c.net === net), cur = to.value.trim();
+    const saved = mine.some(c => c.addr === cur), long = cur.length >= 20 && !$('#err')?.textContent;
+    host.innerHTML = (mine.length ? `<div class="ct-list">${mine.map(c => `<span class="ct-chip"><button type="button" class="ct-pick" data-a="${esc(c.addr)}"><b>${esc(c.name)}</b><small>${esc(short(c.addr))}</small></button><button type="button" class="ct-del" data-a="${esc(c.addr)}" aria-label="Удалить">×</button></span>`).join('')}</div>` : '')
+      + (long && !saved ? `<div class="ct-add"><input id="ct-name" maxlength="20" placeholder="Имя, чтобы сохранить адрес" autocomplete="off"><button type="button" class="pill" id="ct-save">Сохранить</button></div>` : '');
+    host.querySelectorAll('.ct-pick').forEach(b => b.onclick = () => { to.value = b.dataset.a; to.dispatchEvent(new Event('input')); draw(); });
+    host.querySelectorAll('.ct-del').forEach(b => b.onclick = () => { ctWrite(ctRead().filter(c => !(c.net === net && c.addr === b.dataset.a))); draw(); });
+    const sv = host.querySelector('#ct-save');
+    if (sv) sv.onclick = () => { const nm = host.querySelector('#ct-name').value.trim(); if (!nm) return toast('Введи имя'); ctWrite([{ name: nm, addr: to.value.trim(), net }, ...ctRead().filter(c => !(c.net === net && c.addr === to.value.trim()))]); toast('Адрес сохранён'); draw(); };
+  };
+  to.addEventListener('input', () => setTimeout(draw, 700));
+  draw();
+}
+
 V.chnsend = () => {
   const d = S.chn; if (!d || !d.id) return render('chnpick');
   const id = d.id, info = chnInfo(id), sym = info[1], dec = CHN.DEC[id], addrs = chnAddrs() || {};
@@ -3576,6 +3597,7 @@ V.chnsend = () => {
   $('#b-max').onclick = () => { d.max = true; check(); };
   $('#b-next').onclick = () => render('chnconfirm');
   avail(); chnLoad().then(() => avail());
+  mountContacts(info[3]);
   if (d.to || d.amount) check();
 };
 
