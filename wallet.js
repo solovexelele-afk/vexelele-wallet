@@ -2950,9 +2950,15 @@ V.settings = () => {
   $('#b-phrase').onclick = () => render('phrase');
   $('#b-wallets').onclick = () => render('wallets');
   $('#b-pin').onclick = () => render('changepin');
+  const tgu = (() => { try { return JSON.parse(new URLSearchParams(TG_INIT).get('user') || 'null'); } catch (e) { return null; } })();
+  const tgName = tgu ? [tgu.first_name, tgu.last_name].filter(Boolean).join(' ') || 'Telegram' : 'Гость';
+  const tgSub = tgu ? (tgu.username ? '@' + tgu.username : 'Telegram') : 'Открой кошелёк в Telegram';
+  const tgPhoto = sz => tgu && tgu.photo_url && /^https:\/\//.test(tgu.photo_url)
+    ? `<img src="${esc(tgu.photo_url)}" alt="" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;flex:none">`
+    : `<span style="width:${sz}px;height:${sz}px;border-radius:50%;background:var(--raised);display:grid;place-items:center;font-weight:700;font-size:${Math.round(sz * .42)}px;flex:none">${esc((tgName[0] || '?').toUpperCase())}</span>`;
   const list = app.querySelector('.list.group'), view = list.parentElement;
   const page = S.setPage || '';
-  const PAGES = { data: ['Мои данные', 'layers', ['b-wallets', 'b-book', 'b-tc', 'b-phrase']], sec: ['Безопасность', 'key', ['b-pin', 'b-bio', 'b-webbio', 'b-lock', 'b-notify', 'b-hidescam']], app: ['Настройки приложения', 'settings', ['b-sound', 'b-theme', 'b-fiat', 'b-lang']] };
+  const PAGES = { prof: ['Профиль', 'user', []], wal: ['Кошелёк', 'wallet', ['b-wallets', 'b-book', 'b-tc', 'b-phrase']], sec: ['Безопасность', 'key', ['b-pin', 'b-bio', 'b-webbio', 'b-lock', 'b-notify', 'b-hidescam']], app: ['Настройки приложения', 'settings', ['b-sound', 'b-theme', 'b-fiat', 'b-lang']] };
   const row = (id, icon, name) => `<button class="setting" id="${id}"><i class="s-ico">${ic(icon, 22)}</i><span>${name}</span></button>`;
   const card = html => { const d = document.createElement('div'); d.className = 'list group'; d.innerHTML = html; list.before(d); return d; };
   const icons = { 'b-wallets': 'layers', 'b-book': 'edit', 'b-tc': 'link', 'b-phrase': 'key', 'b-pin': 'key', 'b-bio': 'check', 'b-webbio': 'check', 'b-lock': 'clock', 'b-notify': 'activity', 'b-hidescam': 'eyeOff', 'b-sound': 'activity', 'b-theme': 'image', 'b-lang': 'refresh', 'b-fiat': 'percent' };
@@ -2961,24 +2967,31 @@ V.settings = () => {
   if (page) {
     const box = card('');
     for (const id of PAGES[page][2]) { const el = document.getElementById(id); if (el) box.append(el); }
-    view.querySelector('.profile').innerHTML = `<h2>${PAGES[page][0]}</h2>`;
+    if (page === 'prof') {
+      view.querySelector('.profile').innerHTML = `${tgPhoto(92)}<h2 style="margin:0">${esc(tgName)}</h2><p class="muted" style="margin:0">${esc(tgSub)}</p>`;
+      box.innerHTML = `<div class="setting"><span>Имя</span><span class="setting-val">${esc(tgName)}</span></div>`
+        + (tgu && tgu.username ? `<div class="setting"><span>Имя пользователя</span><span class="setting-val">@${esc(tgu.username)}</span></div>` : '')
+        + (tgu && tgu.id ? `<div class="setting"><span>Telegram ID</span><span class="setting-val">${esc(String(tgu.id))}</span></div>` : '')
+        + `<div class="setting"><span>Язык</span><span class="setting-val">${lang() === 'en' ? 'English' : 'Русский'}</span></div>`
+        + `<div class="setting"><span>Режим</span><span class="setting-val">${tgu ? 'В Telegram' : 'В браузере'}</span></div>`;
+    } else if (page === 'wal') {
+      const cp = (id, name, a) => a ? `<button class="setting" id="${id}"><span>${name}</span><span class="setting-val">${esc(short(a))}${ic('copy', 16)}</span></button>` : '';
+      box.insertAdjacentHTML('afterbegin', cp('b-caddr', 'Адрес TON', S.addr) + cp('b-ctrx', 'Адрес TRON', trxAddr()));
+      { const a = $('#b-caddr'); if (a) a.onclick = () => copy(S.addr, 'Адрес скопирован'); const t = $('#b-ctrx'); if (t) t.onclick = () => copy(trxAddr(), 'Адрес скопирован'); }
+    } else {
+      view.querySelector('.profile').innerHTML = `<h2>${PAGES[page][0]}</h2>`;
+    }
   } else {
-    card(Object.entries(PAGES).map(([k, p]) => row('pg-' + k, p[1], p[0])).join(''));
+    view.querySelector('.profile').remove();
+    card(`<button class="setting pcard" id="pg-prof">${tgPhoto(46)}<span class="pc"><b>${esc(tgName)}</b><small>${esc(tgSub)}</small></span>${ic('chev', 16)}</button>`);
+    card(`<button class="setting pcard" id="pg-wal">${walletAvatar(loadStore(), 46)}<span class="pc"><b>${esc(walletName())}</b><small>${esc(short(S.addr))}</small></span>${ic('chev', 16)}</button>`);
+    card(['sec', 'app'].map(k => row('pg-' + k, PAGES[k][1], PAGES[k][0])).join(''));
     card(row('b-spay', 'layers', 'Starlify Pay'));
     card(`<a class="setting" href="https://t.me/StarlifyShopBot" target="_blank" rel="noopener" id="l-stars"><i class="s-ico">${ic('star', 22)}</i><span>Купить звёзды</span></a>`
       + `<a class="setting" href="security.html" target="_blank" rel="noopener" id="l-help"><i class="s-ico">${ic('check', 22)}</i><span>Справка и безопасность</span></a>`
       + `<a class="setting" href="https://t.me/StarlifyShopBot" target="_blank" rel="noopener" id="l-support"><i class="s-ico">${ic('send', 22)}</i><span>Написать в поддержку</span></a>`);
-    // профиль: имя и @username из Telegram, если кошелёк открыт в нём
-    try {
-      const u = JSON.parse(new URLSearchParams(TG_INIT).get('user') || 'null');
-      if (u) {
-        const nm = [u.first_name, u.last_name].filter(Boolean).join(' ');
-        const photo = u.photo_url && /^https:\/\//.test(u.photo_url) ? `<img src="${esc(u.photo_url)}" alt="" style="width:92px;height:92px;border-radius:50%;object-fit:cover">` : walletAvatar(loadStore(), 92);
-        view.querySelector('.profile').innerHTML = `${photo}<button type="button" class="name-pill" id="b-name"><span>${esc(nm)}<small class="muted" style="display:block;font-weight:500;font-size:14px">${u.username ? '@' + esc(u.username) : esc(walletName())}</small></span>${ic('edit', 18)}</button>`;
-      }
-    } catch (e) {}
     // цветные плитки значков, как в CryptoBot
-    const tiles = { 'pg-data': '#2F9FF0', 'pg-sec': '#30A46C', 'pg-app': '#8A8F98', 'b-spay': '#5B6CF0', 'l-stars': '#E9B659', 'l-help': '#2F9FF0', 'l-support': '#9B5CF6', 'b-locknow': '#E8A23A' };
+    const tiles = { 'pg-sec': '#30A46C', 'pg-app': '#8A8F98', 'b-spay': '#5B6CF0', 'l-stars': '#E9B659', 'l-help': '#2F9FF0', 'l-support': '#9B5CF6', 'b-locknow': '#E8A23A' };
     for (const [id, col] of Object.entries(tiles)) { const el = document.getElementById(id); if (el) el.style.setProperty('--tile', col); }
     card(row('b-locknow', 'key', 'Заблокировать'));
     card('').append($('#b-del'));
@@ -2994,7 +3007,7 @@ V.settings = () => {
   for (const k of Object.keys(PAGES)) { const b = $('#pg-' + k); if (b) b.onclick = () => { S.setPage = k; render('settings'); scrollTo(0, 0); }; }
   if ($('#b-locknow')) $('#b-locknow').onclick = lock;
   if ($('#b-spay')) $('#b-spay').onclick = () => { S.spay = null; render('spay'); };
-  if (!page) {
+  if (page === 'wal') {
     const prof = view.querySelector('.profile'), has = !!loadStore()?.photo;
     prof.firstElementChild.insertAdjacentHTML('beforebegin', '<button type="button" class="ava" id="b-photo" aria-label="Выбрать фото"></button>');
     $('#b-photo').append($('#b-photo').nextElementSibling);
