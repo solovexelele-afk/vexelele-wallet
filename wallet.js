@@ -771,10 +771,16 @@ function pinPad(opts) {
 }
 
 /* ---------- views ---------- */
-let navTimer = 0;
+let navTimer = 0, goingBack = false;
+const hist = [];
+const NOBACK = new Set(['trxdone', 'chndone', 'welcome']);
+const NOHIST = new Set(['trxdone', 'chndone']);
 function render(view, arg) {
-  const prev = S.view;
-  S.view = view;
+  const prev = S.view, prevArg = S.viewArg;
+  if (view === 'home') hist.length = 0;
+  else if (prev && prev !== view && !goingBack && !NOHIST.has(prev)) { hist.push([prev, prevArg]); if (hist.length > 30) hist.shift(); }
+  goingBack = false;
+  S.view = view; S.viewArg = arg;
   document.getElementById('splash')?.remove();
   document.body.classList.remove('still');
   try { (V[view] || V.welcome)(arg); }
@@ -784,6 +790,10 @@ function render(view, arg) {
     toast('Что-то пошло не так, экран перезапущен');
   }
   scrollTo(0, 0);
+  const bb = document.getElementById('b-back');
+  if (bb && S.view === view && view !== 'home' && !NOBACK.has(view) && hist.length) {
+    bb.onclick = () => { const [v, a] = hist.pop(); goingBack = true; render(v, a); };
+  }
   if (prev !== view) { document.body.classList.add('nav'); clearTimeout(navTimer); navTimer = setTimeout(() => document.body.classList.remove('nav'), 260); }
 }
 const V = {};
