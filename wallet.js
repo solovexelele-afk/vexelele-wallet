@@ -3123,8 +3123,8 @@ V.settings = () => {
     }
   } else {
     view.querySelector('.profile').remove();
-    card(`<button class="setting pcard" id="pg-prof">${tgPhoto(46)}<span class="pc"><b>${esc(tgName)}</b><small>${esc(tgSub)}</small></span>${ic('chev', 16)}</button>`);
-    card(`<button class="setting pcard" id="pg-wal">${walletAvatar(loadStore(), 46)}<span class="pc"><b>${esc(walletName())}</b><small>${esc(short(S.addr))}</small></span>${ic('chev', 16)}</button>`);
+    card(`<button class="setting pcard" id="pg-prof">${tgPhoto(34)}<span class="pc"><b>${esc(tgName)}</b><small>${esc(tgSub)}</small></span>${ic('chev', 16)}</button>`);
+    card(`<button class="setting pcard" id="pg-wal">${walletAvatar(loadStore(), 34)}<span class="pc"><b>${esc(walletName())}</b><small>${esc(short(S.addr))}</small></span>${ic('chev', 16)}</button>`);
     card(['sec', 'app'].map(k => row('pg-' + k, PAGES[k][1], PAGES[k][0])).join(''));
     card(row('b-spay', 'layers', 'Starlify Pay'));
     card(`<a class="setting" href="https://t.me/StarlifyShopBot" target="_blank" rel="noopener" id="l-stars"><i class="s-ico">${ic('star', 22)}</i><span>Купить звёзды</span></a>`
