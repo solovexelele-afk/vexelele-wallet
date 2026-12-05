@@ -3123,7 +3123,7 @@ V.settings = () => {
     }
   } else {
     view.querySelector('.profile').remove();
-    card(`<button class="setting pcard" id="pg-prof">${tgPhoto(34)}<span class="pc"><b>${esc(tgName)}</b><small>${esc(tgSub)}</small></span>${ic('chev', 16)}</button>`);
+    if (tgu) card(`<button class="setting pcard" id="pg-prof">${tgPhoto(34)}<span class="pc"><b>${esc(tgName)}</b><small>${esc(tgSub)}</small></span>${ic('chev', 16)}</button>`);
     card(`<button class="setting pcard" id="pg-wal">${walletAvatar(loadStore(), 34)}<span class="pc"><b>${esc(walletName())}</b><small>${esc(short(S.addr))}</small></span>${ic('chev', 16)}</button>`);
     card(['sec', 'app'].map(k => row('pg-' + k, PAGES[k][1], PAGES[k][0])).join(''));
     card(row('b-spay', 'layers', 'Starlify Pay'));
