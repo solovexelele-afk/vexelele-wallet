@@ -1436,8 +1436,9 @@ function nftThumb() {
 function nftHtml() {
   if (!S.loaded) return '<div class="empty">Загружаю…</div>';
   if (!S.nfts.length) return `<div class="nft-empty">
-    <h3>Пока пусто</h3><p>Подарки и юзернеймы Telegram появятся здесь, когда придут на этот адрес.</p>
-    <button type="button" class="btn" id="b-nftrecv">Показать адрес</button></div>`;
+    <span class="nft-ico">${ic('gem', 36)}</span>
+    <h3>NFT пока нет</h3><p>Здесь появятся твои картинки, подарки и юзернеймы</p>
+    <button type="button" class="btn primary" id="b-nftrecv">Получить NFT</button></div>`;
   return `<div class="list-head"><span>NFT · ${S.nfts.length}</span></div>
   <div class="nfts">${S.nfts.map((n, i) => {
     if (S.hideScam && isScamNft(n)) return '';
