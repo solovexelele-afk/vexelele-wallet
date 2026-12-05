@@ -631,7 +631,7 @@ async function refresh() {
   const raw = encodeURIComponent(S.raw);
   try {
     // 1) баланс TON — сразу на экран
-    try { const a = await get(`/v2/accounts/${raw}`); const nb = Number(a.balance) / 1e9; if (S.loaded && nb > S.balance + 1e-7) chime('in'); S.balance = nb; S.status = a.status; S.loaded = true; S.updated = Date.now(); paint(); } catch (e) {}
+    try { const a = await get(`/v2/accounts/${raw}`); const nb = Number(a.balance) / 1e9; if (S.loaded && nb > S.balance + 1e-7) { chime('in'); notifyIn(nb - S.balance); } S.balance = nb; S.status = a.status; S.loaded = true; S.updated = Date.now(); paint(); } catch (e) {}
     // 2) курсы TON и популярных токенов одним запросом
     if (Date.now() - (S.rateAt || 0) > 60000) {
       try {
@@ -3054,6 +3054,7 @@ V.settings = () => {
       <button class="setting" id="b-lock"><span>Авто-блокировка</span><span class="setting-val">${lockLabel()}${ic('chev', 16)}</span></button>
       ${window.NativeApp ? '' : `<button class="setting" id="b-webbio"><span>Вход по отпечатку / Face ID</span><span class="switch ${bioEnabled() ? 'on' : ''}"></span></button>`}
       <button class="setting" id="b-hidescam"><span>Скрывать скам</span><span class="switch ${S.hideScam ? 'on' : ''}"></span></button>
+      <button class="setting" id="b-notify"><span>Уведомления о входящих</span><span class="switch ${notifyOn() ? 'on' : ''}"></span></button>
       <button class="setting" id="b-sound"><span>Звуки оплаты</span><span class="switch ${soundOn() ? 'on' : ''}"></span></button>
       <button class="setting" id="b-theme"><span>Оформление</span><span class="setting-val">${{ ny: 'Новогоднее', std: 'Тёмное', gray: 'Серое' }[S.theme] || 'Новогоднее'}${ic('chev', 16)}</span></button>
       <button class="setting" id="b-fiat"><span>Валюта</span><span class="setting-val">${FC}${ic('chev', 16)}</span></button>
@@ -3163,6 +3164,16 @@ V.settings = () => {
     });
   };
   $('#b-lang').onclick = () => { try { localStorage.setItem('vxw-lang', lang() === 'en' ? 'ru' : 'en'); } catch (e) {} location.reload(); };
+  $('#b-notify').onclick = async () => {
+    if (notifyOn()) { try { localStorage.setItem('vxw-ntf', '0'); } catch (e) {} }
+    else {
+      let ok = typeof Notification !== 'undefined' && Notification.permission === 'granted';
+      if (!ok && typeof Notification !== 'undefined' && Notification.permission !== 'denied') { try { ok = (await Notification.requestPermission()) === 'granted'; } catch (e) {} }
+      try { localStorage.setItem('vxw-ntf', '1'); } catch (e) {}
+      if (!ok) toast('Системные уведомления выключены в браузере, плашка в приложении останется');
+    }
+    render('settings');
+  };
   $('#b-sound').onclick = () => { try { localStorage.setItem('vxw-snd', soundOn() ? '0' : '1'); } catch (e) {} if (soundOn()) chime('ok'); render('settings'); };
   $('#b-hidescam').onclick = () => { S.hideScam = !S.hideScam; try { localStorage.setItem('vxw-hidescam', S.hideScam ? '1' : '0'); } catch (e) {} lastSig = ''; render('settings'); };
   $('#b-del').onclick = () => render('reset');
@@ -3666,6 +3677,53 @@ V.chndone = r => {
   $('#b-back').onclick = $('#b-ok').onclick = () => render('home');
   chnLoad();
 };
+
+/* ---------- уведомление о входящем: плашка в приложении, системное — если разрешено и окно скрыто ---------- */
+const notifyOn = () => { try { return localStorage.getItem('vxw-ntf') !== '0'; } catch (e) { return true; } };
+function notifyIn(delta) {
+  if (!notifyOn() || !(delta > 0)) return;
+  const text = `Получено +${fmt(delta, 4)} GRAM`;
+  toast(text);
+  try {
+    if (document.hidden && typeof Notification !== 'undefined' && Notification.permission === 'granted')
+      new Notification('Starlify Wallet', { body: text, icon: 'icon-192.png', tag: 'vxw-in' });
+  } catch (e) {}
+}
+
+/* ---------- подтверждение свайпом: «проведи, чтобы отправить» (как в Tonkeeper) ----------
+   Настоящая кнопка остаётся скрытой: ползунок в конце пути нажимает её, дальше всё как раньше (ПИН-код). */
+const SWIPE_VIEWS = new Set(['confirmSend', 'nftConfirm', 'trxconfirm', 'chnconfirm', 'tcTx', 'payInv', 'swap']);
+function swipeify(btn) {
+  if (btn.dataset.sw) return; btn.dataset.sw = '1';
+  const label = (btn.textContent || '').trim();
+  const en = lang() === 'en';
+  const txt = en ? 'Slide to confirm' : 'Проведи, чтобы ' + label.toLowerCase();
+  const tr = document.createElement('div');
+  tr.className = 'swipe'; tr.setAttribute('role', 'button'); tr.tabIndex = 0;
+  tr.innerHTML = `<span class="sw-t">${esc(txt)}</span><span class="sw-k">${ic('send', 22)}</span>`;
+  const knob = tr.querySelector('.sw-k');
+  const host = btn.parentElement.classList.contains('row') ? btn.parentElement : btn;
+  host.parentElement.insertBefore(tr, host);
+  btn.style.display = 'none';
+  const sync = () => tr.classList.toggle('off', btn.disabled);
+  sync(); new MutationObserver(sync).observe(btn, { attributes: true, attributeFilter: ['disabled'] });
+  let x0 = 0, dx = 0, drag = false, max = 0;
+  const set = v => { dx = Math.max(0, Math.min(max, v)); knob.style.transform = `translateX(${dx}px)`; tr.style.setProperty('--p', max ? dx / max : 0); };
+  const done = () => { navigator.vibrate?.(20); tr.classList.add('ok'); btn.click(); setTimeout(() => { tr.classList.remove('ok'); knob.style.transition = ''; set(0); }, 1500); };
+  knob.addEventListener('pointerdown', e => {
+    if (btn.disabled || tr.classList.contains('ok')) return;
+    drag = true; x0 = e.clientX - dx; max = tr.clientWidth - knob.offsetWidth - 8; knob.style.transition = 'none';
+    try { knob.setPointerCapture(e.pointerId); } catch (er) {}
+  });
+  knob.addEventListener('pointermove', e => { if (drag) set(e.clientX - x0); });
+  const end = () => { if (!drag) return; drag = false; knob.style.transition = ''; if (dx >= max * 0.85) { set(max); done(); } else set(0); };
+  knob.addEventListener('pointerup', end); knob.addEventListener('pointercancel', end);
+  tr.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !btn.disabled) { e.preventDefault(); max = tr.clientWidth - knob.offsetWidth - 8; set(max); done(); } });
+}
+new MutationObserver(() => {
+  if (!SWIPE_VIEWS.has(S.view)) return;
+  app.querySelectorAll('#b-go.btn.primary, #b-yes.btn.primary').forEach(b => { if (b.id === 'b-go' && S.view === 'nftSend') return; swipeify(b); });
+}).observe(app, { childList: true, subtree: true });
 
 /* ---------- звуки оплаты (синтез в браузере, файлов нет) ---------- */
 let _ac = null;

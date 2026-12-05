@@ -676,6 +676,10 @@
   .ct-del{border:0;background:transparent;color:var(--muted);font-size:18px;padding:0 10px}
   .ct-add{display:flex;gap:8px;align-items:center}
   .ct-add input{flex:1;min-width:0;border:0;border-radius:12px;background:rgba(255,255,255,.07);color:var(--text);font:inherit;padding:10px 12px}
+.swipe{position:relative;height:56px;border-radius:28px;background:var(--text);color:var(--bg);display:flex;align-items:center;justify-content:center;margin:10px 0;overflow:hidden;user-select:none;-webkit-user-select:none}
+.swipe .sw-t{font-weight:600;font-size:15px;opacity:calc(1 - var(--p,0)*1.2);padding:0 64px;text-align:center}
+.swipe .sw-k{position:absolute;left:4px;top:4px;width:48px;height:48px;border-radius:50%;background:var(--bg);color:var(--text);display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.swipe.off{opacity:.4}.swipe.off .sw-k{cursor:not-allowed}.swipe.ok .sw-t{opacity:0}
 </style>
 </head>
 <body>
