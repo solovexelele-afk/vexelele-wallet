@@ -1436,18 +1436,8 @@ function nftThumb() {
 function nftHtml() {
   if (!S.loaded) return '<div class="empty">Загружаю…</div>';
   if (!S.nfts.length) return `<div class="nft-empty">
-    <svg viewBox="0 0 220 170" width="220" height="170" aria-hidden="true">
-      <rect x="34" y="30" width="96" height="116" rx="18" fill="#1c1c1e" stroke="#3a3a3c" transform="rotate(-12 82 88)"/>
-      <rect x="92" y="30" width="96" height="116" rx="18" fill="#1c1c1e" stroke="#3a3a3c" transform="rotate(12 140 88)"/>
-      <rect x="58" y="18" width="104" height="132" rx="20" fill="#2c2c2e" stroke="#48484a"/>
-      <rect x="68" y="28" width="84" height="84" rx="14" fill="#111113"/>
-      <circle cx="130" cy="52" r="9" fill="#fff"/>
-      <path d="M68 100l26-30 20 22 14-14 24 24v-4v0a14 14 0 0 1-14 14H82a14 14 0 0 1-14-12z" fill="#8e8e93"/>
-      <rect x="70" y="122" width="58" height="7" rx="3.5" fill="#fff"/>
-      <rect x="70" y="135" width="36" height="6" rx="3" fill="#636366"/>
-    </svg>
-    <h3>NFT пока нет</h3><p>Здесь появятся твои картинки, подарки и юзернеймы</p>
-    <button type="button" class="btn primary" id="b-nftrecv">Получить NFT</button></div>`;
+    <h3>Пока пусто</h3><p>Подарки и юзернеймы Telegram появятся здесь, когда придут на этот адрес.</p>
+    <button type="button" class="btn" id="b-nftrecv">Показать адрес</button></div>`;
   return `<div class="list-head"><span>NFT · ${S.nfts.length}</span></div>
   <div class="nfts">${S.nfts.map((n, i) => {
     if (S.hideScam && isScamNft(n)) return '';
