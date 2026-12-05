@@ -2100,7 +2100,7 @@ function spayProject(id) {
     on('#sp-quote', b => spayRun(b, 'quote', { id, dest: val('#sp-dest'), amount: val('#sp-sum') }, q => {
       spayShell('Проверь вывод', `<div class="sum">${spayRow('Адрес', esc(q.dest))}${spayRow('Сумма вывода', esc(q.amount) + ' GRAM')}${spayRow(`Комиссия сервиса ${p.percent}%`, esc(q.fee) + ' GRAM')}${spayRow('Комиссия сети', esc(q.gas) + ' GRAM')}${spayRow('Придёт', `<b>${esc(q.receive)} GRAM</b>`)}</div>
         <button class="btn primary" id="sp-ok">Подтвердить вывод</button>`, withdraw);
-      on('#sp-ok', ok => spayRun(ok, 'withdraw', { id, dest: q.dest, amount: q.amount }, r => { toast('Вывод отправлен'); open(r, 'home'); }));
+      on('#sp-ok', ok => spayRun(ok, 'withdraw', { id, dest: q.dest, amount: q.amount }, r => { toast(r.notice || 'Вывод отправлен'); open(r, 'home'); }));
     }));
   }
   function invoice() {
