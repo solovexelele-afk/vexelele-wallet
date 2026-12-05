@@ -716,6 +716,10 @@
   html[data-theme="light"] .hero .hero-line{justify-content:center;gap:10px}
   html[data-theme="light"] .hero .balance .amt,html[data-theme="light"] .hero .balance .fiat{justify-content:center;text-align:center;width:100%}
   html[data-theme="light"] .mono .actions,html[data-theme="light"] .hero .actions{border-top:0;padding-top:6px}
+  /* v94: старые экраны с «← Назад» + заголовком: круглая кнопка слева, заголовок по центру, как на остальных */
+  .view > .back:has(+ h2){font-size:0;gap:0;width:42px;height:42px;min-height:42px;border-radius:50%;background:var(--card);justify-content:center;color:var(--text)}
+  .view > .back + h2{text-align:center;font-size:20px;margin:-42px 0 14px;min-height:42px;line-height:42px;padding:0 52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .item.pinned .mid b::after{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--muted);margin-left:8px;vertical-align:middle}
 </style>
 </head>
 <body>

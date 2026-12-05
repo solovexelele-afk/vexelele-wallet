@@ -1247,7 +1247,16 @@ function renderHome() {
   if (S.tab === 'tokens') loadMarket();
   if (S.tab === 'tokens') chnLoad();
   if (S.tab === 'tokens' && trxOn() && trxAddr() && !TRXS.ok && !TRXS.loading) { TRXS.loading = true; tronLoad().finally(() => { TRXS.loading = false; if (S.view === 'home' && S.tab === 'tokens' && TRXS.ok) renderHome(); }); }
+  app.querySelectorAll('.item.tap').forEach(el => {
+    const k = el.dataset.asset ? 'asset:' + el.dataset.asset : el.dataset.chn ? 'chn:' + el.dataset.chn : null;
+    if (!k || k.startsWith('asset:mkt:')) return;
+    let t = 0; const stop = () => clearTimeout(t);
+    el.addEventListener('pointerdown', () => { stop(); t = setTimeout(() => { el._lp = 1; if (navigator.vibrate) navigator.vibrate(12); toggleRowPin(k); }, 550); });
+    ['pointerup', 'pointerleave', 'pointercancel', 'pointermove'].forEach(ev => el.addEventListener(ev, stop));
+    el.addEventListener('contextmenu', e => { e.preventDefault(); stop(); toggleRowPin(k); });
+  });
   app.querySelectorAll('.item.tap').forEach(el => el.onclick = () => {
+    if (el._lp) { el._lp = 0; return; }
     if (el.dataset.tron) return render('tron');
     if (el.dataset.chn) return render('chncoin', el.dataset.chn);
     S.draft = null;
@@ -1361,6 +1370,16 @@ function tokenRow({ asset, logo, name, verified, scam, sub, amount, symbol, usdL
     <div class="mid"><b>${esc(name)}${scam ? SCAM_TAG : ''}${verified ? `<span class="ok" title="Проверенный токен">${ic('check', 14)}</span>` : ''}</b><small>${sub}</small></div>
     <div class="right">${hid(fmtAmt(amount))} ${esc(symbol)}<small>${usdLine}</small></div></div>`;
 }
+/* закрепление монет: долгое нажатие на строку (на компьютере правая кнопка) */
+const rowPinKey = h => { const m = /data-(asset|chn)="([^"]*)"/.exec(h); return m && !m[2].startsWith('mkt:') ? m[1] + ':' + m[2] : null; };
+const getRowPins = () => { try { const p = JSON.parse(localStorage.getItem('vxw-pins')); return Array.isArray(p) ? p : []; } catch (e) { return []; } };
+function toggleRowPin(k) {
+  const p = getRowPins(), i = p.indexOf(k);
+  if (i >= 0) p.splice(i, 1); else p.unshift(k);
+  try { localStorage.setItem('vxw-pins', JSON.stringify(p.slice(0, 12))); } catch (e) {}
+  toast(i >= 0 ? 'Откреплено' : 'Закреплено вверху');
+  renderHome();
+}
 function tokensHtml() {
   const rows = [];
   const tonUsd = S.balance * (S.rate.usd || 0);
@@ -1394,6 +1413,12 @@ function tokensHtml() {
     }
   }
   visible.push(...chnRowsHtml(S.hideZero));
+  const pins = getRowPins();
+  if (pins.length) {
+    const rank = h => { const k = rowPinKey(h); return k && pins.includes(k) ? pins.indexOf(k) : 999; };
+    visible.sort((a, b) => rank(a) - rank(b));
+    for (let i = 0; i < visible.length; i++) if (rank(visible[i]) < 999) visible[i] = visible[i].replace('class="item tap', 'class="item tap pinned');
+  }
   return `<div class="list-head"><span>Активы</span><button id="b-zero">${S.hideZero ? 'Показать нулевые' : 'Скрыть нулевые'}</button></div>`
     + (visible.length ? visible.join('') : '<div class="empty">Пока пусто. Нажми «Получить», чтобы пополнить кошелёк</div>')
     + (S.hideZero ? '' : marketHtml());
