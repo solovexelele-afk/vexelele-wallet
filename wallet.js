@@ -2933,6 +2933,7 @@ V.confirmSend = () => {
     $('#b-save2').onclick = () => { const n = $('#cname').value.trim(); if (!n) return; saveContact(d.to, n); render('confirmSend'); };
   };
   estimateFee(d).then(fee => {
+    d.feeVal = fee;
     if (S.view !== 'confirmSend') return;
     $('#fee').textContent = `${fmt(fee, 6)} TON${uah(fee)}`;
     if (d.all) $('#total').textContent = `${fmt(Math.max(0, +d.amount - fee), 6)} TON`;
@@ -3002,6 +3003,11 @@ async function sendNow(secretKey) {
     app.innerHTML = `<div class="view status"><div class="big ${done ? 'ok-state' : ''}">${ic(done ? 'check' : 'clock', 36)}</div>
       <h2>${done ? (d.kind === 'swap' ? 'Обмен отправлен' : 'Отправлено') : 'Перевод отправлен в сеть'}</h2>
       <p class="muted">${done ? (d.doneText ? esc(d.doneText) : `${esc(d.amount)} ${esc(d.symbol)} ушли на ${esc(short(d.shown || d.to))}`) : 'Подтверждение задерживается. Проверь историю через минуту'}</p>
+      ${done && !d.kind ? `<div class="cf-card done-card">
+        <div class="cf-row"><span>Отправитель</span><b>${esc(walletName())}</b></div>
+        <div class="cf-row"><span>Получатель</span><b>${esc(short(d.shown || d.to))}</b></div>
+        ${d.feeVal != null ? `<div class="cf-row"><span>Комиссия</span><b>${fmt(d.feeVal, 6)} TON</b></div>` : ''}
+        <div class="cf-row"><span>Обозреватель</span><b><a href="${S.net === 'testnet' ? 'https://testnet.tonviewer.com/' : 'https://tonviewer.com/'}${esc(d.to)}" target="_blank" rel="noopener">Открыть в Tonviewer</a></b></div></div>` : ''}
       ${done && !d.kind ? '<button class="btn" id="b-share">Поделиться</button>' : ''}
       <button class="btn primary" id="b-home">К кошельку</button></div>`;
     $('#b-home').onclick = () => { render('home'); refresh(); setTimeout(refresh, 12000); };
