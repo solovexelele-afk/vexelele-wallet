@@ -549,6 +549,7 @@
   .spd{display:flex;gap:4px;padding:3px;background:var(--card);border-radius:12px;margin:8px 0 4px}
   .spd button{flex:1;border:0;background:none;color:var(--text2);font:inherit;font-size:14px;padding:9px 0;border-radius:9px;cursor:pointer}
   .spd button.on{background:var(--raised);color:var(--text)}
+  .spd button small{display:block;font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap}
   .cf-bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
   .cf-bar h3{font-size:19px;font-weight:700}
   .cf-bar .round{flex:none}
@@ -704,6 +705,11 @@
   .prof .setting.pcard .pc{background:none;border-radius:0;padding:0;margin:0}
   .prof .setting.pcard .pc b{font-size:15px}
   .prof .setting.pcard .pc small{font-size:13px}
+  /* светлая тема */
+  html[data-theme="light"] body{--bg:#f4f5f7;--deep:#eceef1;--card:#ffffff;--raised:#eceef1;--line:rgba(0,0,0,.08);--line2:rgba(0,0,0,.14);--text:#16181d;--text2:#4a4f58;--muted:#7a808a;--acc:#1f7ae0;--acc-fill:#1f7ae0;--up:#18a05e;--down:#e0364a;color-scheme:light}
+  html[data-theme="light"]{color-scheme:light}
+  html[data-theme="light"] .pill-nav{background:rgba(255,255,255,.92);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+  html[data-theme="light"] .glide{background:rgba(0,0,0,.07)}
 </style>
 </head>
 <body>

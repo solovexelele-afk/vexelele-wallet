@@ -1222,8 +1222,7 @@ function renderHome() {
       <div class="actions">${act('b-send', 'up', 'Отправить')}${act('b-recv', 'down', 'Получить')}${act('b-swap', 'updown', 'Обмен')}${act('b-hist', 'clock', 'История')}</div>
     </div>
     <small class="ago" id="ago">${agoText()}</small>
-    ${main ? `<a class="panel" href="https://t.me/StarlifyShopBot" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 18px">
-      ${STARS_ICON}<span style="flex:1"><b style="display:block">Купить звёзды</b><small class="muted">Откроется бот @StarlifyShopBot</small></span>${ic('chev', 18)}</a>` : ''}
+
     <section class="panel">${main ? '<header><h3>Активы</h3></header>' : ''}<div class="list" id="list"></div></section>
     ${main ? `<section class="panel"><header><h3>Операции</h3><button type="button" data-t="history">Все ›</button></header><div class="list" id="ops">${opsPreview()}</div></section>` : ''}
     ${own.length ? `<button type="button" class="sec" data-t="nft">Коллекции ›</button><div class="coll">${own.map(([n, i]) => `<button type="button" data-own="${i}"><img src="${nftImg(n)}" alt=""><span>${esc(n.metadata?.name || n.dns || 'NFT')}</span></button>`).join('')}</div>` : ''}
@@ -3078,7 +3077,7 @@ V.settings = () => {
       <button class="setting" id="b-hidescam"><span>Скрывать скам</span><span class="switch ${S.hideScam ? 'on' : ''}"></span></button>
       <button class="setting" id="b-notify"><span>Уведомления о входящих</span><span class="switch ${notifyOn() ? 'on' : ''}"></span></button>
       <button class="setting" id="b-sound"><span>Звуки оплаты</span><span class="switch ${soundOn() ? 'on' : ''}"></span></button>
-      <button class="setting" id="b-theme"><span>Оформление</span><span class="setting-val">${{ ny: 'Новогоднее', std: 'Тёмное', gray: 'Серое' }[S.theme] || 'Новогоднее'}${ic('chev', 16)}</span></button>
+      <button class="setting" id="b-theme"><span>Оформление</span><span class="setting-val">${{ ny: 'Новогоднее', std: 'Тёмное', gray: 'Серое', light: 'Светлое' }[S.theme] || 'Новогоднее'}${ic('chev', 16)}</span></button>
       <button class="setting" id="b-fiat"><span>Валюта</span><span class="setting-val">${FC}${ic('chev', 16)}</span></button>
       <button class="setting" id="b-lang"><span>Язык</span><span class="setting-val">${lang() === 'en' ? 'English' : 'Русский'}${ic('chev', 16)}</span></button>
       <button class="setting" id="b-phrase"><span>Показать секретную фразу</span>${ic('chev', 16)}</button>
@@ -3127,8 +3126,7 @@ V.settings = () => {
     card(`<button class="setting pcard" id="pg-wal">${walletAvatar(loadStore(), 34)}<span class="pc"><b>${esc(walletName())}</b><small>${esc(short(S.addr))}</small></span>${ic('chev', 16)}</button>`);
     card(['sec', 'app'].map(k => row('pg-' + k, PAGES[k][1], PAGES[k][0])).join(''));
     card(row('b-spay', 'layers', 'Starlify Pay'));
-    card(`<a class="setting" href="https://t.me/StarlifyShopBot" target="_blank" rel="noopener" id="l-stars"><i class="s-ico">${ic('star', 22)}</i><span>Купить звёзды</span></a>`
-      + `<a class="setting" href="https://starlify.xyz/help.html" target="_blank" rel="noopener" id="l-help"><i class="s-ico">${ic('check', 22)}</i><span>Справка</span></a>`
+    card(`<a class="setting" href="https://starlify.xyz/help.html" target="_blank" rel="noopener" id="l-help"><i class="s-ico">${ic('check', 22)}</i><span>Справка</span></a>`
       + `<a class="setting" href="https://starlify.xyz/contact.html" target="_blank" rel="noopener" id="l-support"><i class="s-ico">${ic('send', 22)}</i><span>Связь и поддержка</span></a>`);
     // цветные плитки значков, как в CryptoBot
     const tiles = { 'pg-sec': '#30A46C', 'pg-app': '#8A8F98', 'b-spay': '#5B6CF0', 'l-stars': '#E9B659', 'l-help': '#2F9FF0', 'l-support': '#9B5CF6', 'b-locknow': '#E8A23A' };
@@ -3206,7 +3204,7 @@ V.settings = () => {
     location.reload();
   };
   $('#b-theme').onclick = () => {
-    S.theme = { ny: 'std', std: 'gray', gray: 'ny' }[S.theme] || 'ny';
+    S.theme = { ny: 'std', std: 'gray', gray: 'light', light: 'ny' }[S.theme] || 'ny';
     document.documentElement.dataset.theme = S.theme;
     setThemeColor();
     try { localStorage.setItem('vxw-theme', S.theme); } catch (e) {}
@@ -3640,6 +3638,16 @@ V.chnsend = () => {
     <div class="err" id="err"></div>
     <button class="btn primary" id="b-next" disabled>Продолжить</button></div>`;
   $('#spd').onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; CSEND.speed = k; $('#spd').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); check(); };
+  /* под кнопками скорости: примерное ожидание и комиссия для каждого варианта (пересчёт от текущей) */
+  const SPD_M = { slow: 70n, mid: 100n, fast: 160n };
+  const SPD_T = { BTC: ['~1 ч', '~30 мин', '~10 мин'], LTC: ['~15 мин', '~5 мин', '~2 мин'], DOGE: ['~10 мин', '~3 мин', '~1 мин'] };
+  function spdLabels(plan) {
+    const cur = SPD_M[CSEND.speed] || 100n, base = BigInt(plan.fee) * 100n / cur, t = SPD_T[id] || (id.startsWith('USDT') || id === 'ETH' || id === 'BNB' ? ['~2 мин', '~1 мин', '~20 сек'] : null);
+    $('#spd').querySelectorAll('button').forEach((b, i) => {
+      const k = ['slow', 'mid', 'fast'][i], f = k === CSEND.speed ? BigInt(plan.fee) : base * SPD_M[k] / 100n;
+      b.innerHTML = `${['Дешевле', 'Обычно', 'Быстрее'][i]}<small>${t ? t[i] + ' · ' : ''}${esc(chnFmt(f, plan.feeId))}</small>`;
+    });
+  }
   const avail = () => { const el = $('#avail'); if (el) el.textContent = CHS.v[id] === undefined ? 'Баланс загружается…' : `Доступно: ${chnFmt(CHS.v[id], id)} ${sym}`; };
   async function check() {
     d.to = $('#to').value.trim(); d.amount = $('#amt').value.trim();
@@ -3655,6 +3663,7 @@ V.chnsend = () => {
       d.plan = plan;
       if (d.max) $('#amt').value = chnFmt(plan.amount, id);
       feel.textContent = `Комиссия сети: ${chnFmt(plan.fee, plan.feeId)} ${chnInfo(plan.feeId)[1]}`;
+      spdLabels(plan);
       next.disabled = false;
     } catch (e) { if (my === seq) { feel.textContent = ''; el.textContent = String(e.message || e).slice(0, 140); } }
   }
@@ -3785,7 +3794,7 @@ addEventListener('error', e => { console.error(e.error || e.message); });
 addEventListener('unhandledrejection', e => { console.error(e.reason); e.preventDefault(); });
 
 /* ---------- start ---------- */
-function setThemeColor() { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = S.theme === 'ny' ? '#121315' : '#141415'; }
+function setThemeColor() { const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = S.theme === 'light' ? '#f4f5f7' : S.theme === 'ny' ? '#121315' : '#141415'; }
 document.documentElement.dataset.theme = S.theme;
 setThemeColor();
 if (!TW || !MN || !window.crypto?.subtle) {
