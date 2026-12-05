@@ -1090,36 +1090,14 @@ V.wallets = async () => {
     </div>
     <button class="btn primary" id="b-newwallet">${ic('plus', 18)}Создать новый кошелёк</button>
     <button class="btn" id="b-impwallet">Добавить по секретной фразе</button>
-    <button class="btn" id="b-watch">Добавить по адресу (только просмотр)</button>
   </div>`;
   $('#b-back').onclick = () => render(S.raw ? 'home' : 'welcome');
   app.querySelectorAll('.wpick').forEach(b => b.onclick = () => { if (b.dataset.id === w.active) render('home'); else switchWallet(b.dataset.id); });
   app.querySelectorAll('.wedit').forEach(b => b.onclick = () => render('rename', b.dataset.id));
   $('#b-newwallet').onclick = async () => { S.adding = true; S.newWords = await MN.generateMnemonic(); render('create'); };
   $('#b-impwallet').onclick = () => { S.adding = true; render('import'); };
-  $('#b-watch').onclick = () => render('watch');
 };
 
-/* кошелёк только для просмотра: адрес без ключей, отправлять с него нельзя */
-V.watch = () => {
-  app.innerHTML = `<div class="view imp">
-    <button class="back" id="b-back">${ic('back', 16)}Назад</button>
-    <h2>Только просмотр</h2>
-    <p class="muted">Вставь адрес TON: покажу баланс, жетоны, NFT и историю. Ключей нет, отправить с него ничего нельзя.</p>
-    <label class="field"><small class="lbl">Адрес</small><input id="wa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="UQ… или EQ…"></label>
-    <div class="err" id="err"></div>
-    <button class="btn primary" id="b-ok">Добавить</button>
-  </div>`;
-  $('#b-back').onclick = () => render('wallets');
-  $('#b-ok').onclick = async () => {
-    const t = $('#wa').value.trim();
-    let raw; try { raw = new TW.utils.Address(t).toString(false).toLowerCase(); } catch (e) { $('#err').textContent = 'Это не похоже на адрес TON'; return; }
-    const w = readWallets();
-    if (w && w.list.some(x => (x.raw || '').toLowerCase() === raw)) { $('#err').textContent = 'Этот адрес уже добавлен'; return; }
-    saveWalletRecord({ kind: 'watch', raw, ver: 'v4R2', name: 'Просмотр ' + friendly(raw, false).slice(0, 4) }, false);
-    resetWalletState(); await openPublic(); S.tab = 'tokens'; render('home'); refresh();
-  };
-};
 V.rename = (id, from) => {
   if (typeof id === 'object' && id) ({ id, from } = id);
   const w = readWallets(); const rec = w?.list.find(x => x.id === id); if (!rec) return render('wallets');
