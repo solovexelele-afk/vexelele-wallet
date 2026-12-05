@@ -1648,7 +1648,7 @@ const TC_DEVICE = { platform: 'browser', appName: 'starlify', appVersion: '1.0.0
 async function tcConnect(parsed, secretKey) {
   const kp = NACL.box.keyPair();
   const sess = { clientId: parsed.clientId, pub: hexOf(kp.publicKey), sec: hexOf(kp.secretKey), bridge: parsed.bridge, host: parsed.host, at: Date.now() };
-  const items = [{ name: 'ton_addr', address: S.addrObj.toString(false), network: '-239', publicKey: hexOf(S.pub), walletStateInit: await walletStateInitB64() }];
+  const items = [{ name: 'ton_addr', address: S.addrObj.toString(false), network: S.net === 'testnet' ? '-3' : '-239', publicKey: hexOf(S.pub), walletStateInit: await walletStateInitB64() }];
   if (parsed.proof) items.push({ name: 'ton_proof', proof: await tonProof(parsed.host, parsed.proof.payload, secretKey) });
   await tcPost(sess, { event: 'connect', id: Date.now(), payload: { items, device: TC_DEVICE } });
   const list = tcSessions().filter(x => x.clientId !== sess.clientId); list.push(sess); tcSave(list);
@@ -1684,7 +1684,7 @@ async function tcIncoming({ from, message }) {
   if (req.method !== 'sendTransaction') { reply({ error: { code: 400, message: 'Method not supported' } }); return; }
   let tx; try { tx = JSON.parse(req.params[0]); } catch (e) { reply({ error: { code: 1, message: 'Bad request' } }); return; }
   const bad = m => { reply({ error: { code: 1, message: m } }); toast('Сайт прислал некорректный запрос'); };
-  if (tx.network && String(tx.network) !== '-239') return bad('Wrong network');
+  if (tx.network && String(tx.network) !== (S.net === 'testnet' ? '-3' : '-239')) return bad('Wrong network');
   if (tx.from) { try { if (new TW.utils.Address(tx.from).toString(false).toLowerCase() !== S.raw) return bad('Wrong wallet'); } catch (e) { return bad('Bad from'); } }
   if (!Array.isArray(tx.messages) || !tx.messages.length || tx.messages.length > 4) return bad('Bad messages');
   if (tx.valid_until && tx.valid_until * (tx.valid_until > 1e12 ? 0.001 : 1) < Date.now() / 1000) return bad('Request expired');
