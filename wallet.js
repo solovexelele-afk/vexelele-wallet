@@ -257,6 +257,7 @@ const IC = {
   copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
   back: '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   chev: '<path d="m9 18 6-6-6-6"/>',
+  arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
@@ -3697,10 +3698,10 @@ function swipeify(btn) {
   if (btn.dataset.sw) return; btn.dataset.sw = '1';
   const label = (btn.textContent || '').trim();
   const en = lang() === 'en';
-  const txt = en ? 'Slide to confirm' : 'Проведи, чтобы ' + label.toLowerCase();
+  const txt = en ? 'Confirm' : 'Подтвердить', sub = en ? 'Swipe right' : 'Свайп вправо';
   const tr = document.createElement('div');
   tr.className = 'swipe'; tr.setAttribute('role', 'button'); tr.tabIndex = 0;
-  tr.innerHTML = `<span class="sw-t">${esc(txt)}</span><span class="sw-k">${ic('send', 22)}</span>`;
+  tr.innerHTML = `<span class="sw-t"><b>${esc(txt)}</b><small>${esc(sub)}</small></span><span class="sw-k">${ic('arrow', 24)}</span>`;
   const knob = tr.querySelector('.sw-k');
   const host = btn.parentElement.classList.contains('row') ? btn.parentElement : btn;
   host.parentElement.insertBefore(tr, host);
@@ -3712,13 +3713,13 @@ function swipeify(btn) {
   const done = () => { navigator.vibrate?.(20); tr.classList.add('ok'); btn.click(); setTimeout(() => { tr.classList.remove('ok'); knob.style.transition = ''; set(0); }, 1500); };
   knob.addEventListener('pointerdown', e => {
     if (btn.disabled || tr.classList.contains('ok')) return;
-    drag = true; x0 = e.clientX - dx; max = tr.clientWidth - knob.offsetWidth - 8; knob.style.transition = 'none';
+    drag = true; x0 = e.clientX - dx; max = tr.clientWidth - knob.offsetWidth; knob.style.transition = 'none';
     try { knob.setPointerCapture(e.pointerId); } catch (er) {}
   });
   knob.addEventListener('pointermove', e => { if (drag) set(e.clientX - x0); });
   const end = () => { if (!drag) return; drag = false; knob.style.transition = ''; if (dx >= max * 0.85) { set(max); done(); } else set(0); };
   knob.addEventListener('pointerup', end); knob.addEventListener('pointercancel', end);
-  tr.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !btn.disabled) { e.preventDefault(); max = tr.clientWidth - knob.offsetWidth - 8; set(max); done(); } });
+  tr.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !btn.disabled) { e.preventDefault(); max = tr.clientWidth - knob.offsetWidth; set(max); done(); } });
 }
 new MutationObserver(() => {
   if (!SWIPE_VIEWS.has(S.view)) return;
