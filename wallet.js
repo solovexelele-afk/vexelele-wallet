@@ -532,9 +532,13 @@ async function openWallet(words, ver) {
 async function openPublic() {
   const st = loadStore();
   S.ver = st.ver || 'v4R2';
-  S.pub = TW.utils.hexToBytes(st.pub);
-  S.wallet = makeWallet(S.ver, S.pub);
-  S.addrObj = await S.wallet.getAddress();
+  S.watch = st.kind === 'watch';
+  if (S.watch) { S.pub = null; S.wallet = null; S.addrObj = new TW.utils.Address(st.raw); }
+  else {
+    S.pub = TW.utils.hexToBytes(st.pub);
+    S.wallet = makeWallet(S.ver, S.pub);
+    S.addrObj = await S.wallet.getAddress();
+  }
   S.tonName = '';
   setAddr();
   loadCache();          // последние данные — на экран сразу, свежие подтянутся следом
@@ -775,7 +779,9 @@ let navTimer = 0, goingBack = false;
 const hist = [];
 const NOBACK = new Set(['trxdone', 'chndone', 'welcome']);
 const NOHIST = new Set(['trxdone', 'chndone']);
+const WATCH_BLOCK = new Set(['send', 'confirmSend', 'swap', 'nftSend', 'nftConfirm', 'nftPick', 'tcList', 'tcLink', 'tcScan', 'tcConnect', 'tcTx', 'payInv', 'spay', 'tron', 'trxsend', 'trxconfirm', 'chnsend', 'chnconfirm', 'chncoin', 'chnpick', 'chnrcv', 'trxrcv', 'rcvnet', 'phrase', 'changepin']);
 function render(view, arg) {
+  if (S.watch && WATCH_BLOCK.has(view)) { toast('Это кошелёк только для просмотра: ключей здесь нет'); if (S.view === 'home') return; view = 'home'; arg = undefined; }
   const prev = S.view, prevArg = S.viewArg;
   if (view === 'home') hist.length = 0;
   else if (prev && prev !== view && !goingBack && !NOHIST.has(prev)) { hist.push([prev, prevArg]); if (hist.length > 30) hist.shift(); }
@@ -922,6 +928,8 @@ V.import = () => {
 V.setpass = arg => {
   const words = Array.isArray(arg) ? arg : arg.words, ver = Array.isArray(arg) ? 'v5R1' : arg.ver;
   const existing = readWallets();
+  const pinRec = existing && existing.list.find(x => x.kind === 'pin');
+  if (pinRec && loadStore()?.kind === 'watch') { existing.active = pinRec.id; writeWallets(existing); }
   if (existing && !arg.migrate && loadStore()?.kind === 'pin') {
     return pinPad({
       title: 'Введи ПИН-код', sub: 'Новый кошелёк будет защищён тем же ПИН-кодом', throttle: true,
@@ -1081,12 +1089,35 @@ V.wallets = async () => {
     </div>
     <button class="btn primary" id="b-newwallet">${ic('plus', 18)}Создать новый кошелёк</button>
     <button class="btn" id="b-impwallet">Добавить по секретной фразе</button>
+    <button class="btn" id="b-watch">Добавить по адресу (только просмотр)</button>
   </div>`;
   $('#b-back').onclick = () => render(S.raw ? 'home' : 'welcome');
   app.querySelectorAll('.wpick').forEach(b => b.onclick = () => { if (b.dataset.id === w.active) render('home'); else switchWallet(b.dataset.id); });
   app.querySelectorAll('.wedit').forEach(b => b.onclick = () => render('rename', b.dataset.id));
   $('#b-newwallet').onclick = async () => { S.adding = true; S.newWords = await MN.generateMnemonic(); render('create'); };
   $('#b-impwallet').onclick = () => { S.adding = true; render('import'); };
+  $('#b-watch').onclick = () => render('watch');
+};
+
+/* кошелёк только для просмотра: адрес без ключей, отправлять с него нельзя */
+V.watch = () => {
+  app.innerHTML = `<div class="view imp">
+    <button class="back" id="b-back">${ic('back', 16)}Назад</button>
+    <h2>Только просмотр</h2>
+    <p class="muted">Вставь адрес TON: покажу баланс, жетоны, NFT и историю. Ключей нет, отправить с него ничего нельзя.</p>
+    <label class="field"><small class="lbl">Адрес</small><input id="wa" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="UQ… или EQ…"></label>
+    <div class="err" id="err"></div>
+    <button class="btn primary" id="b-ok">Добавить</button>
+  </div>`;
+  $('#b-back').onclick = () => render('wallets');
+  $('#b-ok').onclick = async () => {
+    const t = $('#wa').value.trim();
+    let raw; try { raw = new TW.utils.Address(t).toString(false).toLowerCase(); } catch (e) { $('#err').textContent = 'Это не похоже на адрес TON'; return; }
+    const w = readWallets();
+    if (w && w.list.some(x => (x.raw || '').toLowerCase() === raw)) { $('#err').textContent = 'Этот адрес уже добавлен'; return; }
+    saveWalletRecord({ kind: 'watch', raw, ver: 'v4R2', name: 'Просмотр ' + friendly(raw, false).slice(0, 4) }, false);
+    resetWalletState(); await openPublic(); S.tab = 'tokens'; render('home'); refresh();
+  };
 };
 V.rename = (id, from) => {
   if (typeof id === 'object' && id) ({ id, from } = id);
@@ -3683,7 +3714,7 @@ const tcBoot = tcFromUrl();            // запрос подключения и
 if (tcBoot) S.tcPending = tcBoot;
 S.payId = payIdFrom(location.search);   // ссылка на счёт Starlify Pay
 if (!st0) render('welcome');           // нет кошелька: создаст, потом покажет подключение
-else if (st0.kind === 'pin' && st0.pub) openPublic().then(() => {
+else if ((st0.kind === 'pin' && st0.pub) || st0.kind === 'watch') openPublic().then(() => {
   // ярлыки приложения: ?action=send / ?action=receive
   const act = new URLSearchParams(location.search).get('action');
   history.replaceState(null, '', location.pathname);
