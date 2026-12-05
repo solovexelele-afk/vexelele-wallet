@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="Starlify">
 <title>Starlify Wallet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
   *{-webkit-tap-highlight-color:transparent}
   /* Starlify Wallet. Graphite neutrals, one TON-blue accent, off-white primary action.
@@ -24,7 +24,7 @@
     --line:rgba(237,237,237,.08); --line2:rgba(237,237,237,.14);
     --text:#ededed; --text2:#a1a1a6; --muted:#85858b;
     --acc:#2f9ff0; --up:#4cc38a; --down:#e5484d; --warn:#d9a441;
-    --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+    --sans:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;
     --mono:'JetBrains Mono',ui-monospace,'SFMono-Regular',monospace;
     --ease:cubic-bezier(.22,1,.36,1);
     color-scheme:dark;
@@ -328,7 +328,7 @@
 
   /* ===== Starlify: один слой поверх базы ===== */
   html body{--bg:#0d0e11;--deep:#0d0e11;--card:#17191d;--raised:#24272d;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.1);--text:#f5f5f7;--text2:#a1a4ac;--muted:#82868f;--acc:#4aa8f0;--acc-fill:#2f8fd8;--up:#3ecf86;--down:#ff5a64;
-    --sans:-apple-system,BlinkMacSystemFont,'SF Pro Display','Inter',system-ui,sans-serif;font-family:var(--sans);background:var(--bg);letter-spacing:-.01em;zoom:.84}
+    --sans:'Montserrat',system-ui,-apple-system,'Segoe UI',sans-serif;font-family:var(--sans);background:var(--bg);letter-spacing:-.01em;zoom:.84}
   *{-webkit-tap-highlight-color:transparent}
   html{overscroll-behavior:none}
   ::-webkit-scrollbar{display:none}
@@ -544,6 +544,11 @@
   .cf-card b{font-size:16px;font-weight:600;overflow-wrap:anywhere}
   .cf-row b{text-align:right;min-width:0}
   .cf-card b small{display:block;color:var(--muted);font-size:13px;font-weight:500}
+  .cf-bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .cf-bar h3{font-size:19px;font-weight:700}
+  .cf-bar .round{flex:none}
+  .cf-head h2.sub{color:var(--muted);font-size:17px;font-weight:600}
+  .cf-save{align-self:center;background:none;border:0;color:#3d8ef6;font:600 14px var(--sans);padding:8px 12px;cursor:pointer}
   .cf-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding-top:8px}
   html body .cf-foot .btn.ghost{background:none;border:0;color:var(--muted)}
   html body .panel .list-head > span.head-tools{display:flex;align-items:center;gap:18px;font-size:14px}

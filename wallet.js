@@ -2921,8 +2921,8 @@ V.confirmSend = () => {
   const cur = assets().find(x => x.id === d.asset) || { id: d.asset, symbol: d.symbol };
   const usd = priceUsd(cur) * +d.amount;
   app.innerHTML = `<div class="view cf">
-    <button class="round" id="b-back" aria-label="Назад">${ic('back', 20)}</button>
-    <div class="cf-head"><div class="cf-logo">${assetLogo(cur)}</div><p>Подтвердить действие</p><h2>Отправка ${esc(d.symbol)}</h2></div>
+    <div class="cf-bar"><button class="round" id="b-back" aria-label="Назад">${ic('back', 20)}</button><h3>Отправить</h3><button class="round" id="b-close" aria-label="Закрыть">${ic('x', 20)}</button></div>
+    <div class="cf-head"><div class="cf-logo">${assetLogo(cur)}</div><h2 class="sub">Отправка ${esc(d.symbol)}</h2></div>
     ${d.scamTo ? '<div class="note scam-note"><b>Осторожно: адрес помечен как мошеннический.</b> Отправляй, только если точно знаешь получателя — вернуть перевод будет нельзя.</div>' : ''}
     <div class="cf-card">
       <div class="cf-row"><span>Кошелёк</span><b>${esc(walletName())}</b></div>
@@ -2938,11 +2938,12 @@ V.confirmSend = () => {
     <label class="drain-ok"><input type="checkbox" id="drain-ok"> <span>Да, отправить всё</span></label>` : ''}
     <div class="err" id="err"></div>
     <div class="cf-foot">
-      ${contactName(d.to) ? '' : '<button class="btn ghost" id="b-save">☆ Сохранить получателя</button>'}
+      ${contactName(d.to) ? '' : '<button class="cf-save" id="b-save">Сохранить получателя</button>'}
       <button class="btn primary" id="b-go" ${d.drain || d.similar ? 'disabled' : ''}>Отправить</button>
     </div>
   </div>`;
   $('#b-back').onclick = () => render('send');
+  $('#b-close').onclick = () => render('home');
   let noFunds = false;
   const boxes = ['#drain-ok', '#sim-ok'].map(q => $(q)).filter(Boolean);
   const gate = () => { $('#b-go').disabled = noFunds || boxes.some(b => !b.checked); };
