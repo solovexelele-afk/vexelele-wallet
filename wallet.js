@@ -368,22 +368,36 @@ function afterOpen() {
 }
 
 /* ---------- crypto ---------- */
-async function deriveKey(pass, salt) {
+/* v1 — 310 тыс. кругов, v2 — 1,2 млн: 6-значный ПИН при краже хранилища перебирать в ~4 раза дороже.
+   Старые записи тихо переводятся на v2 при первом успешном входе. */
+const KDF_IT = { 1: 310000, 2: 1200000 };
+async function deriveKey(pass, salt, v = 2) {
   const base = await crypto.subtle.importKey('raw', te.encode(pass), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' },
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: KDF_IT[v] || KDF_IT[1], hash: 'SHA-256' },
     base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
 async function encryptWords(words, pass) {
   const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const key = await deriveKey(pass, salt);
+  const key = await deriveKey(pass, salt, 2);
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(words.join(' '))));
-  return { v: 1, salt: b64(salt), iv: b64(iv), ct: b64(ct) };
+  return { v: 2, salt: b64(salt), iv: b64(iv), ct: b64(ct) };
+}
+async function upgradeKdf(id, pass, words) {
+  try {
+    const enc = await encryptWords(words, pass);
+    if ((await decryptWords(pass, enc)).join(' ') !== words.join(' ')) return;
+    const w = readWallets(), rec = w && w.list.find(x => x.id === id);
+    if (!rec || (rec.v || 1) >= 2) return;
+    Object.assign(rec, { v: enc.v, salt: enc.salt, iv: enc.iv, ct: enc.ct });
+    writeWallets(w);
+  } catch (e) {}
 }
 async function decryptWords(pass, s = loadStore()) {
   if (!s) throw new Error('no wallet');
-  const key = await deriveKey(pass, unb64(s.salt));
+  const key = await deriveKey(pass, unb64(s.salt), s.v || 1);
   const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(s.iv) }, key, unb64(s.ct));
   const wds = td.decode(pt).split(' ');
+  if ((s.v || 1) < 2 && s.id) upgradeKdf(s.id, pass, wds.slice());
   trxRemember(s.pub, wds);
   return wds;
 }
@@ -3598,8 +3612,11 @@ V.chnsend = () => {
     <p class="muted" style="margin:0 0 10px">${esc(info[2])}</p>
     <div class="box"><div class="box-main"><small>Адрес получателя</small><input id="to" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Адрес ${esc(sym)}" value="${esc(d.to)}"></div><button type="button" class="pill" id="b-paste">Вставить</button></div>
     <div class="box amount"><div class="box-main"><small>Сумма</small><input id="amt" inputmode="decimal" placeholder="0" value="${esc(d.amount)}"></div><button type="button" class="pill" id="b-max">Макс</button></div>
-    <p class="muted" id="avail"></p><p class="muted" id="feeline"></p><div class="err" id="err"></div>
+    <p class="muted" id="avail"></p><p class="muted" id="feeline"></p>
+    <div class="spd" id="spd">${[['slow', 'Дешевле'], ['mid', 'Обычно'], ['fast', 'Быстрее']].map(([k, t]) => `<button type="button" data-k="${k}" class="${CSEND.speed === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+    <div class="err" id="err"></div>
     <button class="btn primary" id="b-next" disabled>Продолжить</button></div>`;
+  $('#spd').onclick = e => { const k = e.target.dataset && e.target.dataset.k; if (!k) return; CSEND.speed = k; $('#spd').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); check(); };
   const avail = () => { const el = $('#avail'); if (el) el.textContent = CHS.v[id] === undefined ? 'Баланс загружается…' : `Доступно: ${chnFmt(CHS.v[id], id)} ${sym}`; };
   async function check() {
     d.to = $('#to').value.trim(); d.amount = $('#amt').value.trim();

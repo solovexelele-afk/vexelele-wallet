@@ -83,8 +83,13 @@
     }
     return (await getJson(UTXO[id].base + '/api/address/' + addr + '/utxo')).map(x => ({ txid: x.txid, vout: x.vout, value: BigInt(x.value) }));
   }
-  async function feeRate(id) {
-    if (id === 'DOGE') return 1500n;                       // сатоши на байт (≈0,015 DOGE за КБ, с запасом над минимумом сети)
+  /* скорость: эконом / обычно / быстро — множитель к рекомендованной комиссии сети */
+  const SPEED = { slow: 70n, mid: 100n, fast: 160n };
+  const mulSpeed = x => { const r = x * SPEED[SPD.speed || 'mid'] / 100n; return r < 1n ? 1n : r; };
+  const SPD = { speed: 'mid' };
+  async function feeRate(id) { return mulSpeed(await feeRate0(id)); }
+  async function feeRate0(id) {
+    if (id === 'DOGE') return 1500n;                      // сатоши на байт (≈0,015 DOGE за КБ, с запасом над минимумом сети)
     try { const f = await getJson(UTXO[id].base + '/api/v1/fees/recommended'); const v = Math.ceil(f.halfHourFee || f.fastestFee || 0); if (v >= 1) return BigInt(Math.min(v, 500)); } catch (e) { /* ниже запасной вариант */ }
     return id === 'BTC' ? 12n : 5n;
   }
@@ -166,7 +171,7 @@
   async function planEvm(id, addrs, to, amount) {
     const c = COIN[id], cfg = EVMCFG[c.n], me = addrs.EVM, tok = !!c.token;
     const [nonceH, gpH] = await Promise.all([rpc(cfg.url, 'eth_getTransactionCount', [me, 'pending']), rpc(cfg.url, 'eth_gasPrice', [])]);
-    let gp = BigInt(gpH); gp = c.n === 'ETH' ? gp * 13n / 10n : gp * 11n / 10n; if (c.n === 'BSC' && gp < 1000000000n) gp = 1000000000n;
+    let gp = BigInt(gpH); gp = c.n === 'ETH' ? gp * 13n / 10n : gp * 11n / 10n; if (c.n === 'BSC' && gp < 1000000000n) gp = 1000000000n; gp = mulSpeed(gp);
     const nbal = BigInt(await rpc(cfg.url, 'eth_getBalance', [me, 'latest']));
     let tbal = 0n; if (tok) tbal = BigInt(await rpc(cfg.url, 'eth_call', [{ to: cfg.token, data: '0x70a08231' + '0'.repeat(24) + me.slice(2).toLowerCase() }, 'latest']));
     const bal = tok ? tbal : nbal;
@@ -346,5 +351,5 @@
     if (id === 'SOL') return solHist(addr);
     return Promise.resolve(null);
   };
-  window.CSEND = { can, prepare, send, validAddress, history, _t: { rlp, rlpInt, der, outScript, bech32Decode, signUtxo, signEvm, signSol, planUtxo, onCurve, findAta, buildSplMsg, planSpl } };
+  window.CSEND = { get speed() { return SPD.speed; }, set speed(v) { if (SPEED[v]) SPD.speed = v; }, can, prepare, send, validAddress, history, _t: { rlp, rlpInt, der, outScript, bech32Decode, signUtxo, signEvm, signSol, planUtxo, onCurve, findAta, buildSplMsg, planSpl } };
 })();
