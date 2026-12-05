@@ -3698,10 +3698,11 @@ function swipeify(btn) {
   if (btn.dataset.sw) return; btn.dataset.sw = '1';
   const label = (btn.textContent || '').trim();
   const en = lang() === 'en';
-  const txt = en ? 'Confirm' : 'Подтвердить', sub = en ? 'Swipe right' : 'Свайп вправо';
+  const txt = en ? 'Slide to confirm' : 'Проведи, чтобы ' + label.toLowerCase(), okTxt = en ? 'Confirming…' : 'Подтверждаю…';
   const tr = document.createElement('div');
   tr.className = 'swipe'; tr.setAttribute('role', 'button'); tr.tabIndex = 0;
-  tr.innerHTML = `<span class="sw-t"><b>${esc(txt)}</b><small>${esc(sub)}</small></span><span class="sw-k">${ic('arrow', 24)}</span>`;
+  tr.innerHTML = `<span class="sw-f"></span><span class="sw-t">${esc(txt)}</span><span class="sw-k">${ic('arrow', 22)}</span>`;
+  const tt = tr.querySelector('.sw-t');
   const knob = tr.querySelector('.sw-k');
   const host = btn.parentElement.classList.contains('row') ? btn.parentElement : btn;
   host.parentElement.insertBefore(tr, host);
@@ -3710,16 +3711,16 @@ function swipeify(btn) {
   sync(); new MutationObserver(sync).observe(btn, { attributes: true, attributeFilter: ['disabled'] });
   let x0 = 0, dx = 0, drag = false, max = 0;
   const set = v => { dx = Math.max(0, Math.min(max, v)); knob.style.transform = `translateX(${dx}px)`; tr.style.setProperty('--p', max ? dx / max : 0); };
-  const done = () => { navigator.vibrate?.(20); tr.classList.add('ok'); btn.click(); setTimeout(() => { tr.classList.remove('ok'); knob.style.transition = ''; set(0); }, 1500); };
+  const done = () => { navigator.vibrate?.(20); tr.classList.add('ok'); tt.textContent = okTxt; btn.click(); setTimeout(() => { tr.classList.remove('ok'); tt.textContent = txt; knob.style.transition = ''; set(0); }, 1500); };
   knob.addEventListener('pointerdown', e => {
     if (btn.disabled || tr.classList.contains('ok')) return;
-    drag = true; x0 = e.clientX - dx; max = tr.clientWidth - knob.offsetWidth; knob.style.transition = 'none';
+    drag = true; x0 = e.clientX - dx; max = tr.clientWidth - knob.offsetWidth - 10; knob.style.transition = 'none';
     try { knob.setPointerCapture(e.pointerId); } catch (er) {}
   });
   knob.addEventListener('pointermove', e => { if (drag) set(e.clientX - x0); });
   const end = () => { if (!drag) return; drag = false; knob.style.transition = ''; if (dx >= max * 0.85) { set(max); done(); } else set(0); };
   knob.addEventListener('pointerup', end); knob.addEventListener('pointercancel', end);
-  tr.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !btn.disabled) { e.preventDefault(); max = tr.clientWidth - knob.offsetWidth; set(max); done(); } });
+  tr.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !btn.disabled) { e.preventDefault(); max = tr.clientWidth - knob.offsetWidth - 10; set(max); done(); } });
 }
 new MutationObserver(() => {
   if (!SWIPE_VIEWS.has(S.view)) return;

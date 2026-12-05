@@ -676,12 +676,12 @@
   .ct-del{border:0;background:transparent;color:var(--muted);font-size:18px;padding:0 10px}
   .ct-add{display:flex;gap:8px;align-items:center}
   .ct-add input{flex:1;min-width:0;border:0;border-radius:12px;background:rgba(255,255,255,.07);color:var(--text);font:inherit;padding:10px 12px}
-.swipe{position:relative;height:58px;border-radius:20px;background:var(--card);display:flex;align-items:center;justify-content:center;margin:10px 0 6px;overflow:hidden;user-select:none;-webkit-user-select:none}
-.swipe .sw-t{display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15;opacity:calc(1 - var(--p,0)*1.3);padding-left:56px;pointer-events:none}
-.swipe .sw-t b{font-weight:600;font-size:16px;color:#3d8ef6}
-.swipe .sw-t small{font-size:12px;color:#3d8ef6;opacity:.75}
-.swipe .sw-k{position:absolute;left:0;top:0;width:68px;height:100%;border-radius:20px;background:#3d8ef6;color:#fff;display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
-.swipe.off{opacity:.4}.swipe.off .sw-k{cursor:not-allowed}.swipe.ok .sw-t{opacity:0}
+.swipe{position:sticky;bottom:calc(14px + env(safe-area-inset-bottom));margin:auto 0 0;height:60px;border-radius:30px;background:var(--card);border:1px solid rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;overflow:hidden;user-select:none;-webkit-user-select:none}
+.swipe .sw-f{position:absolute;left:0;top:0;height:100%;width:calc(var(--p,0)*(100% - 60px) + 60px);border-radius:30px;background:linear-gradient(90deg,rgba(61,142,246,.0),rgba(61,142,246,.35));opacity:var(--p,0);pointer-events:none}
+.swipe .sw-t{position:relative;font-weight:600;font-size:15px;letter-spacing:.01em;color:var(--text2);opacity:calc(1 - var(--p,0)*1.4);padding-left:52px;pointer-events:none}
+.swipe .sw-k{position:absolute;left:5px;top:5px;width:50px;height:50px;border-radius:50%;background:var(--text);color:var(--bg);display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.swipe.off{opacity:.4}.swipe.off .sw-k{cursor:not-allowed}
+.swipe.ok .sw-t{opacity:1;padding:0 0 0 52px;color:var(--text)}
 </style>
 </head>
 <body>
