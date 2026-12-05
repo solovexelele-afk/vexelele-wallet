@@ -1242,6 +1242,7 @@ function renderHome() {
   app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { S.tab = b.dataset.t; renderHome(); scrollTo(0, 0); });
   mountDock(S.tab);
   if (S.tab === 'market') S.tab = 'tokens';
+  document.documentElement.dataset.tab = S.tab;
   $('#list').innerHTML = S.tab === 'tokens' ? tokensHtml() : S.tab === 'nft' ? nftHtml() : historyHtml();
   if (again) scrollTo(0, y);
   if (S.tab === 'tokens') loadMarket();
