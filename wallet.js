@@ -575,6 +575,26 @@ async function loadTonName() {
 /* ---------- блокировка адреса администратором (бот Starlify) ----------
    Если бот недоступен, кошелёк работает как обычно. Деньги заблокированного адреса остаются его владельцу. */
 const BOT_API = 'https://starlify-bot.onrender.com';
+/* пуш о входящих при закрытом приложении: подписка браузера хранится на сервере бота вместе с адресом (ключей там нет) */
+const b64u = k => Uint8Array.from(atob(k.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function pushSync(on) {
+  try {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || typeof Notification === 'undefined' || !S.raw || S.net !== 'mainnet') return;
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!on) {
+      if (sub) { fetch(`${BOT_API}/api/push/unsub`, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(() => {}); await sub.unsubscribe(); }
+      return;
+    }
+    if (Notification.permission !== 'granted') return;
+    if (!sub) {
+      const key = (await (await fetch(`${BOT_API}/api/push/key`)).json()).key;
+      if (!key) return;
+      sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(key) });
+    }
+    await fetch(`${BOT_API}/api/push/sub`, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ a: S.raw, sub: sub.toJSON() }) });
+  } catch (e) {}
+}
 async function checkBan() {
   try {
     const src = TG_INIT ? 'tg' : (matchMedia('(display-mode: standalone)').matches ? 'app' : 'web');
@@ -583,7 +603,9 @@ async function checkBan() {
       body: JSON.stringify({ a: S.raw, net: S.net, ver: S.ver, src, dev: DEVICE, bal: S.balance || 0, init: TG_INIT })
     });
     if (!r.ok) return false;
-    return !!(await r.json()).banned;
+    const banned = !!(await r.json()).banned;
+    if (!banned && notifyOn()) pushSync(true);
+    return banned;
   } catch (e) { return false; }
 }
 function viewBanned() {
@@ -3172,6 +3194,7 @@ V.settings = () => {
       try { localStorage.setItem('vxw-ntf', '1'); } catch (e) {}
       if (!ok) toast('Системные уведомления выключены в браузере, плашка в приложении останется');
     }
+    pushSync(notifyOn());
     render('settings');
   };
   $('#b-sound').onclick = () => { try { localStorage.setItem('vxw-snd', soundOn() ? '0' : '1'); } catch (e) {} if (soundOn()) chime('ok'); render('settings'); };

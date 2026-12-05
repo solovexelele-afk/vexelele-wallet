@@ -2,7 +2,7 @@
    Нужен, чтобы кошелёк ставился как приложение и открывался без интернета.
    Файлы приложения: сначала сеть (чтобы обновления приходили сразу), при её отсутствии — кэш.
    Запросы к TonAPI/CoinGecko не кэшируются никогда. */
-const CACHE = 'vxw-v84';
+const CACHE = 'vxw-v85';
 const APP = ['./', 'index.html', 'wallet.js', 'trx.js', 'chains.js', 'csend.js', 'manifest.json', 'icon-192.png', 'icon-512.png', 'emblem-96.png'];
 const LIBS = [
   'https://cdn.jsdelivr.net/npm/tonweb@0.0.66/dist/tonweb.js',
@@ -37,4 +37,16 @@ self.addEventListener('fetch', e => {
       return r;
     }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html')))
   );
+});
+
+/* пуш о входящем (приходит с сервера бота, когда кошелёк закрыт) */
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) {}
+  e.waitUntil(self.registration.showNotification(d.title || 'Starlify Wallet', {
+    body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'vxw-in', data: { url: d.url || './' }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(l => l.length ? l[0].focus() : self.clients.openWindow('./')));
 });
