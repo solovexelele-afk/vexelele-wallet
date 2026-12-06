@@ -687,11 +687,6 @@ async function refresh() {
         paint();
       } catch (e) {}
     }
-    // 2б) логотипы популярных токенов — один раз, потом из памяти
-    for (const t of POPULAR) {
-      if (t.logo || S.popImg[t.id]) continue;
-      try { const m = await get(`/v2/jettons/${t.friendly}`); const u = m.preview || m.metadata?.image; if (/^https:\/\//.test(u || '')) { S.popImg[t.id] = u; try { localStorage.setItem('vxw-popimg', JSON.stringify(S.popImg)); } catch (e) {} } } catch (e) {}
-    }
     // 3) токены
     try {
       const j = await get(`/v2/accounts/${raw}/jettons?currencies=usd`);
@@ -707,15 +702,21 @@ async function refresh() {
       const older = S.events.filter(e => !ids.has(e.event_id) && fresh.length && e.lt < fresh[fresh.length - 1].lt);
       S.events = fresh.concat(older);
       if (S.evMore == null) S.evMore = fresh.length >= 40;
-      if (S.tab === 'history') paint();
-    } catch (e) {}
+      paint();
+    } catch (e) { S.evFail = true; }
     // 5) NFT
     try {
       const n = await get(`/v2/accounts/${raw}/nfts?limit=60&indirect_ownership=false`);
-      S.nfts = n.nft_items || [];
-    } catch (e) {}
+      S.nfts = n.nft_items || []; S.nftFail = false; paint();
+    } catch (e) { S.nftFail = true; }
     S.loaded = true; S.updated = Date.now();
     saveCache(); paint();
+    // 6) логотипы популярных токенов — один раз, потом из памяти
+    for (const t of POPULAR) {
+      if (t.logo || S.popImg[t.id]) continue;
+      try { const m = await get(`/v2/jettons/${t.friendly}`); const u = m.preview || m.metadata?.image; if (/^https:\/\//.test(u || '')) { S.popImg[t.id] = u; try { localStorage.setItem('vxw-popimg', JSON.stringify(S.popImg)); } catch (e) {} } } catch (e) {}
+    }
+    if ((S.evFail || S.nftFail) && !S.retryT) { S.evFail = false; S.nftFail = false; S.retryT = setTimeout(() => { S.retryT = 0; refresh(); }, 4000); }
   } finally { S.refreshing = false; }
 }
 
