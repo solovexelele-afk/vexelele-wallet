@@ -817,7 +817,7 @@ let navTimer = 0, goingBack = false;
 const hist = [];
 const NOBACK = new Set(['trxdone', 'chndone', 'welcome']);
 const NOHIST = new Set(['trxdone', 'chndone']);
-const WATCH_BLOCK = new Set(['send', 'confirmSend', 'swap', 'nftSend', 'nftConfirm', 'nftPick', 'tcList', 'tcLink', 'tcScan', 'tcConnect', 'tcTx', 'payInv', 'spay', 'tron', 'trxsend', 'trxconfirm', 'chnsend', 'chnconfirm', 'xswap', 'xconfirm', 'chncoin', 'chnpick', 'chnrcv', 'trxrcv', 'rcvnet', 'phrase', 'changepin']);
+const WATCH_BLOCK = new Set(['send', 'confirmSend', 'swap', 'nftSend', 'nftConfirm', 'nftPick', 'tcList', 'tcLink', 'tcScan', 'tcConnect', 'tcTx', 'payInv', 'spay', 'tron', 'trxsend', 'trxconfirm', 'chnsend', 'chnconfirm', 'xswap', 'xconfirm', 'swapconfirm', 'chncoin', 'chnpick', 'chnrcv', 'trxrcv', 'rcvnet', 'phrase', 'changepin']);
 function render(view, arg) {
   if (S.watch && WATCH_BLOCK.has(view)) { toast('Это кошелёк только для просмотра: ключей здесь нет'); if (S.view === 'home') return; view = 'home'; arg = undefined; }
   const prev = S.view, prevArg = S.viewArg;
@@ -1197,7 +1197,7 @@ function renderHome() {
   // повторная отрисовка того же экрана: без анимации и без прыжка прокрутки
   const again = S.view === 'home' && !!document.querySelector('#app .balance');
   const y = again ? scrollY : 0;
-  if (again) document.body.classList.add('still');
+  if (again) { document.body.classList.add('still'); document.body.classList.remove('nav', 'navb'); }
   const pf = portfolio(), test = S.net === 'testnet';
   const big = !S.loaded ? '…' : test || !pf.uah ? money(S.balance, 4, 'TON') : money(pf.uah, 2, SIGN);
   const sub = !S.loaded ? '' : test ? 'тестовые TON, без стоимости' : `${fmt(S.balance)} TON · $${fmt(pf.usd, 2)}`;
@@ -2161,6 +2161,7 @@ function swapTokens() {
   const seen = new Set();
   for (const j of S.jettons) {
     const raw = String(j.jetton.address).toLowerCase(); seen.add(raw);
+    if (isScamJetton(j)) continue;
     const pop = POPULAR.find(t => t.id === raw), img = safeImg(j.jetton.image);
     list.push({ id: raw, addr: pop?.friendly || friendly(raw, true), symbol: j.jetton.symbol, name: j.jetton.name, decimals: j.jetton.decimals ?? 9,
       balance: Number(j.balance) / 10 ** (j.jetton.decimals ?? 9), units: j.balance, wallet: j.wallet_address?.address,
@@ -2248,7 +2249,7 @@ V.swap = () => {
   const title = !stake ? 'Обмен' : unstake ? 'Вывод из стейкинга' : 'Стейкинг';
   const token = t => `<span class="tok"><span class="ico sm">${t.logo}</span><b>${esc(t.symbol)}</b></span>`;
   app.innerHTML = `<div class="view swap">
-    <div class="sheet-head"><button class="round" id="b-back" aria-label="Назад">${ic('back', 18)}</button><h2>${title}</h2>${stake || !chnAddrs() ? '<span></span>' : '<button type="button" class="pill" id="b-xs">Другие сети</button>'}</div>
+    <div class="sheet-head"><button class="round" id="b-back" aria-label="Назад">${ic('back', 18)}</button><h2>${title}</h2>${stake || !chnAddrs() ? '<span></span>' : '<button type="button" class="pill" id="b-xs" style="white-space:nowrap;justify-self:end">Другие сети</button>'}</div>
     ${stake ? `<p class="lead">${unstake ? 'tsTON меняется обратно на TON.' : '1 tsTON стоит дороже 1 TON, поэтому монет выходит меньше, а сумма в деньгах та же. Цена tsTON растёт за счёт наград.'}</p>` : ''}
     <div class="swap-box">
       <div class="swap-head"><span>Отдаёшь</span><button type="button" id="b-max">Всё: ${fmt(from.balance, Math.min(from.decimals, 4))}</button></div>
@@ -2264,7 +2265,7 @@ V.swap = () => {
     </div>
     ${stake && !unstake ? '<div class="swap-box" id="earn" hidden></div>' : ''}
     <div class="err" id="err"></div>
-    <button class="btn primary" id="b-go" disabled>${!stake ? 'Обменять' : unstake ? 'Вывести' : 'Застейкать'}</button>
+    <button class="btn primary" id="b-go" disabled>Продолжить</button>
   </div>`;
   let timer, seq = 0;
   const quote = async () => {
@@ -2346,14 +2347,32 @@ V.swap = () => {
   if ($('#b-xs')) $('#b-xs').onclick = () => { S.xs = null; render('xswap'); };
   app.querySelectorAll('[data-from]').forEach(b => b.onclick = () => { st.from = b.dataset.from; if (st.to === st.from) st.to = from.id; st.amount = ''; render('swap'); });
   app.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { st.to = b.dataset.to; render('swap'); });
-  $('#b-go').onclick = () => {
-    const q = S.swapSim; if (!q) return;
+  $('#b-go').onclick = () => { if (S.swapSim) render('swapconfirm'); };
+  if (st.amount) quote();
+};
+
+V.swapconfirm = () => {
+  const q = S.swapSim, st = S.swap; if (!q || !st) return render('swap');
+  const verb = !st.stake ? 'Обменять' : q.from.id !== 'TON' ? 'Вывести' : 'Застейкать';
+  const got = fmt(q.got, Math.min(q.to.decimals, 6)), row = (a, b) => `<div class="cf-row"><span>${a}</span><b>${esc(b)}</b></div>`;
+  const side = (t, name, val) => `<div class="cf-row"><span class="tok"><span class="ico sm">${t.logo}</span>${name}</span><b>${esc(val)} ${esc(t.symbol)}</b></div>`;
+  app.innerHTML = `<div class="view sheet">
+    <div class="sheet-head"><button class="round" id="b-back" aria-label="Назад">${ic('back', 18)}</button><h2>${!st.stake ? 'Подтверди обмен' : verb}</h2><span></span></div>
+    <div class="cf-card">${side(q.from, 'Отдаёшь', q.v)}${side(q.to, 'Получаешь', '≈ ' + got)}</div>
+    <div class="cf-card">${row('Курс', `1 ${q.from.symbol} = ${fmt(q.got / +q.v, q.got / +q.v < 1 ? 6 : 4)} ${q.to.symbol}`)}
+      ${row('Минимум к получению', `${fmt(q.min, Math.min(q.to.decimals, 6))} ${q.to.symbol}`)}
+      ${row('Комиссия обмена', `${fmt(Number(q.sim.fee_percent) * 100, 2)}%`)}
+      ${row('Комиссия сети', `≈ ${fmt(q.used, 3)} TON`)}</div>
+    <p class="muted">Обмен необратим. Если курс уйдёт больше чем на 1%, деньги вернутся.</p>
+    <button class="btn primary" id="b-yes">${verb}</button></div>`;
+  $('#b-back').onclick = () => render('swap');
+  $('#b-yes').onclick = () => {
     const deadline = Math.floor(Date.now() / 1000) + 15 * 60;
     S.draft = { kind: 'swap', sim: q.sim, from: q.from, to: q.to, deadline, attach: String((q.from.id === 'TON' ? +q.v : 0) + q.reserve),
       doneText: `${q.v} ${q.from.symbol} → ≈ ${fmt(q.got, 6)} ${q.to.symbol}. Токены придут через несколько секунд` };
     pinPad({
-      title: 'Подтверди обмен', sub: `${q.v} ${q.from.symbol} → ≈ ${fmt(q.got, 6)} ${q.to.symbol}`, throttle: true,
-      back: () => render('swap'),
+      title: 'Подтверди ПИН-кодом', sub: `${q.v} ${q.from.symbol} → ≈ ${fmt(q.got, 6)} ${q.to.symbol}`, throttle: true,
+      back: () => render('swapconfirm'),
       check: async pin => {
         let kp;
         try { const w = await decryptWords(pin); kp = await MN.mnemonicToKeyPair(w); w.fill(''); } catch (e) { return false; }
@@ -2361,7 +2380,6 @@ V.swap = () => {
       }
     });
   };
-  if (st.amount) quote();
 };
 
 /* скам: tonapi помечает такие события, отправителей, токены и NFT */
@@ -2370,7 +2388,7 @@ const SPAY_POOL = '0:b01a412bab61310251e35a77823471793bf84bb5cef5ce7e32b306084da
 const fromSpay = e => (e.actions || []).length > 0 && e.actions.every(a => a.TonTransfer?.sender?.address === SPAY_POOL);
 const isScamEvent = e => !fromSpay(e) && !!(e.is_scam || (e.actions || []).some(a => (a.TonTransfer || a.JettonTransfer || a.NftItemTransfer || {}).sender?.is_scam || a.JettonTransfer?.jetton?.verification === 'blacklist'));
 const SCAM_RX = /(https?:|www\.|t\.me\/|\.(com|io|net|org|xyz|app|site|top|click|live|pro|cc|me|co|ru)|claim|reward|airdrop|bonus|visit|voucher|gift|locked|free)/i;
-const isScamJetton = j => j.jetton?.verification === 'blacklist' || (j.jetton?.verification !== 'whitelist' && SCAM_RX.test((j.jetton?.name || '') + ' ' + (j.jetton?.symbol || '')));
+const isScamJetton = j => j.jetton?.verification === 'blacklist' || (j.jetton?.verification !== 'whitelist' && SCAM_RX.test(((j.jetton?.name || '') + ' ' + (j.jetton?.symbol || '')).replace(/\s*\.\s*/g, '.')));
 const isScamNft = n => n.trust === 'blacklist';
 const SCAM_TAG = '<span class="tag-scam">Скам</span>';
 async function loadMoreEvents() {
@@ -3176,6 +3194,7 @@ V.settings = () => {
     if (has) $('#b-nophoto').onclick = () => setPhoto('');
     mountDock('set');
   }
+  if (!page) mountDock('set');
   const bio = $('#b-bio');
   if (bio) bio.onclick = () => {
     if (NativeApp.bioEnabled()) { NativeApp.bioClear(); return render('settings'); }
@@ -3847,7 +3866,7 @@ function notifyIn(delta) {
 
 /* ---------- подтверждение свайпом: «проведи, чтобы отправить» (как в Tonkeeper) ----------
    Настоящая кнопка остаётся скрытой: ползунок в конце пути нажимает её, дальше всё как раньше (ПИН-код). */
-const SWIPE_VIEWS = new Set(['confirmSend', 'nftConfirm', 'trxconfirm', 'chnconfirm', 'xconfirm', 'tcTx', 'payInv', 'swap']);
+const SWIPE_VIEWS = new Set(['confirmSend', 'nftConfirm', 'trxconfirm', 'chnconfirm', 'xconfirm', 'tcTx', 'payInv', 'swapconfirm']);
 function swipeify(btn) {
   if (btn.dataset.sw) return; btn.dataset.sw = '1';
   const label = (btn.textContent || '').trim();
