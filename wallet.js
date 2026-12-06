@@ -3380,6 +3380,7 @@ V.settings = () => {
       + (S.watch ? '' : `<button class="setting" id="b-ver"><span>Версия кошелька</span><span class="setting-val">${esc(VER_NAME[S.ver] || S.ver)}${ic('chev', 16)}</span></button>`));
     for (const id of ['b-fiat', 'b-tc', 'b-lang', 'b-theme']) { const el = document.getElementById(id); if (el) g2.append(el); }
     card(line('b-spay', 'Starlify Pay', 'layers') + link('l-help', 'Справка', 'check', 'https://starlify.xyz/help.html') + link('l-support', 'Поддержка', 'send', 'https://starlify.xyz/contact.html')
+      + link('l-download', 'Скачать приложения', 'down', 'https://starlify.xyz/download.html')
       + link('l-privacy', 'Политика конфиденциальности', 'key', 'https://starlify.xyz/privacy.html') + link('l-terms', 'Условия использования', 'check', 'https://starlify.xyz/terms.html'));
     card(line('b-locknow', 'Заблокировать', 'key'));
     card('').append($('#b-del'));
