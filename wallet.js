@@ -213,7 +213,7 @@ const S = {
   draft: null, newWords: null, nfts: [], change24: null, updated: 0, prices: {},
   popImg: (() => { try { return JSON.parse(localStorage.getItem('vxw-popimg')) || {}; } catch (e) { return {}; } })(),
   theme: (() => { try { return localStorage.getItem('vxw-theme') || 'ny'; } catch (e) { return 'ny'; } })(),
-  hideScam: (() => { try { return localStorage.getItem('vxw-hidescam') === '1'; } catch (e) { return false; } })(),
+  hideScam: (() => { try { return localStorage.getItem('vxw-hidescam') !== '0'; } catch (e) { return false; } })(),
   hideZero: (() => { try { return localStorage.getItem('vxw-hidezero') !== '0'; } catch (e) { return false; } })(),
   hide: (() => { try { return localStorage.getItem('vxw-hide') === '1'; } catch (e) { return false; } })()
 };
@@ -2367,7 +2367,8 @@ V.swap = () => {
 const SPAY_POOL = '0:b01a412bab61310251e35a77823471793bf84bb5cef5ce7e32b306084daacf57';
 const fromSpay = e => (e.actions || []).length > 0 && e.actions.every(a => a.TonTransfer?.sender?.address === SPAY_POOL);
 const isScamEvent = e => !fromSpay(e) && !!(e.is_scam || (e.actions || []).some(a => (a.TonTransfer || a.JettonTransfer || a.NftItemTransfer || {}).sender?.is_scam || a.JettonTransfer?.jetton?.verification === 'blacklist'));
-const isScamJetton = j => j.jetton?.verification === 'blacklist';
+const SCAM_RX = /(https?:|www\.|t\.me\/|\.(com|io|net|org|xyz|app|site|top|click|live|pro|cc|me|co|ru)|claim|reward|airdrop|bonus|visit|voucher|gift|locked|free)/i;
+const isScamJetton = j => j.jetton?.verification === 'blacklist' || (j.jetton?.verification !== 'whitelist' && SCAM_RX.test((j.jetton?.name || '') + ' ' + (j.jetton?.symbol || '')));
 const isScamNft = n => n.trust === 'blacklist';
 const SCAM_TAG = '<span class="tag-scam">Скам</span>';
 async function loadMoreEvents() {
