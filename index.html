@@ -725,6 +725,43 @@
   .m-top{justify-content:flex-start}
   html[data-tab="tokens"] .m-top{justify-content:center}
   .nft-empty{min-height:calc(100dvh - 210px);justify-content:center;padding-top:0;padding-bottom:0}
+
+/* крупный ползунок подтверждения */
+.swipe{height:76px;border-radius:38px}
+.swipe .sw-k{width:64px;height:64px;left:6px;top:5px}
+.swipe .sw-k svg{width:28px;height:28px}
+.swipe .sw-f{width:calc(var(--p,0)*(100% - 76px) + 76px);border-radius:38px}
+.swipe .sw-t{font-size:18px;padding-left:60px}
+/* подтверждение обмена */
+.cf-pair b{font-size:24px;font-weight:700}
+.cf-pair .cf-tok{display:flex;align-items:center;gap:12px}
+.cf-pair .cf-row{align-items:center;padding:18px 0}
+/* загрузка */
+#splash{transition:opacity .3s}
+#splash.out{opacity:0;pointer-events:none}
+#splash img{animation:none;grid-area:1/1}
+#splash::after{content:"";grid-area:1/1;width:132px;height:132px;border-radius:50%;border:3px solid rgba(255,255,255,.08);border-top-color:var(--text);animation:spl .9s linear infinite}
+@keyframes spl{to{transform:rotate(1turn)}}
+/* компьютер: меню слева, главная в две колонки */
+@media (min-width:960px){
+  header.top{position:relative;z-index:30;width:240px}
+  main:has(.has-dock){max-width:none;margin:0 0 0 240px;padding:20px 32px 48px}
+  main:has(.has-dock) .view{width:100%;max-width:560px;margin:0 auto}
+  main:has(.has-dock) .view.mono:not(.sub){max-width:1080px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto auto 1fr;align-items:start;column-gap:20px}
+  .view.mono:not(.sub)>.m-top{grid-column:1/-1}
+  .view.mono:not(.sub)>.hero{grid-column:1;grid-row:2}
+  .view.mono:not(.sub)>.ago{grid-column:1;grid-row:3;justify-self:center}
+  .view.mono:not(.sub)>section:nth-of-type(1){grid-column:1;grid-row:4}
+  .view.mono:not(.sub)>section:nth-of-type(2){grid-column:2;grid-row:2/5}
+  .view.mono:not(.sub)>.sec,.view.mono:not(.sub)>.coll{grid-column:1/-1}
+  .view.mono:not(.sub)>.coll{grid-template-columns:repeat(6,1fr)}
+  .has-dock{padding-bottom:0}
+  .dock{right:auto;top:0;bottom:0;width:240px;max-width:none;margin:0;padding:88px 12px 16px;border-right:1px solid var(--line)}
+  .dock .pill-nav,html[data-theme="light"] .dock .pill-nav{display:flex;flex-direction:column;height:auto;gap:4px;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;border-radius:0}
+  .dock .glide{display:none}
+  .dock .pill-nav button{flex-direction:row;justify-content:flex-start;gap:14px;padding:13px 16px;border-radius:14px;font-size:15px}
+  .dock .pill-nav button.on{background:rgba(127,127,127,.18)}
+}
 </style>
 </head>
 <body>

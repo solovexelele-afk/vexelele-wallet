@@ -825,7 +825,8 @@ function render(view, arg) {
   else if (prev && prev !== view && !goingBack && !NOHIST.has(prev)) { hist.push([prev, prevArg]); if (hist.length > 30) hist.shift(); }
   const wasBack = goingBack; goingBack = false;
   S.view = view; S.viewArg = arg;
-  document.getElementById('splash')?.remove();
+  const sp = document.getElementById('splash');
+  if (sp && !sp.dataset.out) { sp.dataset.out = '1'; setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 320); }, Math.max(0, 700 - performance.now())); }
   document.body.classList.remove('still');
   try { (V[view] || V.welcome)(arg); }
   catch (e) {
@@ -2355,10 +2356,10 @@ V.swapconfirm = () => {
   const q = S.swapSim, st = S.swap; if (!q || !st) return render('swap');
   const verb = !st.stake ? 'Обменять' : q.from.id !== 'TON' ? 'Вывести' : 'Застейкать';
   const got = fmt(q.got, Math.min(q.to.decimals, 6)), row = (a, b) => `<div class="cf-row"><span>${a}</span><b>${esc(b)}</b></div>`;
-  const side = (t, name, val) => `<div class="cf-row"><span class="tok"><span class="ico sm">${t.logo}</span>${name}</span><b>${esc(val)} ${esc(t.symbol)}</b></div>`;
+  const side = (t, name, val) => `<div class="cf-row"><span class="cf-tok"><span class="ico sm">${t.logo}</span>${name}</span><b>${esc(val)} ${esc(t.symbol)}</b></div>`;
   app.innerHTML = `<div class="view sheet">
     <div class="sheet-head"><button class="round" id="b-back" aria-label="Назад">${ic('back', 18)}</button><h2>${!st.stake ? 'Подтверди обмен' : verb}</h2><span></span></div>
-    <div class="cf-card">${side(q.from, 'Отдаёшь', q.v)}${side(q.to, 'Получаешь', '≈ ' + got)}</div>
+    <div class="cf-card cf-pair">${side(q.from, 'Отдаёшь', q.v)}${side(q.to, 'Получаешь', '≈ ' + got)}</div>
     <div class="cf-card">${row('Курс', `1 ${q.from.symbol} = ${fmt(q.got / +q.v, q.got / +q.v < 1 ? 6 : 4)} ${q.to.symbol}`)}
       ${row('Минимум к получению', `${fmt(q.min, Math.min(q.to.decimals, 6))} ${q.to.symbol}`)}
       ${row('Комиссия обмена', `${fmt(Number(q.sim.fee_percent) * 100, 2)}%`)}
