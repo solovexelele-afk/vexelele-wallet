@@ -3740,46 +3740,58 @@ const XIDS = ['ETH', 'ETH_USDT', 'BNB', 'BSC_USDT', 'SOL', 'SOL_USDT'];
 const XRES = { ETH: 4000000000000000n, BNB: 3000000000000000n, SOL: 10000000n };       // запас на комиссию при «Макс» с родной монеты
 const xLabel = id => { const r = chnInfo(id); return r[1] + ' · ' + r[2]; };
 const xTx = id => CH_TX[id] || CH_TX[id.startsWith('SOL') ? 'SOL' : 'ETH'];
+const xShort = id => ({ ETH_USDT: 'USDT ETH', BSC_USDT: 'USDT BSC', SOL_USDT: 'USDT SOL' })[id] || chnInfo(id)[1];
+const xLogo = id => { const r = chnInfo(id); return r[1] === 'USDT' ? USDT_LOGO : LOGOS[r[1]]; };
 V.xswap = () => {
   const addrs = chnAddrs(); if (!addrs) return render('home');
   const d = S.xs || (S.xs = { from: 'ETH', to: 'SOL_USDT', amount: '' });
   if (d.from === d.to) d.to = XIDS.find(x => x !== d.from);
-  const opts = cur => XIDS.map(x => `<option value="${x}"${x === cur ? ' selected' : ''}>${esc(xLabel(x))}</option>`).join('');
-  app.innerHTML = `<div class="view sheet">${tronHeader('Обмен между сетями')}
-    <p class="muted" style="margin:0 0 10px">Курс и мост подбирает LI.FI, подпись остаётся у тебя на устройстве.</p>
-    <div class="box amount"><div class="box-main"><small>Отдаёшь</small><input id="amt" inputmode="decimal" placeholder="0" value="${esc(d.amount)}"></div><button type="button" class="pill" id="b-max">Макс</button></div>
-    <select class="sel" id="xf" style="width:100%;margin:8px 0">${opts(d.from)}</select><p class="muted" id="avail"></p>
-    <div class="box"><div class="box-main"><small>Получаешь</small></div></div>
-    <select class="sel" id="xt" style="width:100%;margin:8px 0">${XIDS.filter(x => x !== d.from).map(x => `<option value="${x}"${x === d.to ? ' selected' : ''}>${esc(xLabel(x))}</option>`).join('')}</select>
-    <p class="muted" id="qline"></p><p class="muted" id="qsub"></p><div class="err" id="err"></div>
+  const token = id => `<span class="tok"><span class="ico sm">${xLogo(id)}</span><b>${esc(xShort(id))}</b></span>`;
+  const pick = (which, cur) => `<div class="assets">${XIDS.filter(x => which === 'to' ? x !== d.from : true).map(x => `<button type="button" class="asset ${x === cur ? 'on' : ''}" data-${which}="${x}">
+      <span class="ico sm">${xLogo(x)}</span><span><b>${esc(xShort(x))}</b></span></button>`).join('')}</div>`;
+  app.innerHTML = `<div class="view swap">
+    <div class="sheet-head"><button class="round" id="b-back" aria-label="Назад">${ic('back', 18)}</button><h2>Обмен между сетями</h2><span></span></div>
+    <div class="swap-box">
+      <div class="swap-head"><span>Отдаёшь</span><button type="button" id="b-max"></button></div>
+      <div class="swap-row"><input id="amt" inputmode="decimal" placeholder="0" value="${esc(d.amount)}" aria-label="Сумма">${token(d.from)}</div>
+      <div class="pct">${[25, 50, 75].map(p => `<button type="button" data-pct="${p}">${p}%</button>`).join('')}</div>
+      ${pick('from', d.from)}
+    </div>
+    <button class="flip" id="b-flip" aria-label="Поменять местами">${ic('updown', 20)}</button>
+    <div class="swap-box">
+      <div class="swap-head"><span>Получаешь</span>${token(d.to)}</div>
+      <div class="swap-row"><b id="qline" style="font-size:24px">0</b></div>
+      ${pick('to', d.to)}
+    </div>
+    <p class="muted" id="qsub" style="text-align:center">Курс и мост подбирает LI.FI, подпись остаётся у тебя на устройстве.</p><div class="err" id="err"></div>
     <button class="btn primary" id="b-next" disabled>Продолжить</button></div>`;
   let seq = 0, timer = 0;
-  const avail = () => { const el = $('#avail'); if (el) el.textContent = CHS.v[d.from] === undefined ? 'Баланс загружается…' : `Доступно: ${chnFmt(CHS.v[d.from], d.from)} ${chnInfo(d.from)[1]}`; };
+  const avail = () => { const el = $('#b-max'); if (el) el.textContent = CHS.v[d.from] === undefined ? 'Всё' : `Всё: ${fmtAmt(Number(CHS.v[d.from]) / 10 ** CHN.DEC[d.from])}`; };
   async function check() {
     d.amount = $('#amt').value.trim(); d.q = null;
-    const err = $('#err'), next = $('#b-next'), ql = $('#qline'), qs = $('#qsub'); err.textContent = ''; ql.textContent = ''; qs.textContent = ''; next.disabled = true;
+    const err = $('#err'), next = $('#b-next'), ql = $('#qline'), qs = $('#qsub'); err.textContent = ''; ql.textContent = '0'; next.disabled = true;
     const amt = TRX.parseUnits(d.amount, CHN.DEC[d.from]); if (!amt || amt <= 0n) return;
     if (CHS.v[d.from] !== undefined && amt > CHS.v[d.from]) { err.textContent = 'Не хватает средств'; return; }
-    const my = ++seq; ql.textContent = 'Ищу маршрут…';
+    const my = ++seq; qs.textContent = 'Ищу маршрут…';
     try {
       const q = await CSEND.xquote(d.from, d.to, amt, addrs, 0.005);
       if (my !== seq) return;
       d.q = q;
-      ql.textContent = `Получишь ≈ ${chnFmt(q.out, d.to)} ${chnInfo(d.to)[1]}`;
+      ql.textContent = '≈ ' + chnFmt(q.out, d.to);
       qs.textContent = `Минимум ${chnFmt(q.min, d.to)} · комиссии ≈ $${fmt(q.fees, 2)}${q.secs ? ' · ~' + Math.max(1, Math.round(q.secs / 60)) + ' мин' : ''}${q.tool ? ' · ' + q.tool : ''}`;
       next.disabled = false;
-    } catch (e) { if (my === seq) { ql.textContent = ''; err.textContent = String(e.message || e).slice(0, 140); } }
+    } catch (e) { if (my === seq) { qs.textContent = ''; err.textContent = String(e.message || e).slice(0, 140); } }
   }
   const later = () => { clearTimeout(timer); timer = setTimeout(check, 700); };
+  const setAmt = v => { $('#amt').value = v; later(); };
+  const part = p => { const v = CHS.v[d.from]; if (v === undefined) return toast('Баланс загружается'); const keep = XRES[d.from] || 0n; let m = v * BigInt(p) / 100n; if (p === 100 && v > keep) m = v - keep; setAmt(chnFmt(m, d.from)); };
   $('#b-back').onclick = () => render('home');
   $('#amt').oninput = later;
-  $('#xf').onchange = e => { d.from = e.target.value; d.amount = ''; render('xswap'); };
-  $('#xt').onchange = e => { d.to = e.target.value; later(); };
-  $('#b-max').onclick = () => {
-    const v = CHS.v[d.from]; if (v === undefined) return toast('Баланс загружается');
-    const keep = XRES[d.from] || 0n, m = v > keep ? v - keep : 0n;
-    $('#amt').value = chnFmt(m, d.from); later();
-  };
+  $('#b-max').onclick = () => part(100);
+  app.querySelectorAll('[data-pct]').forEach(b => b.onclick = () => part(+b.dataset.pct));
+  app.querySelectorAll('[data-from]').forEach(b => b.onclick = () => { d.from = b.dataset.from; d.amount = ''; render('xswap'); });
+  app.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { d.to = b.dataset.to; render('xswap'); });
+  $('#b-flip').onclick = () => { [d.from, d.to] = [d.to, d.from]; d.amount = ''; render('xswap'); };
   $('#b-next').onclick = () => render('xconfirm');
   avail(); chnLoad().then(avail);
   if (d.amount) check();
