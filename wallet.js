@@ -1208,7 +1208,7 @@ function renderHome() {
   const act = (id, icon, name) => `<button class="act" id="${id}"><b>${ic(icon, 24)}</b>${name}</button>`;
   const usd = !S.loaded ? '…' : test || !pf.usd ? money(S.balance, 4, 'TON') : money(pf.usd, 2, '$');
   const under = !S.loaded || test || !pf.uah ? '' : `≈ ${fmt(pf.uah, 2)} ${SIGN}`;
-  const own = main ? (S.nfts || []).map((n, i) => [n, i]).filter(([n]) => !isScamNft(n) && nftImg(n)).slice(0, 6) : [];
+  const own = main ? (S.nfts || []).map((n, i) => [n, i]).filter(([n]) => !isScamNft(n) && nftImg(n)).slice(0, matchMedia('(min-width:960px)').matches ? 60 : 6) : [];
   const top = (id, icon, name) => `<button type="button" class="t-ico" id="${id}" aria-label="${name}">${ic(icon, 26)}</button>`;
   app.innerHTML = `<div class="view mono${main ? '' : ' sub'}">
     <div class="m-top">
@@ -3852,6 +3852,46 @@ V.xdone = r => {
   $('#b-back').onclick = $('#b-ok').onclick = () => render('home');
   chnLoad();
 };
+
+/* ---------- боковая панель на компьютере: кошельки, разделы, добавление ---------- */
+const WIDE = matchMedia('(min-width:960px)');
+const SIDE_OFF = new Set(['welcome', 'unlock', 'banned', 'create', 'verify', 'import', 'install']);
+let sideSig = '';
+function sideDraw() {
+  const w = readWallets();
+  const show = WIDE.matches && !!S.raw && !!w && !SIDE_OFF.has(S.view) && !app.querySelector('.pin-view');
+  document.body.classList.toggle('has-side', show);
+  let el = document.getElementById('side');
+  if (!show) { if (el) el.remove(); sideSig = ''; return; }
+  const on = S.view === 'home' ? (S.tab === 'tokens' ? 'tokens' : S.tab) : S.view === 'settings' ? 'set' : /swap/.test(S.view) ? 'swap' : /send/i.test(S.view) ? 'send' : /receive|rcv/.test(S.view) ? 'recv' : '';
+  const bal = rec => { try { const c = JSON.parse(localStorage.getItem('vxw-cache-' + (rec.id === w.active ? S.raw : rec.raw))); return c && c.balance != null ? (S.hide ? '••••' : fmt(c.balance, 2) + ' TON') : ''; } catch (e) { return ''; } };
+  const sig = JSON.stringify([w.active, on, w.list.map(r => [r.id, r.name, !!r.photo, bal(r)])]);
+  if (el && sig === sideSig) return;
+  sideSig = sig;
+  if (!el) { el = document.createElement('aside'); el.id = 'side'; document.body.appendChild(el); }
+  const item = (k, i, n) => `<button type="button" class="side-i${on === k ? ' on' : ''}" data-go="${k}">${ic(i, 20)}<span>${n}</span></button>`;
+  el.innerHTML = `<a href="./" class="side-logo"><img src="emblem-96.png" width="26" height="26" alt="">Starlify <span>Wallet</span></a>
+    <div class="side-h">Кошельки</div>
+    <div class="side-wallets">${w.list.map(r => `<button type="button" class="side-w${r.id === w.active ? ' on' : ''}" data-w="${esc(r.id)}">${walletAvatar(r, 32)}<span><b>${esc(r.name)}</b><small>${esc(bal(r))}</small></span></button>`).join('')}</div>
+    <button type="button" class="side-i" data-add="new">${ic('plus', 20)}<span>Создать кошелёк</span></button>
+    <button type="button" class="side-i" data-add="imp">${ic('key', 20)}<span>Добавить по фразе</span></button>
+    <div class="side-h">Разделы</div>
+    ${item('tokens', 'wallet', 'Кошелёк')}${item('send', 'up', 'Отправить')}${item('recv', 'down', 'Получить')}${item('swap', 'updown', 'Обмен')}${item('history', 'clock', 'Операции')}${item('nft', 'gem', 'NFT')}${item('set', 'settings', 'Ещё')}`;
+  el.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { if (b.dataset.w === w.active) render('wallets'); else switchWallet(b.dataset.w); });
+  el.querySelector('[data-add="new"]').onclick = async () => { S.adding = true; S.newWords = await MN.generateMnemonic(); render('create'); };
+  el.querySelector('[data-add="imp"]').onclick = () => { S.adding = true; render('import'); };
+  el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
+    const k = b.dataset.go;
+    if (k === 'send') { S.draft = null; render('send'); }
+    else if (k === 'recv') render('receive');
+    else if (k === 'swap') { S.swap = null; render('swap'); }
+    else if (k === 'set') { S.setPage = ''; render('settings'); }
+    else { S.tab = k; if (S.view === 'home') renderHome(); else render('home'); }
+    scrollTo(0, 0);
+  });
+}
+new MutationObserver(sideDraw).observe(app, { childList: true, subtree: true });
+WIDE.addEventListener('change', () => { sideDraw(); if (S.view === 'home') renderHome(); });
 
 /* ---------- уведомление о входящем: плашка в приложении, системное — если разрешено и окно скрыто ---------- */
 const notifyOn = () => { try { return localStorage.getItem('vxw-ntf') !== '0'; } catch (e) { return true; } };
