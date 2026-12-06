@@ -13,7 +13,7 @@ const TG_INIT = (() => {
 })();
 /* короткая метка устройства для журнала входов в админке (ОС · браузер) */
 /* валюта для пересчёта: выбирается в настройках. В коде курс по-прежнему называется rate.uah */
-const FIATS = { UAH: '₴', EUR: '€', PLN: 'zł', KZT: '₸', RUB: '₽' };
+const FIATS = { UAH: '₴', EUR: '€', PLN: 'zł', KZT: '₸', RUB: '₽', GBP: '£', CHF: '₣', CZK: 'Kč', SEK: 'SEK', NOK: 'NOK', DKK: 'DKK', HUF: 'Ft', RON: 'lei', BGN: 'лв', MDL: 'MDL', BYN: 'Br', GEL: '₾', AMD: '֏', AZN: '₼', UZS: 'UZS', KGS: 'KGS', TRY: '₺', ILS: '₪', AED: 'AED', INR: '₹', CNY: 'CN¥', JPY: '¥', KRW: '₩', THB: '฿', CAD: 'C$', AUD: 'A$', BRL: 'R$' };
 const FC = (() => { try { const c = localStorage.getItem('vxw-fiat'); return FIATS[c] ? c : 'UAH'; } catch (e) { return 'UAH'; } })();
 const SIGN = FIATS[FC];
 const DEVICE = (() => {
@@ -212,7 +212,7 @@ const S = {
   balance: 0, rate: { usd: 0, uah: 0 }, jettons: [], events: [], tab: 'tokens',
   draft: null, newWords: null, nfts: [], change24: null, updated: 0, prices: {},
   popImg: (() => { try { return JSON.parse(localStorage.getItem('vxw-popimg')) || {}; } catch (e) { return {}; } })(),
-  theme: (() => { try { return localStorage.getItem('vxw-theme') || 'ny'; } catch (e) { return 'ny'; } })(),
+  theme: (() => { try { const t = localStorage.getItem('vxw-theme') || 'ny'; return t === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'std') : t; } catch (e) { return 'ny'; } })(),
   hideScam: (() => { try { return localStorage.getItem('vxw-hidescam') !== '0'; } catch (e) { return false; } })(),
   hideZero: (() => { try { return localStorage.getItem('vxw-hidezero') !== '0'; } catch (e) { return false; } })(),
   hide: (() => { try { return localStorage.getItem('vxw-hide') === '1'; } catch (e) { return false; } })()
@@ -340,12 +340,14 @@ function saveWalletRecord(rec, replaceActive) {
 }
 function walletName() { return loadStore()?.name || (lang() === 'en' ? 'Wallet' : 'Кошелёк'); }
 const STICKERS = ['💎', '🚀', '⭐', '🔥', '🐳', '🦊', '🐸', '🐱', '🐶', '🦄', '👑', '💰', '🎯', '🍀', '⚡', '🌙', '🎮', '🛍️', '🏦', '🔒', '🌊', '🍕', '❤️', '😎', '🐼', '🍩', '🎵', '🌈', '🧊'];
-const WCOLORS = ['#1677c9', '#7c5cff', '#e5484d', '#e8a23a', '#30a46c', '#3a3f47'];
+const WCOLORS = ['#1677c9', '#7c5cff', '#e5484d', '#e8a23a', '#30a46c', '#3a3f47', '#2b3342', '#8a8f98', '#ff7a7a', '#ff9f66', '#f5c04a', '#79c56b', '#5b8cf0', '#52c0e8', '#c264d8', '#e86a9a'];
+const WICONS = ['wallet', 'key', 'gem', 'layers', 'send', 'clock', 'activity', 'image', 'settings', 'link', 'check'].map(n => 'i:' + n);
+const stickerHtml = (st, size) => WICONS.includes(st) ? ic(st.slice(2), size) : st;
 function walletAvatar(rec, size = 40) {
   if (/^data:image\/jpeg;base64,[\w+\/=]+$/.test(rec?.photo || '')) return `<img class="photo" src="${rec.photo}" width="${size}" height="${size}" alt="">`;
   const bg = WCOLORS.includes(rec?.color) ? rec.color : '#3a3f47';
-  const st = STICKERS.includes(rec?.sticker) ? rec.sticker : null;
-  return `<span class="wav" style="width:${size}px;height:${size}px;background:${bg};font-size:${Math.round(size * (st ? 0.55 : 0.42))}px">${st || esc((rec?.name || (lang() === 'en' ? 'Wallet' : 'Кошелёк'))[0].toUpperCase())}</span>`;
+  const st = STICKERS.includes(rec?.sticker) || WICONS.includes(rec?.sticker) ? rec.sticker : null;
+  return `<span class="wav" style="width:${size}px;height:${size}px;background:${bg};font-size:${Math.round(size * (st ? 0.55 : 0.42))}px">${st ? stickerHtml(st, Math.round(size * 0.55)) : esc((rec?.name || (lang() === 'en' ? 'Wallet' : 'Кошелёк'))[0].toUpperCase())}</span>`;
 }
 function resetWalletState() {
   forgetSecret();
@@ -639,6 +641,11 @@ const POPULAR = [
   { id: '0:afc49cb8786f21c87045b19ede78fc6b46c51048513f8e9a6d44060199c1bf0c', friendly: 'EQCvxJy4eG8hyHBFsZ7eePxrRsUQSFE_jpptRAYBmcG_DOGS', name: 'DOGS', symbol: 'DOGS', decimals: 9 },
   { id: '0:bdf3fa8098d129b54b4f73b5bac5d1e1fd91eb054169c3916dfc8ccd536d1000', friendly: 'EQC98_qAmNEptUtPc7W6xdHh_ZHrBUFpw5Ft_IzNU20QAJav', name: 'Tonstakers TON', symbol: 'tsTON', decimals: 9 }
 ];
+// значки по умолчанию, чтобы монеты не показывались буквой до ответа tonapi
+[[1, 'https://cache.tonapi.io/imgproxy/4KCMNm34jZLXt0rqeFm4rH-BK4FoK76EVX9r0cCIGDg/rs:fill:200:200:1/g:no/aHR0cHM6Ly9jZG4uam9pbmNvbW11bml0eS54eXovY2xpY2tlci9ub3RfbG9nby5wbmc.webp'],
+  [2, 'https://cache.tonapi.io/imgproxy/6Pb0sBFy_AzW6l39EIHGs-Iz4eLbbZUh8AYY_Xq-rcg/rs:fill:200:200:1/g:no/aHR0cHM6Ly9jZG4uZG9ncy5kZXYvZG9ncy5wbmc.webp'],
+  [3, 'https://cache.tonapi.io/imgproxy/GjhSro_E6Qxod2SDQeDhJA_F3yARNomyZFKeKw8TVOU/rs:fill:200:200:1/g:no/aHR0cHM6Ly90b25zdGFrZXJzLmNvbS9qZXR0b24vbG9nby5zdmc.webp']
+].forEach(([i, u]) => { S.popImg[POPULAR[i].id] ||= u; });
 const cacheKey = () => 'vxw-cache-' + S.raw;
 function saveCache() {
   try {
@@ -923,21 +930,37 @@ V.create = () => {
 };
 
 V.confirm = () => {
-  const idx = [];
-  while (idx.length < 3) { const n = crypto.getRandomValues(new Uint32Array(1))[0] % 24; if (!idx.includes(n)) idx.push(n); }
-  idx.sort((a, b) => a - b);
-  app.innerHTML = `<div class="view">
-    <button class="back" id="b-back">${ic('back', 16)}К словам</button>
+  const rnd = n => crypto.getRandomValues(new Uint32Array(1))[0] % n;
+  const mix = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const idx = mix([...Array(24).keys()]).slice(0, 3).sort((a, b) => a - b);
+  const row = i => {
+    const right = S.newWords[i];
+    const opts = mix([right, ...mix([...new Set(S.newWords)].filter(w => w !== right)).slice(0, 2)]);
+    return `<div class="quiz-q" data-i="${i}"><b>Слово №${i + 1}</b><div class="quiz-opts">${opts.map(w => `<button type="button" data-w="${esc(w)}">${esc(w)}</button>`).join('')}</div></div>`;
+  };
+  const backup = !!S.backup && S.backup === S.newWords;
+  const leave = () => { S.newWords = null; S.backup = null; };
+  app.innerHTML = `<div class="view quiz">
+    <button class="back" id="b-back">${ic('back', 16)}${backup ? 'Назад' : 'К словам'}</button>
     <h2>Проверка</h2>
-    <p class="muted">Введи слова под этими номерами, чтобы убедиться, что фраза записана верно.</p>
-    ${idx.map(i => `<label class="field"><small class="lbl">Слово №${i + 1}</small><input data-i="${i}" autocomplete="off" autocapitalize="off" spellcheck="false"></label>`).join('')}
+    <p class="muted">Выбери слова под этими номерами.</p>
+    ${idx.map(row).join('')}
     <div class="err" id="err"></div>
-    <button class="btn primary" id="b-ok">Проверить</button>
+    <button class="btn primary" id="b-ok" disabled>Проверить</button>
   </div>`;
-  $('#b-back').onclick = () => render('create');
+  $('#b-back').onclick = () => { if (!backup) return render('create'); leave(); render('phrase', true); };
+  app.querySelectorAll('.quiz-q button').forEach(btn => btn.onclick = () => {
+    btn.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === btn));
+    $('#err').textContent = '';
+    $('#b-ok').disabled = app.querySelectorAll('.quiz-q button.on').length < idx.length;
+  });
   $('#b-ok').onclick = () => {
-    const ok = [...app.querySelectorAll('input[data-i]')].every(inp => inp.value.trim().toLowerCase() === S.newWords[+inp.dataset.i]);
+    const ok = [...app.querySelectorAll('.quiz-q')].every(q => q.querySelector('button.on').dataset.w === S.newWords[+q.dataset.i]);
     if (!ok) { $('#err').textContent = 'Слова не совпадают. Проверь, что записал(а) фразу правильно.'; return; }
+    if (backup) {
+      try { localStorage.setItem(bkKey(), new Date().toISOString().slice(0, 10)); } catch (e) {}
+      leave(); toast('Резервная копия проверена'); return render('phrase', true);
+    }
     render('setpass', { words: S.newWords, ver: 'v5R1' });
   };
 };
@@ -1126,8 +1149,9 @@ V.wallets = async () => {
         <button class="wedit" data-id="${esc(rec.id)}" aria-label="Изменить">${ic('edit', 16)}</button>
       </div>`).join('')}
     </div>
-    <button class="btn primary" id="b-newwallet">${ic('plus', 18)}Создать новый кошелёк</button>
-    <button class="btn" id="b-impwallet">Добавить по секретной фразе</button>
+    <h3 class="add-h">Добавить кошелёк</h3>
+    <button class="add-card" id="b-newwallet">${ic('plus', 24)}<span><b>Новый кошелёк</b><small>Создать новую фразу из 24 слов</small></span>${ic('chev', 16)}</button>
+    <button class="add-card" id="b-impwallet">${ic('key', 24)}<span><b>Существующий кошелёк</b><small>Импорт по секретной фразе из Tonkeeper, MyTonWallet и других</small></span>${ic('chev', 16)}</button>
   </div>`;
   $('#b-back').onclick = () => render(S.raw ? 'home' : 'welcome');
   app.querySelectorAll('.wpick').forEach(b => b.onclick = () => { if (b.dataset.id === w.active) render('home'); else switchWallet(b.dataset.id); });
@@ -1140,13 +1164,15 @@ V.rename = (id, from) => {
   if (typeof id === 'object' && id) ({ id, from } = id);
   const w = readWallets(); const rec = w?.list.find(x => x.id === id); if (!rec) return render('wallets');
   let sticker = rec.sticker || null, color = rec.color || WCOLORS[0];
-  app.innerHTML = `<div class="view">
-    <button class="back" id="b-back">${ic('back', 16)}Назад</button>
+  app.innerHTML = `<div class="view send custom">
+    <div class="sheet-head"><span></span><span></span><button class="round" id="b-back" aria-label="Закрыть">${ic('x', 18)}</button></div>
+    <h2>Кастомизируйте свой кошелёк</h2>
+    <p class="muted">Имя и значок кошелька хранятся только на этом устройстве.</p>
     <div class="rename-prev" id="prev"></div>
-    <label class="field"><small class="lbl">Название</small><input id="nm" maxlength="24" value="${esc(rec.name)}" autocomplete="off"></label>
-    <div class="field"><small class="lbl">Стикер</small><div class="stickers">
+    <label class="field"><small class="lbl">Имя кошелька</small><input id="nm" maxlength="24" value="${esc(rec.name)}" autocomplete="off"></label>
+    <div class="field"><small class="lbl">Значок</small><div class="stickers">
       <button type="button" class="st ${!sticker ? 'on' : ''}" data-st="">Аа</button>
-      ${STICKERS.map(e => `<button type="button" class="st ${sticker === e ? 'on' : ''}" data-st="${e}">${e}</button>`).join('')}</div></div>
+      ${[...WICONS, ...STICKERS].map(e => `<button type="button" class="st ${sticker === e ? 'on' : ''}" data-st="${e}">${stickerHtml(e, 22)}</button>`).join('')}</div></div>
     <div class="field"><small class="lbl">Цвет</small><div class="colors">${WCOLORS.map(c => `<button type="button" class="cl ${color === c ? 'on' : ''}" data-cl="${c}" style="background:${c}" aria-label="Цвет"></button>`).join('')}</div></div>
     <button class="btn primary" id="b-save">Сохранить</button>
   </div>`;
@@ -1235,7 +1261,7 @@ function renderHome() {
   app.querySelectorAll('#ops .item.ev').forEach(el => el.onclick = () => render('tx', S.events[+el.dataset.i]));
   $('#b-hist').onclick = () => { S.tab = 'history'; renderHome(); scrollTo(0, 0); };
   $('#b-addr').onclick = () => copy(S.addr, 'Адрес скопирован');
-  $('#b-send').onclick = () => { S.draft = null; render('send'); };
+  $('#b-send').onclick = () => { S.draft = null; S.pickKeep = null; render('sendpick'); };
   $('#b-recv').onclick = () => render('receive');
   $('#b-swap').onclick = () => { S.swap = null; render('swap'); };
   $('#b-wsw').onclick = () => render('wallets');
@@ -2236,6 +2262,18 @@ async function buildSwap(d, secretKey, seqno) {
   return S.wallet.methods.transfer({ secretKey, toAddress: myWallet, amount: new BN(sim.gas_params.gas_budget), seqno, payload: jt, sendMode: 3 }).getQuery();
 }
 function unitsToNum(u, dec) { return Number(u) / 10 ** dec; }
+// выбор монеты списком (обмен): items = [{ id, logo, name, sub, right }]
+function coinPicker(items, onPick, current, title = 'Монета') {
+  const el = document.createElement('div');
+  el.className = 'picker full';
+  el.innerHTML = `<div class="picker-card"><div class="sheet-head"><span></span><h2>${title}</h2><button type="button" class="round" data-x aria-label="Закрыть">${ic('x', 18)}</button></div>
+    <input class="pick-q" placeholder="Поиск" autocomplete="off" aria-label="Поиск">
+    <div class="pick-list">${items.map(x => `<button type="button" class="item tap" data-id="${esc(x.id)}" data-s="${esc((x.name + ' ' + x.sub).toLowerCase())}"><div class="ico">${x.logo}</div><div class="mid"><b>${esc(x.name)}</b><small>${esc(x.sub)}</small></div><div class="right">${esc(x.right)}${x.id === current ? ' ' + ic('check', 18) : ''}</div></button>`).join('')}</div></div>`;
+  el.onclick = e => { const b = e.target.closest('[data-id]'); if (b || e.target === el || e.target.closest('[data-x]')) { el.remove(); if (b) onPick(b.dataset.id); } };
+  el.querySelector('.pick-q').oninput = e => { const q = e.target.value.trim().toLowerCase(); el.querySelectorAll('[data-s]').forEach(b => b.hidden = !b.dataset.s.includes(q)); };
+  app.firstElementChild.appendChild(el);
+}
+
 V.swap = () => {
   const toks = swapTokens();
   // допуск изменения курса фиксированный 1%: если курс уйдёт сильнее, обмен отменится и деньги вернутся
@@ -2244,37 +2282,36 @@ V.swap = () => {
   const from = toks.find(t => t.id === st.from) || toks[0];
   const to = toks.find(t => t.id === st.to && t.id !== from.id) || toks.find(t => t.id !== from.id);
   st.from = from.id; st.to = to.id;
-  const pick = (which, cur) => `<div class="assets">${toks.filter(t => which === 'to' ? t.id !== from.id : true).map(t => `<button type="button" class="asset ${t.id === cur.id ? 'on' : ''}" data-${which}="${esc(t.id)}">
-      <span class="ico sm">${t.logo}</span><span><b>${esc(t.symbol)}</b><small>${fmt(t.balance)}</small></span></button>`).join('')}</div>`;
   const stake = !!st.stake, unstake = stake && from.id !== 'TON';
-  const title = !stake ? 'Обмен' : unstake ? 'Вывод из стейкинга' : 'Стейкинг';
-  const token = t => `<span class="tok"><span class="ico sm">${t.logo}</span><b>${esc(t.symbol)}</b></span>`;
+  const title = !stake ? 'Обменять' : unstake ? 'Вывод из стейкинга' : 'Стейкинг';
+  const token = (t, side) => `<button type="button" class="tok"${stake ? '' : ` data-open="${side}"`}><span class="ico sm">${t.logo}</span><b>${esc(t.symbol)}</b>${t.id === 'TON' ? '' : '<small class="net"></small>'}${stake ? '' : '<span class="ud"></span>'}</button>`;
   app.innerHTML = `<div class="view swap">
-    <div class="sheet-head"><button class="round" id="b-back" aria-label="Назад">${ic('back', 18)}</button><h2>${title}</h2>${stake || !chnAddrs() ? '<span></span>' : '<button type="button" class="pill" id="b-xs" style="white-space:nowrap;justify-self:end">Другие сети</button>'}</div>
+    <div class="sheet-head"><h2>${title}</h2><button class="round" id="b-back" aria-label="Закрыть">${ic('x', 18)}</button></div>
     ${stake ? `<p class="lead">${unstake ? 'tsTON меняется обратно на TON.' : '1 tsTON стоит дороже 1 TON, поэтому монет выходит меньше, а сумма в деньгах та же. Цена tsTON растёт за счёт наград.'}</p>` : ''}
     <div class="swap-box">
-      <div class="swap-head"><span>Отдаёшь</span><button type="button" id="b-max">Всё: ${fmt(from.balance, Math.min(from.decimals, 4))}</button></div>
-      <div class="swap-row"><input id="amt" inputmode="decimal" placeholder="0" value="${esc(st.amount)}" aria-label="Сумма">${token(from)}</div>
-      <div class="pct">${[25, 50, 75].map(p => `<button type="button" data-pct="${p}">${p}%</button>`).join('')}</div>
-      ${stake ? '' : pick('from', from)}
+      <div class="swap-head"><span>Отправить</span><span>Баланс: ${fmt(from.balance, Math.min(from.decimals, 4))} <button type="button" id="b-max">МАКС</button></span></div>
+      <div class="swap-row"><input id="amt" inputmode="decimal" placeholder="0" value="${esc(st.amount)}" aria-label="Сумма">${token(from, 'from')}</div>
     </div>
     <button class="flip" id="b-flip" aria-label="Поменять местами">${ic('updown', 20)}</button>
     <div class="swap-box">
-      <div class="swap-head"><span>Получаешь</span>${token(to)}</div>
-      ${stake ? '' : pick('to', to)}
-      <div class="quote" id="quote"><div class="q-main">Введи сумму</div></div>
+      <div class="swap-head"><span>Получить</span></div>
+      <div class="swap-row"><b class="got" id="got">0</b>${token(to, 'to')}</div>
     </div>
+    <div class="quote" id="quote"></div>
     ${stake && !unstake ? '<div class="swap-box" id="earn" hidden></div>' : ''}
+    <p class="rates" id="rates"></p>
+    ${stake || !chnAddrs() ? '' : '<button type="button" class="xs-link" id="b-xs">Обмен в других сетях</button>'}
     <div class="err" id="err"></div>
+    <p class="svc">Сервис предоставлен <b>STON.fi</b><br><a href="https://ston.fi/terms" target="_blank" rel="noopener">Условия</a> · <a href="https://ston.fi/privacy" target="_blank" rel="noopener">Политика</a></p>
     <button class="btn primary" id="b-go" disabled>Продолжить</button>
   </div>`;
   let timer, seq = 0;
   const quote = async () => {
     const v = $('#amt').value.trim().replace(',', '.'); st.amount = v;
     const re = new RegExp(`^\\d+(\\.\\d{1,${from.decimals}})?$`);
-    $('#err').textContent = ''; $('#b-go').disabled = true; S.swapSim = null;
-    if (!v || !re.test(v) || !(+v > 0)) { $('#quote').innerHTML = '<div class="q-main">Введи сумму</div>'; return; }
-    $('#quote').innerHTML = '<div class="q-main muted">Считаю курс…</div>';
+    $('#err').textContent = ''; $('#b-go').disabled = true; S.swapSim = null; $('#rates').hidden = false;
+    if (!v || !re.test(v) || !(+v > 0)) { $('#quote').innerHTML = ''; $('#got').textContent = '0'; return; }
+    $('#got').textContent = '…'; $('#quote').innerHTML = '';
     const my = ++seq;
     try {
       const sim = await stonSimulate(from, to, toUnits(v, from.decimals).toString(), st.slip);
@@ -2289,7 +2326,9 @@ V.swap = () => {
         const fit = Math.floor((S.balance - reserve - 0.01) * 1e4 - 1) / 1e4;
         if (fit > 0 && (+v > fit || fit - +v > 0.001)) { $('#amt').value = String(fit); return quote(); }
       }
-      $('#quote').innerHTML = `<div class="q-main">≈ ${fmt(got, Math.min(to.decimals, 6))} ${esc(to.symbol)}</div>
+      $('#got').textContent = fmt(got, Math.min(to.decimals, 4));
+      $('#rates').hidden = true;
+      $('#quote').innerHTML = `
         <div class="sum">
           ${st.stake && from.id === 'TON' ? '<div class="ton-back"><span>Это в TON, если вывести сейчас</span><span id="tonback">считаю…</span></div>' : ''}
           <div><span>Курс</span><span>1 ${esc(from.symbol)} = ${fmt(rate, rate < 1 ? 6 : 4)} ${esc(to.symbol)}</span></div>
@@ -2313,7 +2352,7 @@ V.swap = () => {
       $('#b-go').disabled = false;
     } catch (e) {
       if (my !== seq) return;
-      $('#quote').innerHTML = '<div class="q-main">—</div>';
+      $('#got').textContent = '—'; $('#quote').innerHTML = '';
       $('#err').textContent = e && e.message === 'router locked' ? 'Для такой маленькой суммы STON.fi использует остановленный пул. Деньги не списаны. Попробуй сумму побольше: от 0,5 TON работает через рабочий пул' : 'Обмен этой пары сейчас недоступен';
     }
   };
@@ -2346,10 +2385,32 @@ V.swap = () => {
   });
   $('#b-flip').onclick = () => { [st.from, st.to] = [st.to, st.from]; st.amount = ''; render('swap'); };
   if ($('#b-xs')) $('#b-xs').onclick = () => { S.xs = null; render('xswap'); };
-  app.querySelectorAll('[data-from]').forEach(b => b.onclick = () => { st.from = b.dataset.from; if (st.to === st.from) st.to = from.id; st.amount = ''; render('swap'); });
-  app.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { st.to = b.dataset.to; render('swap'); });
+  app.querySelectorAll('[data-open]').forEach(btn => btn.onclick = () => {
+    const side = btn.dataset.open;
+    if (side === 'from' && !toks.some(t => t.balance > 0)) return toast('На кошельке пока нет монет');
+    coinPicker(toks.filter(t => side === 'from' ? t.balance > 0 : t.id !== from.id).map(t => ({ id: t.id, logo: t.logo, name: t.symbol, sub: t.name || t.symbol, right: fmt(t.balance, 4) })), id => {
+      if (side === 'from') { st.from = id; if (st.to === id) st.to = from.id; st.amount = ''; } else st.to = id;
+      render('swap');
+    }, side === 'from' ? from.id : to.id, side === 'from' ? 'Отправить' : 'Получить');
+  });
+  // догружаем значки монет, которых ещё нет в кэше
+  const noImg = POPULAR.filter(t => !t.logo && !S.popImg[t.id] && toks.some(x => x.id === t.id && !x.logo.startsWith('<img')));
+  if (noImg.length) Promise.all(noImg.map(async t => {
+    try { const m = await get(`/v2/jettons/${t.friendly}`); const u = m.preview || m.metadata?.image; if (/^https:\/\//.test(u || '')) S.popImg[t.id] = u; } catch (e) {}
+  })).then(() => {
+    if (!noImg.some(t => S.popImg[t.id])) return;
+    try { localStorage.setItem('vxw-popimg', JSON.stringify(S.popImg)); } catch (e) {}
+    if (S.view === 'swap' && !st.amount && !document.querySelector('.picker.full')) render('swap');
+  });
+  // курс в обе стороны ещё до ввода суммы
+  stonSimulate(from, to, toUnits('1', from.decimals).toString(), st.slip).then(sim => {
+    const r = unitsToNum(sim.ask_units, to.decimals), el = $('#rates');
+    if (!el || !(r > 0) || st.from !== from.id || st.to !== to.id) return;
+    el.innerHTML = `1 ${esc(from.symbol)} ≈ ${fmt(r, r < 1 ? 3 : 2)} ${esc(to.symbol)}<br>1 ${esc(to.symbol)} ≈ ${fmt(1 / r, 1 / r < 1 ? 3 : 2)} ${esc(from.symbol)}`;
+  }).catch(() => {});
   $('#b-go').onclick = () => { if (S.swapSim) render('swapconfirm'); };
   if (st.amount) quote();
+  else $('#amt').focus(); // как в обычных кошельках: сразу клавиатура
 };
 
 V.swapconfirm = () => {
@@ -2656,6 +2717,32 @@ function priceChart(host, cgId) {
   load();
 }
 
+const COIN_ABOUT = {
+  'the-open-network': ['Gram — это родная монета блокчейна The Open Network, связанного с Telegram. Ею платят комиссии сети.',
+    [['сайт', 'https://ton.org'], ['документация', 'https://docs.ton.org'], ['github', 'https://github.com/ton-blockchain/ton'], ['telegram', 'https://t.me/toncoin']]],
+  tether: ['USDT — стейблкоин компании Tether, его цена привязана к доллару США.', [['сайт', 'https://tether.to']]]
+};
+const coinAbout = cg => COIN_ABOUT[cg] ? `<h3 class="coin-h">О токене</h3><p class="coin-about">${COIN_ABOUT[cg][0]}</p>` : '';
+const coinLinks = cg => !cg ? '' : `<h3 class="coin-h">Ссылки</h3><div class="coin-links">${[...(COIN_ABOUT[cg]?.[1] || []), ['coingecko', `https://www.coingecko.com/ru/coins/${encodeURIComponent(cg)}`]]
+  .map(l => `<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join('')}</div>`;
+// обзор монеты: капитализация, предложение, объём (CoinGecko)
+const CG_INFO = {};
+async function coinOverview(host, cgId) {
+  if (!host || !cgId) return;
+  try {
+    if (!CG_INFO[cgId]) {
+      const r = await fetch(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${cgId}`);
+      if (!r.ok) return;
+      CG_INFO[cgId] = (await r.json())[0];
+    }
+    const c = CG_INFO[cgId]; if (!c || !host.isConnected) return;
+    const n = v => v >= 1e9 ? fmt(v / 1e9, 2) + 'B' : v >= 1e6 ? fmt(v / 1e6, 2) + 'M' : fmt(v, 0);
+    const rows = [['Капитализация', c.market_cap, ' $'], ['Общее предложение', c.total_supply, ''], ['Объём в обращении', c.circulating_supply, ''], ['Объём за 24 ч', c.total_volume, ' $']].filter(x => x[1] > 0);
+    host.innerHTML = `<h3 class="coin-h">Обзор</h3><div class="coin-card">${rows.map(x => `<div class="coin-line"><span>${x[0]}</span><b>${n(x[1])}${x[2]}</b></div>`).join('')}</div>
+      <p class="coin-src">Данные: <a href="https://www.coingecko.com/ru/coins/${encodeURIComponent(cgId)}" target="_blank" rel="noopener">CoinGecko</a></p>`;
+  } catch (e) { /* без обзора */ }
+}
+
 V.asset = id => {
   id = String(id || 'TON'); S.assetId = id;
   const isTon = id === 'TON', isMkt = id.startsWith('mkt:');
@@ -2676,24 +2763,34 @@ V.asset = id => {
   const only = isTon ? e => e.actions?.[0]?.type === 'TonTransfer'
     : isMkt ? () => false
     : e => String(e.actions?.[0]?.JettonTransfer?.jetton?.address || '').toLowerCase() === raw;
-  app.innerHTML = `<div class="view coin">${tronHeader(symbol || name)}
-    <div class="coin-top"><div class="ico big">${logo}</div><p class="muted">Ваш баланс ${esc(name)}</p>
-      <p class="coin-bal">${S.hide ? '••••' : fmt(bal, Math.min(dec, 4))} <span>${esc(symbol)}</span></p>
-      <p class="muted">${price ? (bal ? `≈ $${fmt(bal * price, 2)} · ` : '') + `1 ${esc(symbol)} = $${fmt(price, price < 0.01 ? 6 : price < 1 ? 4 : 2)}` : ''}${chg}</p></div>
-    <div class="coin-acts">
-      <button class="act${isMkt || !bal ? ' off' : ''}" id="a-send"${isMkt || !bal ? ' disabled' : ''}><b>${ic('up', 24)}</b>Отправить</button>
-      <button class="act${isMkt ? ' off' : ''}" id="a-recv"${isMkt ? ' disabled' : ''}><b>${ic('down', 24)}</b>Получить</button>
-      ${isMkt ? '' : `<button class="act" id="a-swap"><b>${ic('swap', 24)}</b>Обмен</button><button class="act" id="a-addr"><b>${ic('copy', 24)}</b>Адрес</button>`}
+  const cg = isTon ? CG_ID.TON : mkt ? mkt.id : pop?.symbol === 'USD₮' ? CG_ID.USDT : '';
+  const tile = (id, icon, text, off) => `<button class="tile" id="${id}"${off ? ' disabled' : ''}>${ic(icon, 20)}<span>${text}</span></button>`;
+  app.innerHTML = `<div class="view coin2">${tronHeader(isTon ? 'Gram' : name)}
+    <p class="coin-net${isMkt ? '' : ' net-ton'}">${isMkt ? esc(symbol) : ''}</p>
+    <div class="ico coin-ico">${logo}</div>
+    ${cg ? '<div id="pchart"></div>' : price ? `<p class="coin-price">$${fmt(price, price < 0.01 ? 6 : price < 1 ? 4 : 2)}${chg}</p>` : ''}
+    ${isMkt ? `<div class="note">${esc(name)} работает в своей сети. Starlify Wallet пока хранит только TON и токены сети TON, поэтому отправка и получение ${esc(symbol)} недоступны</div>` : `
+    <h3 class="coin-h">Ваш баланс</h3>
+    <div class="coin-card">
+      <div class="coin-row"><div class="ico">${logo}</div><div><b>${S.hide ? '••••' : fmt(bal, Math.min(dec, 4))} ${esc(symbol)}</b><small>${price ? (S.hide ? '••••' : `${fmt(bal * price, 2)} $`) : ''}</small></div></div>
+      ${isTon ? `<button type="button" class="coin-row" id="a-stake"><div class="ico">${ic('up', 20)}</div><div><b>Стейкинг GRAM</b></div>${ic('chev', 16)}</button>` : ''}
     </div>
-    ${isMkt ? `<div class="note">${esc(name)} работает в своей сети. Starlify Wallet пока хранит только TON и токены сети TON, поэтому отправка и получение ${esc(symbol)} недоступны</div>` : ''}
-    <div id="pchart"></div>
-    <div class="list">${historyHtml(only, isMkt ? 'Истории нет' : `Операций с ${esc(symbol)} пока нет`)}</div>
+    <div class="tiles">${tile('a-send', 'up', 'Отправить', !bal)}${tile('a-recv', 'down', 'Получить')}${tile('a-swap', 'swap', 'Обмен')}${tile('a-addr', 'copy', 'Адрес')}</div>`}
+    <div class="coin-hh"><h3 class="coin-h">История транзакций</h3><button type="button" id="a-all">Смотреть все</button></div>
+    <div class="list coin-hist">${historyHtml(only, isMkt ? 'Истории нет' : `Операций с ${esc(symbol)} пока нет`)}</div>
+    ${coinAbout(cg)}
+    <div id="coin-info"></div>
+    ${coinLinks(cg)}
   </div>`;
   $('#b-back').onclick = () => render('home');
-  priceChart($('#pchart'), isTon ? CG_ID.TON : mkt ? mkt.id : pop?.symbol === 'USD₮' ? CG_ID.USDT : '');
+  priceChart($('#pchart'), cg);
+  coinOverview($('#coin-info'), cg);
   { const sw = $('#a-swap'); if (sw) { sw.onclick = () => { S.swap = isTon ? { from: 'TON', to: POPULAR[0].id, amount: '', slip: 0.01 } : null; render('swap'); }; $('#a-addr').onclick = () => copy(S.addr, 'Адрес скопирован'); } }
-  $('#a-send').onclick = () => { S.draft = null; render('send', isTon ? 'TON' : j?.jetton.address); };
-  $('#a-recv').onclick = () => render('receive');
+  { const st = $('#a-stake'); if (st) st.onclick = openStake; }
+  app.querySelectorAll('.coin-hist .item.ev').forEach((el, i) => { if (i > 2) el.remove(); });
+  $('#a-all').onclick = () => { S.tab = 'history'; render('home'); };
+  { const sb = $('#a-send'); if (sb) sb.onclick = () => { S.draft = null; render('send', isTon ? 'TON' : j?.jetton.address); }; }
+  { const rb = $('#a-recv'); if (rb) rb.onclick = () => render('receive'); }
   app.querySelectorAll('.item.ev').forEach(el => el.onclick = () => render('tx', S.events[+el.dataset.i]));
   bindHistoryTools();
 };
@@ -2800,6 +2897,53 @@ function priceUsd(x) {
   const j = S.jettons.find(z => z.jetton.address === x.id);
   return j?.price?.prices?.USD || S.prices?.[String(x.id).toLowerCase()] || 0;
 }
+/* ---------- отправка: сначала монета, потом сеть (только если их несколько) ---------- */
+function sendOptions() {
+  const out = [];
+  const add = (k, sym, name, logo, net, bal, go) => { if (bal > 0) out.push({ k, sym, name, logo, net, bal, go }); };
+  const ton = id => () => { const p = S.pickKeep || {}; S.pickKeep = null; S.draft = { ...p, asset: id }; render('send'); };
+  const trx = token => () => { S.trx = { token, to: '', amount: '' }; render('trxsend'); };
+  add('GRAM', 'GRAM', 'Gram', TON_LOGO, 'ton', S.balance, ton('TON'));
+  for (const j of S.jettons) {
+    if (isScamJetton(j)) continue;
+    const a = assets().find(x => x.id === j.jetton.address), usdt = a.id === POPULAR[0].id;
+    add(usdt ? 'USDT' : a.id, usdt ? 'USDT' : a.symbol, usdt ? 'Tether' : a.name, usdt ? USDT_LOGO : assetLogo(a), 'ton', a.balance, ton(a.id));
+  }
+  if (trxOn() && trxAddr() && TRXS.ok) {
+    add('USDT', 'USDT', 'Tether', USDT_LOGO, 'trc', Number(TRXS.usdt) / 1e6, trx('USDT'));
+    add('TRX', 'TRX', 'TRON', TRON_LOGO, 'trc', Number(TRXS.trx) / 1e6, trx('TRX'));
+  }
+  if (chnAddrs()) for (const [id, sym, sub, net] of CH_ROWS) {
+    const v = CHS.v[id]; if (v === undefined || !CSEND.can(id)) continue;
+    const c = CH_COINS.find(x => x.k === sym);
+    add(sym, sym, c ? c.name : sub, c ? c.logo() : LOGOS[sym], net, Number(v) / 10 ** CHN.DEC[id], () => { S.chn = { id, to: '', amount: '', max: false }; render('chnsend'); });
+  }
+  return out;
+}
+V.sendpick = coin => {
+  const all = sendOptions();
+  const nets = coin ? all.filter(o => o.k === coin) : [];
+  const row = (key, logo, title, sub, right) => `<div class="item tap" data-rc="${esc(key)}"><div class="ico">${logo}</div><div class="mid"><b>${esc(title)}</b><small>${esc(sub)}</small></div><div class="right">${right}</div></div>`;
+  const keys = [...new Set(all.map(o => o.k))];
+  const rows = coin
+    ? nets.map((o, i) => row(String(i), o.logo, CH_NET[o.net]?.name || 'TON', o.sym, hid(fmtAmt(o.bal))))
+    : keys.map(k => { const l = all.filter(o => o.k === k); return row(k, l[0].logo, l[0].sym, l[0].name, hid(fmtAmt(l.reduce((n, o) => n + o.bal, 0)))); });
+  app.innerHTML = `<div class="view send rcv">${tronHeader(coin ? 'Выбери сеть' : 'Отправить')}
+    ${coin ? '' : '<input class="pick-q" placeholder="Поиск" autocomplete="off" aria-label="Поиск">'}
+    ${rows.length ? `<div class="list pick-list">${rows.join('')}</div>` : '<div class="empty">На кошельке пока нет монет</div>'}</div>`;
+  $('#b-back').onclick = () => coin ? render('sendpick') : render('home');
+  const q = app.querySelector('.pick-q');
+  if (q) q.oninput = () => app.querySelectorAll('[data-rc]').forEach(el => el.hidden = !el.textContent.toLowerCase().includes(q.value.trim().toLowerCase()));
+  app.querySelectorAll('[data-rc]').forEach(el => el.onclick = () => {
+    if (coin) return nets[+el.dataset.rc].go();
+    const l = all.filter(o => o.k === el.dataset.rc);
+    if (l.length === 1) l[0].go(); else render('sendpick', el.dataset.rc);
+  });
+  const again = () => { if (S.view === 'sendpick' && !coin && !q?.value && sendOptions().length !== all.length) render('sendpick'); };
+  chnLoad().then(again);
+  if (trxOn() && trxAddr() && !TRXS.ok && !TRXS.loading) { TRXS.loading = true; tronLoad().finally(() => { TRXS.loading = false; again(); }); }
+};
+
 V.send = preset => {
   const d = S.draft || { asset: preset || 'TON' };
   const list = assets();
@@ -2808,24 +2952,23 @@ V.send = preset => {
   const uahK = S.rate.usd && S.rate.uah ? S.rate.uah / S.rate.usd : 0;
   let fiat = px > 0 ? d.fiat || '' : '';
   const unit = () => fiat === 'UAH' ? px * uahK : px;
-  app.innerHTML = `<div class="view sheet">
+  app.innerHTML = `<div class="view sheet send sform">
     <div class="sheet-head">
       <button class="round" id="b-back" aria-label="Назад">${ic('back', 18)}</button>
       <h2>Отправить ${esc(cur.symbol)}</h2>
       <button class="round" id="b-close" aria-label="Закрыть">${ic('x', 18)}</button>
     </div>
-    ${netPills('ton')}
     <div class="box addr">
-      <div class="box-main"><small>Адрес</small><textarea id="to" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="UQ…, EQ… или имя.ton">${esc(d.to || '')}</textarea></div>
-      ${(!window.NativeApp?.scan && 'BarcodeDetector' in window) ? '<button class="pill" id="b-scanto" type="button">QR</button>' : ''}
+      <div class="box-main"><small>Адрес или имя</small><textarea id="to" rows="1" autocomplete="off" autocapitalize="off" spellcheck="false">${esc(d.to || '')}</textarea></div>
       <button class="pill" id="b-paste" type="button">Вставить</button>
+      ${(!window.NativeApp?.scan && 'BarcodeDetector' in window) ? `<button class="pill" id="b-scanto" type="button" aria-label="Сканировать QR">${ic('scan', 20)}</button>` : ''}
       ${window.NativeApp?.scan ? `<button class="round qr" id="b-qr" type="button" aria-label="Сканировать QR">${ic('scan', 20)}</button>` : ''}
     </div>
     <div id="fav"></div>
     ${sendPickList().length ? `<div class="recents">${sendPickList().map(r => `<button type="button" class="chip-btn${r.fav ? ' fav' : ''}" data-to="${esc(r.addr)}">${r.fav ? '★ ' : ''}${esc(r.name)}</button>`).join('')}</div>` : ''}
     <div class="box amount">
-      <div class="box-main"><small>Сумма</small><input id="amt" inputmode="decimal" placeholder="0" value="${esc(d.amountInput || d.amount || '')}"></div>
-      <button class="asset-pill" id="b-asset" type="button"><span class="ico sm">${assetLogo(cur)}</span><b>${esc(fiat || cur.symbol)}</b>${ic('chevDown', 16)}</button>
+      <div class="box-main"><input id="amt" inputmode="decimal" placeholder="Сумма" aria-label="Сумма" value="${esc(d.amountInput || d.amount || '')}"></div>
+      <button class="asset-pill" id="b-asset" type="button"><span class="ico sm">${assetLogo(cur)}</span><b>${esc(fiat || cur.symbol)}</b>${ic('updown', 16)}</button>
     </div>
     <div class="under">
       <button type="button" class="conv" id="b-conv" ${px ? '' : 'disabled'}><span id="conv">—</span>${px ? ic('updown', 14) : ''}</button>
@@ -2905,11 +3048,10 @@ V.send = preset => {
   $('#amt').oninput = () => { check(); };
   $('#b-back').onclick = () => { S.draft = null; render('home'); };
   $('#b-close').onclick = () => { S.draft = null; render('home'); };
-  bindNetPills('ton', () => {}, () => { S.draft = null; S.trx = { token: 'USDT', to: '', amount: '' }; render('trxsend'); });
   app.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { ta.value = b.dataset.to; grow(); check(); $('#amt').focus(); });
   $('#b-paste').onclick = async () => { try { ta.value = (await navigator.clipboard.readText()).trim(); fromLink(); fromDomain(); grow(); check(); } catch (e) { toast('Браузер не дал прочитать буфер. Вставь вручную'); } };
   { const bsc = $('#b-scanto'); if (bsc) bsc.onclick = () => { S.draft = Object.assign({}, keep(), { asset: cur.id }); render('scanTo'); }; }
-  $('#b-asset').onclick = () => { $('#picker').hidden = false; };
+  $('#b-asset').onclick = () => { const k = keep(); S.pickKeep = { to: k.to, comment: k.comment }; render('sendpick'); };
   $('#b-pclose').onclick = () => { $('#picker').hidden = true; };
   app.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => { S.draft = { ...keep(), amountInput: '', fiat: '', asset: b.dataset.pick }; V.send(); });
   $('#b-conv').onclick = () => {
@@ -2927,6 +3069,7 @@ V.send = preset => {
     $('#amt').value = String(max); check();
   };
   check();
+  if (!d.to) ta.focus();
   $('#b-next').onclick = async () => {
     let to = $('#to').value.trim(); const comment = $('#cmt').value, amount = tokenAmount();
     const err = m => { $('#err').textContent = m; };
@@ -2972,17 +3115,17 @@ V.confirmSend = () => {
   const uah = v => S.rate.uah ? ` (≈ ${fmt(v * S.rate.uah, 2)} ${SIGN})` : '';
   const cur = assets().find(x => x.id === d.asset) || { id: d.asset, symbol: d.symbol };
   const usd = priceUsd(cur) * +d.amount;
-  app.innerHTML = `<div class="view cf">
+  app.innerHTML = `<div class="view send cf cfs">
     <div class="cf-bar"><button class="round" id="b-back" aria-label="Назад">${ic('back', 20)}</button><h3>Отправить</h3><button class="round" id="b-close" aria-label="Закрыть">${ic('x', 20)}</button></div>
     <div class="cf-head"><div class="cf-logo">${assetLogo(cur)}</div><h2 class="sub">Отправка ${esc(d.symbol)}</h2></div>
     ${d.scamTo ? '<div class="note scam-note"><b>Осторожно: адрес помечен как мошеннический.</b> Отправляй, только если точно знаешь получателя — вернуть перевод будет нельзя.</div>' : ''}
     <div class="cf-card">
       <div class="cf-row"><span>Кошелёк</span><b>${esc(walletName())}</b></div>
       <div class="cf-to"><span>Получатель</span>${contactName(d.to) ? `<b>${esc(contactName(d.to))}</b>` : ''}${d.shown && d.shown !== d.to ? `<b>${esc(d.shown)}</b>` : ''}<b class="addr">${esc(d.to)}</b></div>
+      <div class="cf-row"><span>Комиссия</span><b id="fee">считаю…</b></div>
       <div class="cf-row"><span>${d.all ? 'Весь баланс' : 'Сумма'}</span><b>${esc(d.amount)} ${esc(d.symbol)}${usd ? `<small>${fmt(usd, 2)} $${S.rate.uah && S.rate.usd ? ` · ${fmt(usd / S.rate.usd * S.rate.uah, 2)} ${SIGN}` : ''}</small>` : ''}</b></div>
       ${d.comment ? `<div class="cf-row"><span>Комментарий</span><b class="user-text">${esc(d.comment)}</b></div>` : ''}
-      <div class="cf-row"><span>Комиссия</span><b id="fee">считаю…</b></div>
-      <div class="cf-row"><span>${d.all ? 'Получатель получит' : 'Всего спишется'}</span><b id="total">—</b></div>
+      <div class="cf-row" ${d.all ? '' : 'hidden'}><span>${d.all ? 'Получатель получит' : 'Всего спишется'}</span><b id="total">—</b></div>
     </div>
     ${d.similar ? `<div class="note scam-note"><b>Адрес похож на знакомый, но это другой.</b> Знакомый: ${esc(d.similar)}</div>
     <label class="drain-ok"><input type="checkbox" id="sim-ok"> <span>Адрес проверен полностью</span></label>` : d.fresh ? '<div class="note">Ты ещё не отправлял(а) на этот адрес.</div>' : ''}
@@ -3084,7 +3227,12 @@ async function sendNow(secretKey) {
         <div class="cf-row"><span>Обозреватель</span><b><a href="${S.net === 'testnet' ? 'https://testnet.tonviewer.com/' : 'https://tonviewer.com/'}${esc(d.to)}" target="_blank" rel="noopener">Открыть в Tonviewer</a></b></div></div>` : ''}
       ${done && !d.kind ? '<button class="btn" id="b-share">Поделиться</button>' : ''}
       <button class="btn primary" id="b-home">К кошельку</button></div>`;
-    $('#b-home').onclick = () => { render('home'); refresh(); setTimeout(refresh, 12000); };
+    const toHistory = () => { S.tab = 'history'; render('home'); refresh(); setTimeout(refresh, 12000); };
+    $('#b-home').textContent = 'Готово';
+    $('#b-home').onclick = toHistory;
+    // сам переходит в историю, если на экране ничего не нажали
+    const doneView = app.firstElementChild, auto = setTimeout(() => { if (doneView.isConnected) toHistory(); }, 5000);
+    doneView.addEventListener('pointerdown', () => clearTimeout(auto));
     const share = $('#b-share');
     if (share) share.onclick = () => {
       const text = `Отправлено ${d.amount} ${d.symbol}\nКому: ${d.shown || d.to}\n${new Date().toLocaleString(numLocale())}\nStarlify Wallet`;
@@ -3098,6 +3246,48 @@ async function sendNow(secretKey) {
     $('#b-back').onclick = () => render(d.kind === 'nft' ? 'nftConfirm' : d.kind === 'swap' ? 'swap' : 'confirmSend');
   }
 }
+
+const FIAT_NAMES = { UAH: 'Украинская гривна', EUR: 'Евро', PLN: 'Польский злотый', KZT: 'Казахстанский тенге', RUB: 'Российский рубль', GBP: 'Британский фунт', CHF: 'Швейцарский франк', CZK: 'Чешская крона', SEK: 'Шведская крона', NOK: 'Норвежская крона', DKK: 'Датская крона', HUF: 'Венгерский форинт', RON: 'Румынский лей', BGN: 'Болгарский лев', MDL: 'Молдавский лей', BYN: 'Белорусский рубль', GEL: 'Грузинский лари', AMD: 'Армянский драм', AZN: 'Азербайджанский манат', UZS: 'Узбекский сум', KGS: 'Киргизский сом', TRY: 'Турецкая лира', ILS: 'Израильский шекель', AED: 'Дирхам ОАЭ', INR: 'Индийская рупия', CNY: 'Китайский юань', JPY: 'Японская иена', KRW: 'Южнокорейская вона', THB: 'Тайский бат', CAD: 'Канадский доллар', AUD: 'Австралийский доллар', BRL: 'Бразильский реал' };
+V.setpick = kind => {
+  const stored = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  const P = {
+    fiat: ['Основная валюта', FC, Object.keys(FIATS).map(k => [k, k, FIAT_NAMES[k] || ''])],
+    lang: ['Язык', stored('vxw-lang') || 'auto', [['auto', 'Системный', ''], ['en', 'Английский', 'English'], ['ru', 'Русский', 'Русский']]],
+    theme: ['Оформление', stored('vxw-theme') || 'ny', [['auto', 'Системное', ''], ['ny', 'Новогоднее', ''], ['std', 'Тёмное', ''], ['gray', 'Серое', ''], ['light', 'Светлое', '']]]
+  };
+  const [title, cur, rows] = P[kind] || P.theme;
+  app.innerHTML = `<div class="view pickset">${tronHeader(title)}
+    ${kind === 'theme' ? '<h3 class="coin-h">Цветовая схема</h3>' : ''}
+    ${kind === 'fiat' ? '<input class="pick-q" placeholder="Поиск" autocomplete="off" aria-label="Поиск">' : ''}
+    <div class="coin-card">${rows.map(r => `<button type="button" class="coin-line pick" data-v="${r[0]}"><span><b>${r[1]}</b> ${r[2]}</span>${r[0] === cur ? ic('check', 20) : ''}</button>`).join('')}</div></div>`;
+  $('#b-back').onclick = () => render('settings');
+  const q = app.querySelector('.pick-q');
+  if (q) q.oninput = () => app.querySelectorAll('[data-v]').forEach(el => el.hidden = !el.textContent.toLowerCase().includes(q.value.trim().toLowerCase()));
+  app.querySelectorAll('[data-v]').forEach(el => el.onclick = () => {
+    const v = el.dataset.v;
+    try { if (kind === 'lang' && v === 'auto') localStorage.removeItem('vxw-lang'); else localStorage.setItem('vxw-' + kind, v); } catch (e) {}
+    if (kind !== 'theme') return location.reload();
+    S.theme = v === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'std') : v;
+    document.documentElement.dataset.theme = S.theme; setThemeColor(); render('setpick', 'theme');
+  });
+};
+
+V.setver = async () => {
+  if (S.watch || !S.pub) return render('settings');
+  const list = [];
+  for (const v of VERSIONS) list.push([v, short(friendly((await makeWallet(v, S.pub).getAddress()).toString(false), false))]);
+  app.innerHTML = `<div class="view pickset">${tronHeader('Версия кошелька')}
+    <div class="coin-card">${list.map(([v, a]) => `<button type="button" class="coin-line pick" data-v="${v}"><span><b>${esc(VER_NAME[v] || v)}</b> ${esc(a)}</span>${v === S.ver ? ic('check', 20) : ''}</button>`).join('')}</div>
+    <p class="muted">У каждой версии свой адрес и свой баланс. Фраза та же, деньги никуда не переводятся: можно вернуться обратно.</p></div>`;
+  $('#b-back').onclick = () => render('settings');
+  app.querySelectorAll('[data-v]').forEach(el => el.onclick = async () => {
+    const v = el.dataset.v; if (v === S.ver) return;
+    const all = readWallets(), rec = all?.list.find(x => x.id === all.active); if (!rec) return;
+    const addr = await makeWallet(v, S.pub).getAddress();
+    rec.ver = v; rec.raw = addr.toString(false).toLowerCase();
+    writeWallets(all); location.reload();
+  });
+};
 
 V.settings = () => {
   app.innerHTML = `<div class="view">
@@ -3136,7 +3326,7 @@ V.settings = () => {
     : `<span style="width:${sz}px;height:${sz}px;border-radius:50%;background:var(--raised);display:grid;place-items:center;font-weight:700;font-size:${Math.round(sz * .42)}px;flex:none">${esc((tgName[0] || '?').toUpperCase())}</span>`;
   const list = app.querySelector('.list.group'), view = list.parentElement;
   const page = S.setPage || '';
-  const PAGES = { prof: ['Профиль', 'user', []], wal: ['Кошелёк', 'wallet', ['b-wallets', 'b-book', 'b-tc', 'b-phrase']], sec: ['Безопасность', 'key', ['b-pin', 'b-bio', 'b-webbio', 'b-lock', 'b-notify', 'b-hidescam']], app: ['Настройки приложения', 'settings', ['b-sound', 'b-theme', 'b-fiat', 'b-lang']] };
+  const PAGES = { prof: ['Профиль', 'user', []], wal: ['Кошелёк', 'wallet', ['b-wallets', 'b-book', 'b-tc', 'b-phrase']], ntf: ['Уведомления', 'activity', ['b-notify', 'b-sound']], sec: ['Безопасность', 'key', ['b-pin', 'b-bio', 'b-webbio', 'b-lock', 'b-hidescam']], app: ['Настройки приложения', 'settings', ['b-sound', 'b-theme', 'b-fiat', 'b-lang']] };
   const row = (id, icon, name) => `<button class="setting" id="${id}"><i class="s-ico">${ic(icon, 22)}</i><span>${name}</span></button>`;
   const card = html => { const d = document.createElement('div'); d.className = 'list group'; d.innerHTML = html; list.before(d); return d; };
   const icons = { 'b-wallets': 'layers', 'b-book': 'edit', 'b-tc': 'link', 'b-phrase': 'key', 'b-pin': 'key', 'b-bio': 'check', 'b-webbio': 'check', 'b-lock': 'clock', 'b-notify': 'activity', 'b-hidescam': 'eyeOff', 'b-sound': 'activity', 'b-theme': 'image', 'b-lang': 'refresh', 'b-fiat': 'percent' };
@@ -3158,27 +3348,49 @@ V.settings = () => {
       { const a = $('#b-caddr'); if (a) a.onclick = () => copy(S.addr, 'Адрес скопирован'); const t = $('#b-ctrx'); if (t) t.onclick = () => copy(trxAddr(), 'Адрес скопирован'); }
     } else {
       view.querySelector('.profile').innerHTML = `<h2>${PAGES[page][0]}</h2>`;
+      if (page === 'ntf') {
+        view.classList.add('tk');
+        box.querySelector('#b-notify')?.insertAdjacentHTML('afterend', '<p class="set-note">Сообщать, когда на кошелёк пришли деньги.</p>');
+        box.querySelector('#b-sound')?.insertAdjacentHTML('afterend', '<p class="set-note">Звук при отправке и получении.</p>');
+        box.classList.add('plain');
+      }
+      if (page === 'sec') {
+        view.classList.add('tk');
+        const part = (ids, text) => {
+          const els = ids.map(id => box.querySelector('#' + id)).filter(Boolean); if (!els.length) return;
+          const g = card(''); els.forEach(el => g.append(el)); g.insertAdjacentHTML('afterend', `<p class="set-note">${text}</p>`);
+        };
+        part(['b-pin', 'b-bio', 'b-webbio'], 'Кошелёк всегда можно разблокировать ПИН-кодом.');
+        part(['b-lock'], 'Через это время без действий кошелёк заблокируется.');
+        part(['b-hidescam'], 'Подозрительные токены и операции не показываются.');
+        box.remove();
+      }
     }
   } else {
-    view.querySelector('.profile').remove();
-    if (tgu) card(`<button class="setting pcard" id="pg-prof">${tgPhoto(34)}<span class="pc"><b>${esc(tgName)}</b><small>${esc(tgSub)}</small></span>${ic('chev', 16)}</button>`);
-    card(`<button class="setting pcard" id="pg-wal">${walletAvatar(loadStore(), 34)}<span class="pc"><b>${esc(walletName())}</b><small>${esc(short(S.addr))}</small></span>${ic('chev', 16)}</button>`);
-    card(['sec', 'app'].map(k => row('pg-' + k, PAGES[k][1], PAGES[k][0])).join(''));
-    card(row('b-spay', 'layers', 'Starlify Pay'));
-    card(`<a class="setting" href="https://starlify.xyz/help.html" target="_blank" rel="noopener" id="l-help"><i class="s-ico">${ic('check', 22)}</i><span>Справка</span></a>`
-      + `<a class="setting" href="https://starlify.xyz/contact.html" target="_blank" rel="noopener" id="l-support"><i class="s-ico">${ic('send', 22)}</i><span>Связь и поддержка</span></a>`);
-    // цветные плитки значков, как в CryptoBot
-    const tiles = { 'pg-sec': '#30A46C', 'pg-app': '#8A8F98', 'b-spay': '#5B6CF0', 'l-stars': '#E9B659', 'l-help': '#2F9FF0', 'l-support': '#9B5CF6', 'b-locknow': '#E8A23A' };
-    for (const [id, col] of Object.entries(tiles)) { const el = document.getElementById(id); if (el) el.style.setProperty('--tile', col); }
-    card(row('b-locknow', 'key', 'Заблокировать'));
+    view.querySelector('.profile').innerHTML = '<h2>Настройки</h2>';
+    view.classList.add('tk');
+    const group = ids => { const box = card(''); for (const id of ids) { const el = document.getElementById(id); if (el) box.append(el); } return box; };
+    const line = (id, name, icon) => `<button class="setting" id="${id}"><span>${name}</span><i class="s-ico">${ic(icon, 22)}</i></button>`;
+    const link = (id, name, icon, href) => `<a class="setting" id="${id}" href="${href}" target="_blank" rel="noopener"><span>${name}</span><i class="s-ico">${ic(icon, 22)}</i></a>`;
+    if (tgu) card(`<button class="setting pcard" id="pg-prof">${tgPhoto(40)}<span class="pc"><b>${esc(tgName)}</b><small>${esc(tgSub)}</small></span>${ic('chev', 16)}</button>`);
+    card(`<button class="setting pcard" id="b-custom">${walletAvatar(loadStore(), 40)}<span class="pc"><b>${esc(walletName())} <em>${esc(VER_NAME[S.ver] || S.ver || '')}</em></b><small>Кастомизировать</small></span>${ic('chev', 16)}</button>`);
+    const g1 = group(['b-phrase']); g1.insertAdjacentHTML('beforeend', line('pg-sec', 'Безопасность', 'key'));
+    const g2 = group([]);
+    g2.insertAdjacentHTML('beforeend', line('pg-ntf', 'Уведомления', 'activity') + line('pg-wal', 'Кошелёк и адреса', 'wallet')
+      + (S.watch ? '' : `<button class="setting" id="b-ver"><span>Версия кошелька</span><span class="setting-val">${esc(VER_NAME[S.ver] || S.ver)}${ic('chev', 16)}</span></button>`));
+    for (const id of ['b-fiat', 'b-tc', 'b-lang', 'b-theme']) { const el = document.getElementById(id); if (el) g2.append(el); }
+    card(line('b-spay', 'Starlify Pay', 'layers') + link('l-help', 'Справка', 'check', 'https://starlify.xyz/help.html') + link('l-support', 'Поддержка', 'send', 'https://starlify.xyz/contact.html'));
+    card(line('b-locknow', 'Заблокировать', 'key'));
     card('').append($('#b-del'));
-    $('#b-del').innerHTML = `<i class="s-ico">${ic('x', 22)}</i><span>Удалить кошелёк</span>`;
+    $('#b-del').innerHTML = `<span>Удалить кошелёк</span><i class="s-ico">${ic('x', 22)}</i>`;
     list.insertAdjacentHTML('beforebegin', '<p class="version">Версия 1.9 · Starlify Wallet</p>');
+    if ($('#b-ver')) $('#b-ver').onclick = () => render('setver');
+    $('#b-custom').onclick = () => render('rename', { id: readWallets().active, from: 'settings' });
   }
   list.hidden = true;
   if (!$('#b-del')) list.insertAdjacentHTML('beforeend', '<button id="b-del"></button>');
   view.querySelector('p.muted')?.remove();
-  $('#b-back').innerHTML = ic(page ? 'back' : 'x', 26);
+  $('#b-back').innerHTML = ic('back', 22);
   $('#b-back').setAttribute('aria-label', 'Назад');
   $('#b-back').onclick = () => { if (page) { S.setPage = ''; render('settings'); } else render('home'); };
   for (const k of Object.keys(PAGES)) { const b = $('#pg-' + k); if (b) b.onclick = () => { S.setPage = k; render('settings'); scrollTo(0, 0); }; }
@@ -3223,7 +3435,7 @@ V.settings = () => {
       check: async pin => { const r = await bioEnable(pin); if (r === true) { render('settings'); toast('Вход по отпечатку включён'); return true; } return r; }
     });
   };
-  $('#b-lang').onclick = () => { try { localStorage.setItem('vxw-lang', lang() === 'en' ? 'ru' : 'en'); } catch (e) {} location.reload(); };
+  $('#b-lang').onclick = () => render('setpick', 'lang');
   $('#b-notify').onclick = async () => {
     if (notifyOn()) { try { localStorage.setItem('vxw-ntf', '0'); } catch (e) {} }
     else {
@@ -3238,18 +3450,8 @@ V.settings = () => {
   $('#b-sound').onclick = () => { try { localStorage.setItem('vxw-snd', soundOn() ? '0' : '1'); } catch (e) {} if (soundOn()) chime('ok'); render('settings'); };
   $('#b-hidescam').onclick = () => { S.hideScam = !S.hideScam; try { localStorage.setItem('vxw-hidescam', S.hideScam ? '1' : '0'); } catch (e) {} lastSig = ''; render('settings'); };
   $('#b-del').onclick = () => render('reset');
-  $('#b-fiat').onclick = () => {
-    const list = Object.keys(FIATS), next = list[(list.indexOf(FC) + 1) % list.length];
-    try { localStorage.setItem('vxw-fiat', next); } catch (e) {}
-    location.reload();
-  };
-  $('#b-theme').onclick = () => {
-    S.theme = { ny: 'std', std: 'gray', gray: 'light', light: 'ny' }[S.theme] || 'ny';
-    document.documentElement.dataset.theme = S.theme;
-    setThemeColor();
-    try { localStorage.setItem('vxw-theme', S.theme); } catch (e) {}
-    render('settings');
-  };
+  $('#b-fiat').onclick = () => render('setpick', 'fiat');
+  $('#b-theme').onclick = () => render('setpick', 'theme');
   bindInstall();
 };
 
@@ -3270,20 +3472,54 @@ V.book = () => {
   });
 };
 
-V.phrase = () => pinPad({
+const bkKey = () => 'vxw-bk-' + ((loadStore() || {}).pub || 'x');
+V.phrase = quiet => {
+  let done = ''; try { done = localStorage.getItem(bkKey()) || ''; } catch (e) {}
+  app.innerHTML = `<div class="view phr">
+    ${tronHeader('Секретная фраза')}
+    <h3>Вручную</h3>
+    <p class="muted">Создайте резервную копию своего кошелька вручную, записав секретную фразу.</p>
+    ${/^\d{4}-\d\d-\d\d$/.test(done) ? `<div class="phr-done"><i>${ic('check', 22)}</i><div><b>Резервная копия сделана</b><small>Последняя ${done}</small></div></div>` : ''}
+    <button type="button" class="phr-row" id="b-open"><span>Показать секретную фразу</span>${ic('key', 22)}</button>
+  </div>`;
+  $('#b-back').onclick = () => render(S.banned ? 'banned' : 'settings');
+  $('#b-open').onclick = phraseWarn;
+  if (quiet !== true) phraseWarn();
+};
+// шторка «Проверка безопасности» поверх экрана фразы
+function phraseWarn() {
+  if (app.querySelector('.warn-back')) return;
+  const el = document.createElement('div');
+  el.className = 'warn-back';
+  el.innerHTML = `<div class="warn-sheet" role="dialog" aria-label="Проверка безопасности">
+    <button type="button" class="round" data-x aria-label="Закрыть">${ic('x', 18)}</button>
+    <div class="warn-ico">!</div>
+    <h2>Проверка безопасности</h2>
+    <ul><li>Никогда не делитесь секретной фразой ни с кем.</li><li>Если у кого-то есть ваша секретная фраза, он сможет получить доступ к кошельку и вывести средства.</li><li>Поддержка Starlify никогда не попросит вашу секретную фразу.</li></ul>
+    <label class="warn-check"><input type="checkbox" id="warn-ok"><span>Я понимаю, что передача секретной фразы может привести к <b>безвозвратной потере средств.</b></span></label>
+    <button type="button" class="btn primary" id="b-show" disabled>Показать секретную фразу</button>
+  </div>`;
+  app.firstElementChild.appendChild(el);
+  el.onclick = e => { if (e.target === el || e.target.closest('[data-x]')) el.remove(); };
+  el.querySelector('#warn-ok').onchange = e => { el.querySelector('#b-show').disabled = !e.target.checked; };
+  el.querySelector('#b-show').onclick = askPhrasePin;
+}
+const askPhrasePin = () => pinPad({
   title: 'Введи ПИН-код', sub: 'Чтобы показать секретную фразу', throttle: true,
   back: () => render('settings'),
   check: async pin => { let w; try { w = await decryptWords(pin); } catch (e) { return false; } showPhrase(w); return true; }
 });
 function showPhrase(w) {
   S.view = 'phrase';
-  app.innerHTML = `<div class="view">
-    <button class="back" id="b-back">${ic('back', 16)}Назад</button>
-    <h2>Секретная фраза</h2>
-    <div class="note"><b>Убедись, что никто не смотрит на экран.</b> Никому не отправляй фразу и не вставляй её на сайты. Поддержка никогда её не спрашивает. Если копируешь, вставь сразу в надёжное место.</div>
-    <div class="words">${w.map((x, i) => `<div><i>${i + 1}</i>${esc(x)}</div>`).join('')}</div>
+  app.innerHTML = `<div class="view seed">
+    <button class="round" id="b-back" aria-label="Назад">${ic('back', 18)}</button>
+    <h2>Ваша секретная фраза</h2>
+    <p class="muted">Запишите эти слова с их номерами и сохраните в надёжном месте. Никому их не отправляйте.</p>
+    <div class="seed-words" style="grid-template-rows:repeat(${Math.ceil(w.length / 2)},auto)">${w.map((x, i) => `<div><i>${i + 1}.</i>${esc(x)}</div>`).join('')}</div>
     <button class="btn" id="b-copy">Скопировать фразу</button>
+    <button class="btn primary" id="b-done">${w.length === 24 ? 'Проверить резервную копию' : 'Готово'}</button>
   </div>`;
+  $('#b-done').onclick = () => { if (w.length !== 24) return $('#b-back').click(); S.newWords = w.slice(); S.backup = S.newWords; render('confirm'); };
   $('#b-back').onclick = () => render(S.banned ? 'banned' : 'settings');
   $('#b-copy').onclick = () => copySeed(w);
   setTimeout(() => { if (S.view === 'phrase') render('settings'); }, 60000);
@@ -3410,8 +3646,8 @@ V.tron = () => {
 V.trxsend = () => {
   const addr = trxAddr(), d = S.trx || (S.trx = { token: 'USDT', to: '', amount: '' });
   let fee = null, feeErr = '', recipientNew = false, seq = 0;
-  app.innerHTML = `<div class="view sheet">${tronHeader('Отправить')}${netPills('tron')}
-    <div class="seg"><button class="pill${d.token === 'USDT' ? ' on' : ''}" data-tk="USDT">USDT</button><button class="pill${d.token === 'TRX' ? ' on' : ''}" data-tk="TRX">TRX</button></div>
+  app.innerHTML = `<div class="view sheet">${tronHeader('Отправить ' + d.token)}
+    <p class="muted" style="margin:0 0 10px">${d.token === 'USDT' ? 'TRC20 · TRON' : 'TRON'}</p>
     <div class="box"><div class="box-main"><small>Адрес получателя (T…)</small><input id="to" autocomplete="off" spellcheck="false" placeholder="T…" value="${esc(d.to)}"></div><button type="button" class="pill" id="b-paste">Вставить</button></div>
     <div class="box amount"><div class="box-main"><small>Сумма</small><input id="amt" inputmode="decimal" placeholder="0" value="${esc(d.amount)}"></div><button type="button" class="pill" id="b-max">Макс</button></div>
     <p class="muted" id="avail"></p><p class="muted" id="feeline"></p><div class="err" id="err"></div>
@@ -3442,7 +3678,6 @@ V.trxsend = () => {
   }
   app.querySelectorAll('[data-tk]').forEach(b => b.onclick = () => { d.token = b.dataset.tk; render('trxsend'); });
   $('#b-back').onclick = () => render('tron');
-  bindNetPills('tron', () => render('send'), () => {});
   $('#to').oninput = check; $('#amt').oninput = check;
   mountContacts('trc');
   $('#b-paste').onclick = async () => { try { $('#to').value = (await navigator.clipboard.readText()).trim(); check(); } catch (e) { toast('Нет доступа к буферу'); } };
@@ -3455,15 +3690,29 @@ V.trxsend = () => {
   if (d.to || d.amount) check();
 };
 
+// подтверждение отправки в TRON и других сетях: тот же вид, что у TON
+function cfSheet(logo, sym, rows, to, note) {
+  return `<div class="view send cf cfs">
+    <div class="cf-bar"><button class="round" id="b-back" aria-label="Назад">${ic('back', 20)}</button><h3>Отправить</h3><button class="round" id="b-close" aria-label="Закрыть">${ic('x', 20)}</button></div>
+    <div class="cf-head"><div class="cf-logo">${logo}</div><h2 class="sub">Отправка ${esc(sym)}</h2></div>
+    <div class="cf-card">
+      <div class="cf-row"><span>Кошелёк</span><b>${esc(walletName())}</b></div>
+      <div class="cf-to"><span>Получатель</span><b class="addr">${esc(to)}</b></div>
+      ${rows.map(r => `<div class="cf-row"><span>${r[0]}</span><b>${esc(r[1])}</b></div>`).join('')}
+    </div>
+    <div class="note">${note}</div>
+    <div class="cf-foot"><button class="btn primary" id="b-yes">Подтвердить</button></div></div>`;
+}
+
 V.trxconfirm = () => {
   const d = S.trx, addr = trxAddr();
   if (!d || !d.amountUnits) return render('trxsend');
-  app.innerHTML = `<div class="view sheet">${tronHeader('Подтверди перевод')}
-    <div class="rcv-card"><p class="rcv-name">${esc(TRX.fmtUnits(d.amountUnits, 6))} ${esc(d.token)}</p>
-      <p class="muted">Кому</p><p class="rcv-addr">${esc(d.to)}</p>
-      <p class="muted">Комиссия сети TRON: примерно ${esc(TRX.fmtUnits(d.fee, 6))} TRX</p></div>
-    <p class="muted">Сверь адрес до последнего символа. Перевод необратим.</p>
-    <button class="btn primary" id="b-yes">Подтвердить</button></div>`;
+  app.innerHTML = cfSheet(d.token === 'USDT' ? USDT_LOGO : TRON_LOGO, d.token, [
+    ['Сеть', d.token === 'USDT' ? 'TRC20 · TRON' : 'TRON'],
+    ['Комиссия', `≈ ${TRX.fmtUnits(d.fee, 6)} TRX`],
+    ['Сумма', `${TRX.fmtUnits(d.amountUnits, 6)} ${d.token}`]
+  ], d.to, 'Сверь адрес до последнего символа. Перевод необратим.');
+  $('#b-close').onclick = () => { S.trx = null; render('home'); };
   $('#b-back').onclick = () => render('trxsend');
   $('#b-yes').onclick = () => pinPad({
     title: 'Подтверди ПИН-кодом', sub: `${TRX.fmtUnits(d.amountUnits, 6)} ${d.token} на ${short(d.to)}`, throttle: true, back: () => render('trxconfirm'),
@@ -3552,9 +3801,11 @@ function chnRowsHtml(hideZero) {
 /* ---------- пополнение: монета → сеть → адрес (как в CryptoBot) ---------- */
 const rcvRow = (k, logo, sym, name) => `<div class="item tap" data-rc="${k}"><div class="ico">${logo}</div><div class="mid"><b>${esc(sym)}</b><small>${esc(name)}</small></div><div class="right">${ic('chev', 16)}</div></div>`;
 V.receive = () => {
-  app.innerHTML = `<div class="view">${tronHeader('Пополнение криптовалюты')}
-    <div class="list">${CH_COINS.map(c => rcvRow(c.k, c.logo(), c.sym, c.name)).join('')}</div>
+  app.innerHTML = `<div class="view send rcv">${tronHeader('Получить')}
+    <input class="pick-q" placeholder="Поиск" autocomplete="off" aria-label="Поиск">
+    <div class="list pick-list">${CH_COINS.map(c => rcvRow(c.k, c.logo(), c.sym, c.name)).join('')}</div>
     <p class="muted">Отправлять можно во всех этих сетях.</p></div>`;
+  app.querySelector('.rcv .pick-q').oninput = e => { const q = e.target.value.trim().toLowerCase(); app.querySelectorAll('[data-rc]').forEach(el => el.hidden = !el.textContent.toLowerCase().includes(q)); };
   $('#b-back').onclick = () => render('home');
   app.querySelectorAll('[data-rc]').forEach(el => el.onclick = () => {
     const c = CH_COINS.find(x => x.k === el.dataset.rc);
@@ -3603,18 +3854,22 @@ V.chncoin = id => {
   S.coinId = id;
   const [, sym, sub, net] = info, v = CHS.v[id], logo = sym === 'USDT' ? USDT_LOGO : LOGOS[sym], coin = sym === 'USDT' ? 'USDT' : sym;
   const bal = v === undefined ? '…' : hid(chnFmt(v, id));
-  app.innerHTML = `<div class="view coin">${tronHeader(sym)}
-    <div class="coin-top">${logo}<p class="muted">Ваш баланс ${esc(sym)}</p><p class="coin-bal">${bal} <span>${esc(sym)}</span></p><p class="muted">${esc(sub)}</p></div>
-    <div class="coin-acts">
-      <button class="act" id="c-recv"><b>${ic('down', 24)}</b>Получить</button>
-      <button class="act${CSEND.can(id) ? '' : ' off'}" id="c-send"><b>${ic('up', 24)}</b>Отправить</button>
-      ${CSEND.canSwap(id) ? `<button class="act" id="c-swap"><b>${ic('swap', 24)}</b>Обмен</button>` : ''}
-      <button class="act" id="c-copy"><b>${ic('copy', 24)}</b>Адрес</button>
+  const tile = (tid, icon, text, off) => `<button type="button" class="tile" id="${tid}"${off ? ' disabled' : ''}>${ic(icon, 20)}<span>${text}</span></button>`;
+  app.innerHTML = `<div class="view coin2">${tronHeader(sym)}
+    <p class="coin-net">${esc(CH_NET[net].name)}</p>
+    <div class="ico coin-ico">${logo}</div>
+    <div id="pchart"></div>
+    <h3 class="coin-h">Ваш баланс</h3>
+    <div class="coin-card">
+      <div class="coin-row"><div class="ico">${logo}</div><div><b class="coin-bal">${bal} <span>${esc(sym)}</span></b><small>${esc(sub)}</small></div></div>
+      <button type="button" class="coin-row" id="c-addr"><div class="ico">${ic('copy', 18)}</div><div><b>Адрес</b><small class="coin-addr">${esc(chnAddress(net))}</small></div></button>
     </div>
-    <div class="rcv-card"><div style="display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px;width:100%"><span>Адрес</span><span>${esc(CH_NET[net].name)}</span></div>
-      <button type="button" class="rcv-addr cp" id="c-addr">${esc(chnAddress(net))}</button></div>
-    <div id="pchart"></div><div class="list-head"><span>Операции</span></div><div id="chist"><div class="pc-load" style="position:relative;height:120px"></div></div>
+    <div class="tiles${CSEND.canSwap(id) ? '' : ' three'}">${tile('c-send', 'up', 'Отправить', !CSEND.can(id))}${tile('c-recv', 'down', 'Получить')}${CSEND.canSwap(id) ? tile('c-swap', 'swap', 'Обмен') : ''}${tile('c-copy', 'copy', 'Адрес')}</div>
+    <h3 class="coin-h">История транзакций</h3><div id="chist"><div class="pc-load" style="position:relative;height:120px"></div></div>
+    <div id="coin-info"></div>
+    ${coinLinks(CG_ID[sym])}
     ${CSEND.can(id) ? '' : '<p class="muted">Отправка этой монеты пока не готова: можно получать и смотреть баланс.</p>'}</div>`;
+  coinOverview($('#coin-info'), CG_ID[sym]);
   $('#b-back').onclick = () => render('home');
   $('#c-copy').onclick = () => copy(chnAddress(net), 'Адрес скопирован');
   if ($('#c-swap')) $('#c-swap').onclick = () => { S.xs = { from: id, to: id.startsWith('SOL') ? 'ETH_USDT' : 'SOL_USDT', amount: '' }; render('xswap'); };
@@ -3634,18 +3889,7 @@ V.chncoin = id => {
   chnLoad().then(() => { const el = $('.coin-bal'); if (el && CHS.v[id] !== undefined && S.view === 'chncoin') el.firstChild.textContent = hid(chnFmt(CHS.v[id], id)) + ' '; });
 };
 
-V.chnpick = () => {
-  const rows = CH_ROWS.filter(r => CSEND.can(r[0])).map(([id, sym, sub]) => {
-    const v = CHS.v[id], logo = sym === 'USDT' ? USDT_LOGO : LOGOS[sym];
-    return `<div class="item tap" data-pk="${id}"><div class="ico">${logo}</div><div class="mid"><b>${esc(sym)}</b><small>${esc(sub)}</small></div><div class="right">${v === undefined ? '…' : hid(fmtAmt(Number(v) / 10 ** CHN.DEC[id]))}</div></div>`;
-  }).join('');
-  app.innerHTML = `<div class="view">${tronHeader('Отправить в другой сети')}${netPills('oth')}<div class="list">${rows}</div>
-    <p class="muted">TON и TRON отправляются на своих вкладках.</p></div>`;
-  $('#b-back').onclick = () => render('home');
-  bindNetPills('oth', () => render('send'), () => render('tron'));
-  app.querySelectorAll('[data-pk]').forEach(el => el.onclick = () => { S.chn = { id: el.dataset.pk, to: '', amount: '', max: false }; render('chnsend'); });
-  chnLoad().then(() => app.querySelectorAll('[data-pk]').forEach(el => { const v = CHS.v[el.dataset.pk], r = el.querySelector('.right'); if (r && v !== undefined) r.textContent = fmtAmt(Number(v) / 10 ** CHN.DEC[el.dataset.pk]); }));
-};
+V.chnpick = () => render('sendpick');
 
 /* ---------- адресная книга: имя + адрес, по сетям, хранится только на устройстве ---------- */
 const ctRead = () => { try { const l = JSON.parse(localStorage.getItem('vxw-contacts') || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } };
@@ -3723,12 +3967,12 @@ V.chnsend = () => {
 V.chnconfirm = () => {
   const d = S.chn; if (!d || !d.plan) return render('chnsend');
   const p = d.plan, info = chnInfo(d.id), sym = info[1], fsym = chnInfo(p.feeId)[1];
-  app.innerHTML = `<div class="view sheet">${tronHeader('Подтверди перевод')}
-    <div class="rcv-card"><p class="rcv-name">${esc(chnFmt(p.amount, d.id))} ${esc(sym)}</p>
-      <p class="muted">${esc(info[2])}</p><p class="muted">Кому</p><p class="rcv-addr">${esc(p.to)}</p>
-      <p class="muted">Комиссия сети: ${esc(chnFmt(p.fee, p.feeId))} ${esc(fsym)}</p></div>
-    <p class="muted">Сверь адрес до последнего символа и проверь, что сеть та же, что у получателя. Перевод необратим.</p>
-    <button class="btn primary" id="b-yes">Подтвердить</button></div>`;
+  app.innerHTML = cfSheet(sym === 'USDT' ? USDT_LOGO : LOGOS[sym], sym, [
+    ['Сеть', info[2]],
+    ['Комиссия', `${chnFmt(p.fee, p.feeId)} ${fsym}`],
+    ['Сумма', `${chnFmt(p.amount, d.id)} ${sym}`]
+  ], p.to, 'Сверь адрес до последнего символа и проверь, что сеть та же, что у получателя. Перевод необратим.');
+  $('#b-close').onclick = () => { S.chn = null; render('home'); };
   $('#b-back').onclick = () => render('chnsend');
   $('#b-yes').onclick = () => pinPad({
     title: 'Подтверди ПИН-кодом', sub: `${chnFmt(p.amount, d.id)} ${sym} на ${short(p.to)}`, throttle: true, back: () => render('chnconfirm'),
@@ -3766,22 +4010,18 @@ V.xswap = () => {
   const addrs = chnAddrs(); if (!addrs) return render('home');
   const d = S.xs || (S.xs = { from: 'ETH', to: 'SOL_USDT', amount: '' });
   if (d.from === d.to) d.to = XIDS.find(x => x !== d.from);
-  const token = id => `<span class="tok"><span class="ico sm">${xLogo(id)}</span><b>${esc(xShort(id))}</b></span>`;
-  const pick = (which, cur) => `<div class="assets">${XIDS.filter(x => which === 'to' ? x !== d.from : true).map(x => `<button type="button" class="asset ${x === cur ? 'on' : ''}" data-${which}="${x}">
-      <span class="ico sm">${xLogo(x)}</span><span><b>${esc(xShort(x))}</b></span></button>`).join('')}</div>`;
+  const token = (id, side) => `<button type="button" class="tok" data-open="${side}"><span class="ico sm">${xLogo(id)}</span><b>${esc(xShort(id))}</b>${ic('chevDown', 16)}</button>`;
   app.innerHTML = `<div class="view swap">
     <div class="sheet-head"><button class="round" id="b-back" aria-label="Назад">${ic('back', 18)}</button><h2>Обмен между сетями</h2><span></span></div>
     <div class="swap-box">
       <div class="swap-head"><span>Отдаёшь</span><button type="button" id="b-max"></button></div>
-      <div class="swap-row"><input id="amt" inputmode="decimal" placeholder="0" value="${esc(d.amount)}" aria-label="Сумма">${token(d.from)}</div>
+      <div class="swap-row"><input id="amt" inputmode="decimal" placeholder="0" value="${esc(d.amount)}" aria-label="Сумма">${token(d.from, 'from')}</div>
       <div class="pct">${[25, 50, 75].map(p => `<button type="button" data-pct="${p}">${p}%</button>`).join('')}</div>
-      ${pick('from', d.from)}
     </div>
     <button class="flip" id="b-flip" aria-label="Поменять местами">${ic('updown', 20)}</button>
     <div class="swap-box">
-      <div class="swap-head"><span>Получаешь</span>${token(d.to)}</div>
+      <div class="swap-head"><span>Получаешь</span>${token(d.to, 'to')}</div>
       <div class="swap-row"><b id="qline" style="font-size:24px">0</b></div>
-      ${pick('to', d.to)}
     </div>
     <p class="muted" id="qsub" style="text-align:center">Курс и мост подбирает LI.FI, подпись остаётся у тебя на устройстве.</p><div class="err" id="err"></div>
     <button class="btn primary" id="b-next" disabled>Продолжить</button></div>`;
@@ -3809,12 +4049,20 @@ V.xswap = () => {
   $('#amt').oninput = later;
   $('#b-max').onclick = () => part(100);
   app.querySelectorAll('[data-pct]').forEach(b => b.onclick = () => part(+b.dataset.pct));
-  app.querySelectorAll('[data-from]').forEach(b => b.onclick = () => { d.from = b.dataset.from; d.amount = ''; render('xswap'); });
-  app.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { d.to = b.dataset.to; render('xswap'); });
+  app.querySelectorAll('[data-open]').forEach(btn => btn.onclick = () => {
+    const side = btn.dataset.open;
+    const mine = XIDS.filter(x => CHS.v[x] > 0n);
+    if (side === 'from' && !mine.length) return toast('Монет для обмена пока нет');
+    coinPicker((side === 'from' ? mine : XIDS.filter(x => x !== d.from)).map(x => ({ id: x, logo: xLogo(x), name: xShort(x), sub: chnInfo(x)[2], right: CHS.v[x] === undefined ? '' : fmtAmt(Number(CHS.v[x]) / 10 ** CHN.DEC[x]) })), id => {
+      if (side === 'from') { d.from = id; d.amount = ''; } else d.to = id;
+      render('xswap');
+    }, side === 'from' ? d.from : d.to, side === 'from' ? 'Отправить' : 'Получить');
+  });
   $('#b-flip').onclick = () => { [d.from, d.to] = [d.to, d.from]; d.amount = ''; render('xswap'); };
   $('#b-next').onclick = () => render('xconfirm');
   avail(); chnLoad().then(avail);
   if (d.amount) check();
+  else $('#amt').focus();
 };
 
 V.xconfirm = () => {
@@ -3882,7 +4130,7 @@ function sideDraw() {
   el.querySelector('[data-add="imp"]').onclick = () => { S.adding = true; render('import'); };
   el.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
     const k = b.dataset.go;
-    if (k === 'send') { S.draft = null; render('send'); }
+    if (k === 'send') { S.draft = null; S.pickKeep = null; render('sendpick'); }
     else if (k === 'recv') render('receive');
     else if (k === 'swap') { S.swap = null; render('swap'); }
     else if (k === 'set') { S.setPage = ''; render('settings'); }
@@ -3915,9 +4163,10 @@ function swipeify(btn) {
   const txt = en ? 'Slide to confirm' : 'Проведи, чтобы ' + label.toLowerCase(), okTxt = en ? 'Confirming…' : 'Подтверждаю…';
   const tr = document.createElement('div');
   tr.className = 'swipe'; tr.setAttribute('role', 'button'); tr.tabIndex = 0;
-  tr.innerHTML = `<span class="sw-f"></span><span class="sw-t">${esc(txt)}</span><span class="sw-k">${ic('arrow', 22)}</span>`;
+  tr.innerHTML = `<span class="sw-f"></span><span class="sw-t">${btn.closest('.cfs') && !en ? 'Подтвердить<small>Свайп вправо</small>' : esc(txt)}</span><span class="sw-k">${ic('arrow', 22)}</span>`;
   const tt = tr.querySelector('.sw-t');
   const knob = tr.querySelector('.sw-k');
+  const idle = tt.innerHTML;
   const host = btn.parentElement.classList.contains('row') ? btn.parentElement : btn;
   host.parentElement.insertBefore(tr, host);
   btn.style.display = 'none';
@@ -3925,7 +4174,7 @@ function swipeify(btn) {
   sync(); new MutationObserver(sync).observe(btn, { attributes: true, attributeFilter: ['disabled'] });
   let x0 = 0, dx = 0, drag = false, max = 0;
   const set = v => { dx = Math.max(0, Math.min(max, v)); knob.style.transform = `translateX(${dx}px)`; tr.style.setProperty('--p', max ? dx / max : 0); };
-  const done = () => { navigator.vibrate?.(20); tr.classList.add('ok'); tt.textContent = okTxt; btn.click(); setTimeout(() => { tr.classList.remove('ok'); tt.textContent = txt; knob.style.transition = ''; set(0); }, 1500); };
+  const done = () => { navigator.vibrate?.(20); tr.classList.add('ok'); tt.textContent = okTxt; btn.click(); setTimeout(() => { tr.classList.remove('ok'); tt.innerHTML = idle; knob.style.transition = ''; set(0); }, 1500); };
   knob.addEventListener('pointerdown', e => {
     if (btn.disabled || tr.classList.contains('ok')) return;
     drag = true; x0 = e.clientX - dx; max = tr.clientWidth - knob.offsetWidth - 10; knob.style.transition = 'none';
