@@ -817,7 +817,7 @@ let navTimer = 0, goingBack = false;
 const hist = [];
 const NOBACK = new Set(['trxdone', 'chndone', 'welcome']);
 const NOHIST = new Set(['trxdone', 'chndone']);
-const WATCH_BLOCK = new Set(['send', 'confirmSend', 'swap', 'nftSend', 'nftConfirm', 'nftPick', 'tcList', 'tcLink', 'tcScan', 'tcConnect', 'tcTx', 'payInv', 'spay', 'tron', 'trxsend', 'trxconfirm', 'chnsend', 'chnconfirm', 'chncoin', 'chnpick', 'chnrcv', 'trxrcv', 'rcvnet', 'phrase', 'changepin']);
+const WATCH_BLOCK = new Set(['send', 'confirmSend', 'swap', 'nftSend', 'nftConfirm', 'nftPick', 'tcList', 'tcLink', 'tcScan', 'tcConnect', 'tcTx', 'payInv', 'spay', 'tron', 'trxsend', 'trxconfirm', 'chnsend', 'chnconfirm', 'xswap', 'xconfirm', 'chncoin', 'chnpick', 'chnrcv', 'trxrcv', 'rcvnet', 'phrase', 'changepin']);
 function render(view, arg) {
   if (S.watch && WATCH_BLOCK.has(view)) { toast('Это кошелёк только для просмотра: ключей здесь нет'); if (S.view === 'home') return; view = 'home'; arg = undefined; }
   const prev = S.view, prevArg = S.viewArg;
@@ -2248,7 +2248,7 @@ V.swap = () => {
   const title = !stake ? 'Обмен' : unstake ? 'Вывод из стейкинга' : 'Стейкинг';
   const token = t => `<span class="tok"><span class="ico sm">${t.logo}</span><b>${esc(t.symbol)}</b></span>`;
   app.innerHTML = `<div class="view swap">
-    <div class="sheet-head"><button class="round" id="b-back" aria-label="Назад">${ic('back', 18)}</button><h2>${title}</h2><span></span></div>
+    <div class="sheet-head"><button class="round" id="b-back" aria-label="Назад">${ic('back', 18)}</button><h2>${title}</h2>${stake || !chnAddrs() ? '<span></span>' : '<button type="button" class="pill" id="b-xs">Другие сети</button>'}</div>
     ${stake ? `<p class="lead">${unstake ? 'tsTON меняется обратно на TON.' : '1 tsTON стоит дороже 1 TON, поэтому монет выходит меньше, а сумма в деньгах та же. Цена tsTON растёт за счёт наград.'}</p>` : ''}
     <div class="swap-box">
       <div class="swap-head"><span>Отдаёшь</span><button type="button" id="b-max">Всё: ${fmt(from.balance, Math.min(from.decimals, 4))}</button></div>
@@ -2343,6 +2343,7 @@ V.swap = () => {
     quote(); earn();
   });
   $('#b-flip').onclick = () => { [st.from, st.to] = [st.to, st.from]; st.amount = ''; render('swap'); };
+  if ($('#b-xs')) $('#b-xs').onclick = () => { S.xs = null; render('xswap'); };
   app.querySelectorAll('[data-from]').forEach(b => b.onclick = () => { st.from = b.dataset.from; if (st.to === st.from) st.to = from.id; st.amount = ''; render('swap'); });
   app.querySelectorAll('[data-to]').forEach(b => b.onclick = () => { st.to = b.dataset.to; render('swap'); });
   $('#b-go').onclick = () => {
@@ -3587,6 +3588,7 @@ V.chncoin = id => {
     <div class="coin-acts">
       <button class="act" id="c-recv"><b>${ic('down', 24)}</b>Получить</button>
       <button class="act${CSEND.can(id) ? '' : ' off'}" id="c-send"><b>${ic('up', 24)}</b>Отправить</button>
+      ${CSEND.canSwap(id) ? `<button class="act" id="c-swap"><b>${ic('swap', 24)}</b>Обмен</button>` : ''}
       <button class="act" id="c-copy"><b>${ic('copy', 24)}</b>Адрес</button>
     </div>
     <div class="rcv-card"><div style="display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px;width:100%"><span>Адрес</span><span>${esc(CH_NET[net].name)}</span></div>
@@ -3595,6 +3597,7 @@ V.chncoin = id => {
     ${CSEND.can(id) ? '' : '<p class="muted">Отправка этой монеты пока не готова: можно получать и смотреть баланс.</p>'}</div>`;
   $('#b-back').onclick = () => render('home');
   $('#c-copy').onclick = () => copy(chnAddress(net), 'Адрес скопирован');
+  if ($('#c-swap')) $('#c-swap').onclick = () => { S.xs = { from: id, to: id.startsWith('SOL') ? 'ETH_USDT' : 'SOL_USDT', amount: '' }; render('xswap'); };
   $('#c-addr').onclick = () => copy(chnAddress(net), 'Адрес скопирован');
   $('#c-recv').onclick = () => { S.rcvFrom = 'coin'; render('chnrcv', coin + ':' + net); };
   $('#c-send').onclick = () => { if (!CSEND.can(id)) return toast('Отправка этой монеты пока не готова'); S.chn = { id, to: '', amount: '', max: false, from: 'coin' }; render('chnsend'); };
@@ -3732,6 +3735,92 @@ V.chndone = r => {
   chnLoad();
 };
 
+/* ---------- обмен между сетями (ETH, BNB, SOL и USDT на них) через LI.FI ---------- */
+const XIDS = ['ETH', 'ETH_USDT', 'BNB', 'BSC_USDT', 'SOL', 'SOL_USDT'];
+const XRES = { ETH: 4000000000000000n, BNB: 3000000000000000n, SOL: 10000000n };       // запас на комиссию при «Макс» с родной монеты
+const xLabel = id => { const r = chnInfo(id); return r[1] + ' · ' + r[2]; };
+const xTx = id => CH_TX[id] || CH_TX[id.startsWith('SOL') ? 'SOL' : 'ETH'];
+V.xswap = () => {
+  const addrs = chnAddrs(); if (!addrs) return render('home');
+  const d = S.xs || (S.xs = { from: 'ETH', to: 'SOL_USDT', amount: '' });
+  if (d.from === d.to) d.to = XIDS.find(x => x !== d.from);
+  const opts = cur => XIDS.map(x => `<option value="${x}"${x === cur ? ' selected' : ''}>${esc(xLabel(x))}</option>`).join('');
+  app.innerHTML = `<div class="view sheet">${tronHeader('Обмен между сетями')}
+    <p class="muted" style="margin:0 0 10px">Курс и мост подбирает LI.FI, подпись остаётся у тебя на устройстве.</p>
+    <div class="box amount"><div class="box-main"><small>Отдаёшь</small><input id="amt" inputmode="decimal" placeholder="0" value="${esc(d.amount)}"></div><button type="button" class="pill" id="b-max">Макс</button></div>
+    <select class="sel" id="xf" style="width:100%;margin:8px 0">${opts(d.from)}</select><p class="muted" id="avail"></p>
+    <div class="box"><div class="box-main"><small>Получаешь</small></div></div>
+    <select class="sel" id="xt" style="width:100%;margin:8px 0">${XIDS.filter(x => x !== d.from).map(x => `<option value="${x}"${x === d.to ? ' selected' : ''}>${esc(xLabel(x))}</option>`).join('')}</select>
+    <p class="muted" id="qline"></p><p class="muted" id="qsub"></p><div class="err" id="err"></div>
+    <button class="btn primary" id="b-next" disabled>Продолжить</button></div>`;
+  let seq = 0, timer = 0;
+  const avail = () => { const el = $('#avail'); if (el) el.textContent = CHS.v[d.from] === undefined ? 'Баланс загружается…' : `Доступно: ${chnFmt(CHS.v[d.from], d.from)} ${chnInfo(d.from)[1]}`; };
+  async function check() {
+    d.amount = $('#amt').value.trim(); d.q = null;
+    const err = $('#err'), next = $('#b-next'), ql = $('#qline'), qs = $('#qsub'); err.textContent = ''; ql.textContent = ''; qs.textContent = ''; next.disabled = true;
+    const amt = TRX.parseUnits(d.amount, CHN.DEC[d.from]); if (!amt || amt <= 0n) return;
+    if (CHS.v[d.from] !== undefined && amt > CHS.v[d.from]) { err.textContent = 'Не хватает средств'; return; }
+    const my = ++seq; ql.textContent = 'Ищу маршрут…';
+    try {
+      const q = await CSEND.xquote(d.from, d.to, amt, addrs, 0.005);
+      if (my !== seq) return;
+      d.q = q;
+      ql.textContent = `Получишь ≈ ${chnFmt(q.out, d.to)} ${chnInfo(d.to)[1]}`;
+      qs.textContent = `Минимум ${chnFmt(q.min, d.to)} · комиссии ≈ $${fmt(q.fees, 2)}${q.secs ? ' · ~' + Math.max(1, Math.round(q.secs / 60)) + ' мин' : ''}${q.tool ? ' · ' + q.tool : ''}`;
+      next.disabled = false;
+    } catch (e) { if (my === seq) { ql.textContent = ''; err.textContent = String(e.message || e).slice(0, 140); } }
+  }
+  const later = () => { clearTimeout(timer); timer = setTimeout(check, 700); };
+  $('#b-back').onclick = () => render('home');
+  $('#amt').oninput = later;
+  $('#xf').onchange = e => { d.from = e.target.value; d.amount = ''; render('xswap'); };
+  $('#xt').onchange = e => { d.to = e.target.value; later(); };
+  $('#b-max').onclick = () => {
+    const v = CHS.v[d.from]; if (v === undefined) return toast('Баланс загружается');
+    const keep = XRES[d.from] || 0n, m = v > keep ? v - keep : 0n;
+    $('#amt').value = chnFmt(m, d.from); later();
+  };
+  $('#b-next').onclick = () => render('xconfirm');
+  avail(); chnLoad().then(avail);
+  if (d.amount) check();
+};
+
+V.xconfirm = () => {
+  const d = S.xs; if (!d || !d.q) return render('xswap');
+  const q = d.q, fs = chnInfo(d.from)[1], ts = chnInfo(d.to)[1];
+  app.innerHTML = `<div class="view sheet">${tronHeader('Подтверди обмен')}
+    <div class="rcv-card"><p class="rcv-name">${esc(chnFmt(q.amount, d.from))} ${esc(fs)}</p><p class="muted">${esc(chnInfo(d.from)[2])}</p>
+      <p class="muted">на ≈ ${esc(chnFmt(q.out, d.to))} ${esc(ts)}, не меньше ${esc(chnFmt(q.min, d.to))}</p><p class="muted">${esc(chnInfo(d.to)[2])}</p>
+      <p class="muted">Комиссии ≈ $${fmt(q.fees, 2)}${q.tool ? ' · ' + esc(q.tool) : ''}</p></div>
+    <p class="muted">${q.from.endsWith('_USDT') && !q.from.startsWith('SOL') ? 'Перед обменом токен получит разрешение для маршрута: это отдельная транзакция с комиссией сети. ' : ''}Обмен необратим. Если курс уйдёт больше чем на 0,5%, сеть вернёт деньги или обмен не пройдёт.</p>
+    <button class="btn primary" id="b-yes">Обменять</button></div>`;
+  $('#b-back').onclick = () => render('xswap');
+  $('#b-yes').onclick = () => pinPad({
+    title: 'Подтверди ПИН-кодом', sub: `${chnFmt(q.amount, d.from)} ${fs} → ${ts}`, throttle: true, back: () => render('xconfirm'),
+    check: async pin => {
+      let w; try { w = await decryptWords(pin); } catch (e) { return false; }
+      let result;
+      try {
+        const fresh = await CSEND.xquote(d.from, d.to, q.amount, chnAddrs() || {}, 0.005);      // заново: курс и подпись маршрута живут недолго
+        if (fresh.min * 100n < q.min * 98n) throw new Error('Курс изменился, вернись назад и запроси маршрут ещё раз');
+        result = { ok: true, id: await CSEND.xsend(fresh, w), from: d.from };
+      } catch (e) { result = { ok: false, msg: String(e.message || e).slice(0, 160), from: d.from }; }
+      finally { w.fill(''); }
+      S.xs = null; CHS.at = 0; render('xdone', result); return true;
+    }
+  });
+};
+
+V.xdone = r => {
+  if (r.ok) chime('ok');
+  app.innerHTML = `<div class="view sheet">${tronHeader(r.ok ? 'Обмен отправлен' : 'Обмен не прошёл')}
+    <div class="rcv-card">${r.ok ? `<p class="rcv-name">Транзакция отправлена в сеть</p><p class="rcv-addr">${esc(r.id)}</p><p class="muted">Между сетями монеты приходят от секунд до нескольких минут.</p>
+      <a class="btn" href="${esc(xTx(r.from))}${esc(r.id)}" target="_blank" rel="noopener">Посмотреть в обозревателе</a>` : `<p class="rcv-name">Обмен не подтверждён</p><p class="muted">${esc(r.msg)}</p><p class="muted">Прежде чем пробовать снова, проверь баланс и операции: деньги могли уйти.</p>`}</div>
+    <button class="btn primary" id="b-ok">Готово</button></div>`;
+  $('#b-back').onclick = $('#b-ok').onclick = () => render('home');
+  chnLoad();
+};
+
 /* ---------- уведомление о входящем: плашка в приложении, системное — если разрешено и окно скрыто ---------- */
 const notifyOn = () => { try { return localStorage.getItem('vxw-ntf') !== '0'; } catch (e) { return true; } };
 function notifyIn(delta) {
@@ -3746,7 +3835,7 @@ function notifyIn(delta) {
 
 /* ---------- подтверждение свайпом: «проведи, чтобы отправить» (как в Tonkeeper) ----------
    Настоящая кнопка остаётся скрытой: ползунок в конце пути нажимает её, дальше всё как раньше (ПИН-код). */
-const SWIPE_VIEWS = new Set(['confirmSend', 'nftConfirm', 'trxconfirm', 'chnconfirm', 'tcTx', 'payInv', 'swap']);
+const SWIPE_VIEWS = new Set(['confirmSend', 'nftConfirm', 'trxconfirm', 'chnconfirm', 'xconfirm', 'tcTx', 'payInv', 'swap']);
 function swipeify(btn) {
   if (btn.dataset.sw) return; btn.dataset.sw = '1';
   const label = (btn.textContent || '').trim();

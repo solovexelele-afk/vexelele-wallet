@@ -351,5 +351,82 @@
     if (id === 'SOL') return solHist(addr);
     return Promise.resolve(null);
   };
-  window.CSEND = { get speed() { return SPD.speed; }, set speed(v) { if (SPEED[v]) SPD.speed = v; }, can, prepare, send, validAddress, history, _t: { rlp, rlpInt, der, outScript, bech32Decode, signUtxo, signEvm, signSol, planUtxo, onCurve, findAta, buildSplMsg, planSpl } };
+  /* ---------- обмен между сетями через LI.FI (ETH, BNB, SOL и USDT на них): маршрут берём у LI.FI, подписываем у себя ---------- */
+  const LIFI = 'https://li.quest/v1', SOL_CHAIN = 1151111081099710, ZERO = '0x0000000000000000000000000000000000000000';
+  const XC = { ETH: { chain: 1, token: ZERO, net: 'ETH' }, ETH_USDT: { chain: 1, token: EVMCFG.ETH.token, net: 'ETH', erc: true }, BNB: { chain: 56, token: ZERO, net: 'BSC' }, BSC_USDT: { chain: 56, token: EVMCFG.BSC.token, net: 'BSC', erc: true },
+    SOL: { chain: SOL_CHAIN, token: '11111111111111111111111111111111', sol: true }, SOL_USDT: { chain: SOL_CHAIN, token: SPL_MINT, sol: true, erc: true } };
+  const canSwap = id => !!XC[id];
+  async function xquote(from, to, amount, addrs, slip) {
+    const a = XC[from], b = XC[to]; if (!a || !b || from === to) throw new Error('Эта пара не поддерживается');
+    if (!(amount > 0n)) throw new Error('Введи сумму');
+    const me = a.sol ? addrs.SOL : addrs.EVM, dest = b.sol ? addrs.SOL : addrs.EVM;
+    const q = new URLSearchParams({ fromChain: a.chain, toChain: b.chain, fromToken: a.token, toToken: b.token, fromAmount: amount.toString(), fromAddress: me, toAddress: dest, slippage: String(slip || 0.005), integrator: 'starlify-wallet', order: 'CHEAPEST' });
+    const r = await fetch(LIFI + '/quote?' + q);
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(String(j.message || 'Маршрут не найден').slice(0, 140));
+    const tr = j.transactionRequest, est = j.estimate || {};
+    if (!tr || !est.toAmount) throw new Error('Маршрут не найден');
+    if (String(j.action?.fromAmount) !== amount.toString() || +j.action?.fromChainId !== a.chain) throw new Error('Маршрут не совпал с запросом');
+    if (!a.sol) {
+      if (String(tr.from || '').toLowerCase() !== me.toLowerCase() || +tr.chainId !== a.chain) throw new Error('Маршрут не совпал с запросом');
+      const val = BigInt(tr.value || '0'); if (a.erc ? val !== 0n : val !== amount) throw new Error('Маршрут не совпал с запросом');
+    }
+    const fees = (est.feeCosts || []).concat(est.gasCosts || []).reduce((s, x) => s + (+x.amountUSD || 0), 0);
+    return { from, to, amount, me, tr, spender: est.approvalAddress || '', out: BigInt(est.toAmount), min: BigInt(est.toAmountMin || est.toAmount), usd: +est.toAmountUSD || 0, fees, secs: +est.executionDuration || 0, tool: j.toolDetails?.name || j.tool || '' };
+  }
+  async function signEvmTx(p, words) {
+    let d = await C.bip32(words, "m/44'/60'/0'/0/0");
+    try {
+      const pt = T.pmul(d), addr = C.eip55(T.keccak256(cat(T.i2b(pt[0]), T.i2b(pt[1]))).slice(12));
+      if (addr !== p.mine) throw new Error('Ключ не совпадает с адресом');
+      const fields = [rlpInt(p.nonce), rlpInt(p.gp), rlpInt(p.gas), unhex(p.to.slice(2).toLowerCase()), rlpInt(p.value), unhex(p.data.slice(2))];
+      const sg = await T.signHash(d, T.keccak256(rlp([...fields, rlpInt(p.chain), new Uint8Array(0), new Uint8Array(0)])));
+      const v = BigInt(sg[64]) + 35n + 2n * BigInt(p.chain);
+      return '0x' + hex(rlp([...fields, rlpInt(v), rlpInt(T.b2i(sg.slice(0, 32))), rlpInt(T.b2i(sg.slice(32, 64)))]));
+    } finally { d = 0n; }
+  }
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function evmSendTx(cfg, me, tx, words) {
+    const [nonceH, gpH] = await Promise.all([rpc(cfg.url, 'eth_getTransactionCount', [me, 'pending']), rpc(cfg.url, 'eth_gasPrice', [])]);
+    let gp = BigInt(gpH); gp = cfg.chain === 1 ? gp * 13n / 10n : gp * 11n / 10n; if (cfg.chain === 56 && gp < 1000000000n) gp = 1000000000n; gp = mulSpeed(gp);
+    let gas; try { gas = BigInt(await rpc(cfg.url, 'eth_estimateGas', [{ from: me, to: tx.to, value: HEXQ(tx.value), data: tx.data }])) * 13n / 10n; } catch (e) { gas = tx.gas || 300000n; }
+    if (tx.gas && gas < tx.gas) gas = tx.gas;
+    const nbal = BigInt(await rpc(cfg.url, 'eth_getBalance', [me, 'latest']));
+    if (nbal < gas * gp + tx.value) throw new Error(`Нужно ${cfg.native} на комиссию сети`);
+    const raw = await signEvmTx({ ...tx, nonce: BigInt(nonceH), gp, gas, chain: cfg.chain, mine: me }, words);
+    return rpc(cfg.url, 'eth_sendRawTransaction', [raw]);
+  }
+  async function waitReceipt(cfg, hash) {
+    for (let i = 0; i < 45; i++) { const r = await rpc(cfg.url, 'eth_getTransactionReceipt', [hash]).catch(() => null); if (r) { if (r.status === '0x0') throw new Error('Разрешение на токен не прошло'); return; } await sleep(2500); }
+    throw new Error('Разрешение на токен ещё не подтвердилось, попробуй через минуту');
+  }
+  async function xsend(x, words) {
+    const a = XC[x.from];
+    if (a.sol) {
+      const seed = await C.slip10(words, "m/44'/501'/0'/0'"), kp = window.TonWeb.utils.nacl.sign.keyPair.fromSeed(seed); seed.fill(0);
+      try {
+        if (T.b58enc(kp.publicKey) !== x.me) throw new Error('Ключ не совпадает с адресом');
+        const raw = Uint8Array.from(atob(x.tr.data), c => c.charCodeAt(0)), n = raw[0];
+        if (n < 1 || n > 8) throw new Error('Неожиданный формат маршрута');
+        const msg = raw.slice(1 + 64 * n), off = msg[0] & 0x80 ? 1 : 0, first = msg.slice(off + 4, off + 36);
+        if (hex(first) !== hex(kp.publicKey)) throw new Error('Маршрут составлен не на твой адрес');
+        raw.set(window.TonWeb.utils.nacl.sign.detached(msg, kp.secretKey), 1);
+        return rpc(SOL_URL, 'sendTransaction', [b64(raw), { encoding: 'base64', preflightCommitment: 'confirmed' }]);
+      } finally { kp.secretKey.fill(0); }
+    }
+    const cfg = EVMCFG[a.net], me = x.me;
+    if (a.erc) {
+      const al = BigInt(await rpc(cfg.url, 'eth_call', [{ to: a.token, data: '0xdd62ed3e' + '0'.repeat(24) + me.slice(2).toLowerCase() + '0'.repeat(24) + x.spender.slice(2).toLowerCase() }, 'latest']));
+      if (al < x.amount) {
+        if (!/^0x[0-9a-fA-F]{40}$/.test(x.spender)) throw new Error('Маршрут без адреса разрешения');
+        const sp = '0'.repeat(24) + x.spender.slice(2).toLowerCase();
+        if (al > 0n) { const h0 = await evmSendTx(cfg, me, { to: a.token, value: 0n, data: '0x095ea7b3' + sp + '0'.repeat(64), gas: 80000n }, words); await waitReceipt(cfg, h0); }   // USDT в Ethereum не даёт менять ненулевое разрешение
+        const h = await evmSendTx(cfg, me, { to: a.token, value: 0n, data: '0x095ea7b3' + '0'.repeat(24) + x.spender.slice(2).toLowerCase() + x.amount.toString(16).padStart(64, '0'), gas: 80000n }, words);
+        await waitReceipt(cfg, h);
+      }
+    }
+    return evmSendTx(cfg, me, { to: x.tr.to, value: BigInt(x.tr.value || '0'), data: x.tr.data, gas: x.tr.gasLimit ? BigInt(x.tr.gasLimit) : 0n }, words);
+  }
+
+  window.CSEND = { get speed() { return SPD.speed; }, set speed(v) { if (SPEED[v]) SPD.speed = v; }, can, prepare, send, validAddress, history, canSwap, xquote, xsend, _t: { rlp, rlpInt, der, outScript, bech32Decode, signUtxo, signEvm, signSol, planUtxo, onCurve, findAta, buildSplMsg, planSpl } };
 })();
