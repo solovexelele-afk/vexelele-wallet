@@ -1227,7 +1227,7 @@ function renderHome() {
 
     <section class="panel">${main ? '<header><h3>Активы</h3></header>' : ''}<div class="list" id="list"></div></section>
     ${main ? `<section class="panel"><header><h3>Операции</h3><button type="button" data-t="history">Все ›</button></header><div class="list" id="ops">${opsPreview()}</div></section>` : ''}
-    ${own.length ? `<button type="button" class="sec" data-t="nft">Коллекции ›</button><div class="coll">${own.map(([n, i]) => `<button type="button" data-own="${i}"><img src="${nftImg(n)}" alt=""><span>${esc(n.metadata?.name || n.dns || 'NFT')}</span></button>`).join('')}</div>` : ''}
+    ${own.length ? `<button type="button" class="sec" data-t="nft">NFT · ${(S.nfts || []).filter(n => !isScamNft(n)).length} ›</button><div class="coll">${own.map(([n, i]) => `<button type="button" data-own="${i}"><img src="${nftImg(n)}" alt=""><span>${esc(n.metadata?.name || n.dns || 'NFT')}</span></button>`).join('')}</div>` : ''}
   </div>`;
   $('#b-link').onclick = () => window.NativeApp?.scan ? scanQR(handleScan) : render('tcLink');
   app.querySelectorAll('[data-own]').forEach(b => b.onclick = () => render('nft', +b.dataset.own));
