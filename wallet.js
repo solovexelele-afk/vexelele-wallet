@@ -34,13 +34,40 @@ try {
 } catch (e) {}
 const TW = window.TonWeb, MN = TW && TW.mnemonic;
 const app = document.getElementById('app');
-const APP_VER = '2.1';
+const APP_VER = '2.2';
 /* ---------- язык интерфейса (RU по умолчанию / EN) ----------
    Перевод — отдельный слой поверх готового интерфейса: логику и работу с ключами не трогает.
    При сбое просто остаётся русский. Переключение — в настройках (с перезагрузкой страницы). */
 function lang() { try { const l = localStorage.getItem('vxw-lang'); if (l === 'ru' || l === 'en') return l; } catch (e) {} return (navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en'; }
 function numLocale() { return lang() === 'en' ? 'en-US' : 'ru'; }
 const I18N = {
+  "Обзор": "Overview",
+  "Капитализация": "Market cap",
+  "Общее предложение": "Total supply",
+  "Объём в обращении": "Circulating supply",
+  "Объём за 24 ч": "24h volume",
+  "Данные:": "Data:",
+  "Этот кошелёк заблокирован администрацией Starlify. Деньги остаются твоими: их можно вывести через любой TON-кошелёк по секретной фразе": "This wallet is blocked by Starlify. The money is still yours: you can move it with any TON wallet using your secret phrase",
+  "Кошелёк ставится как обычное приложение: своя иконка, отдельное окно, без адресной строки. Скачивать ничего не нужно.": "The wallet installs like a regular app: its own icon and window, no address bar. Nothing to download.",
+  "Открой сайт в Safari → кнопка «Поделиться» □↑ → «На экран „Домой“»": "Open the site in Safari → Share □↑ → “Add to Home Screen”",
+  "Chrome → меню ⋮ → «Установить приложение» (или «Добавить на главный экран»)": "Chrome → menu ⋮ → “Install app” (or “Add to Home screen”)",
+  "Chrome или Edge → значок ⊕ справа в адресной строке, или меню ⋮ → «Установить Starlify Wallet»": "Chrome or Edge → the ⊕ icon in the address bar, or menu ⋮ → “Install Starlify Wallet”",
+  "Кошелёк в приложении тот же, что и в браузере на этом устройстве: ничего переносить не нужно.": "The app uses the same wallet as the browser on this device: nothing to move.",
+  "Gram — это родная монета блокчейна The Open Network, связанного с Telegram. Ею платят комиссии сети.": "Gram is the native coin of The Open Network blockchain, linked to Telegram. It pays network fees.",
+  "USDT — стейблкоин компании Tether, его цена привязана к доллару США.": "USDT is a stablecoin by Tether, pegged to the US dollar.",
+  "Адрес TRON считается из твоей секретной фразы, ничего нового запоминать не нужно. Ключи по-прежнему только у тебя. Нужен один раз ПИН-код, чтобы показать адрес: дальше он считается сам при каждом входе.": "The TRON address is derived from your secret phrase, there is nothing new to remember. The keys stay with you. Enter your PIN once to show the address; after that it is derived at every sign-in.",
+  "Подключи приложение к боту, чтобы видеть свой профиль и проекты. Секретная фраза и ключи никуда не передаются.": "Connect the app to the bot to see your profile and projects. Your secret phrase and keys are never sent.",
+  "Открой бота и подтверди, если там тот же код:": "Open the bot and confirm if it shows the same code:",
+  "Отключить приложение": "Disconnect the app",
+  "Подключи приложение к боту заново": "Connect the app to the bot again",
+  "Нет доступа к камере. Разреши доступ или выбери картинку из галереи.": "No camera access. Allow it or pick a picture from the gallery.",
+  "На картинке не нашлось QR-кода. Выбери другую.": "No QR code in this picture. Pick another one.",
+  "Не получилось открыть картинку.": "Could not open the picture.",
+  "Не получилось включить уведомления": "Could not turn notifications on",
+  "Нет связи: показаны прошлые данные": "Offline: showing earlier data",
+  "Это кошелёк только для просмотра: ключей здесь нет": "This is a watch-only wallet: there are no keys here",
+  "В QR просят токен, которого у тебя нет": "The QR asks for a token you do not have",
+  "На этой сети нечего отправить: баланс пуст или адреса сетей ещё не созданы.": "Nothing to send on this network: the balance is empty or network addresses are not created yet.",
   "Отсканируйте QR-код": "Scan a QR code",
   "Выбрать из галереи": "Choose from gallery",
   "Разрешить камеру": "Allow camera",
@@ -260,6 +287,8 @@ const I18N = {
   'Запросить сумму в TON (необязательно)': 'Request an amount in TON (optional)'
 };
 const I18N_RULES = [
+  [/^«(.+)» на этом устройстве$/, m => `“${m[1]}” on this device`],
+  [/^Профиль: (.+)$/, m => `Profile: ${m[1]}`],
   [/^Имя (\.\S+)$/, m => `${m[1]} name`],
   [/^(.+) за 24ч$/, m => `${m[1]} 24h`],
   [/^Баланс: (.+)$/, m => `Balance: ${m[1]}`],
@@ -2322,10 +2351,36 @@ V.payInv = async () => {
    Деньгами управляет бот Starlify. Кто ты, он узнаёт по подписи Telegram, поэтому раздел работает
    только в кошельке, открытом из бота. */
 async function spayApi(action, body) {
-  const r = await fetch(`${BOT_API}/pay/web/${action}`, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...body, init: TG_INIT }) });
+  const r = await fetch(`${BOT_API}/pay/web/${action}`, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ ...body, init: TG_INIT, session: TG_INIT ? '' : spaySession() }) });
   const j = await r.json().catch(() => ({}));
+  // сессия отозвана или истекла: предлагаем подключиться заново
+  if (r.status === 401 && !TG_INIT && spaySession()) { setSpaySession(''); if (S.view === 'spay') render('spay'); }
   if (!r.ok) throw new Error(j.error || 'Нет связи с сервером');
   return j;
+}
+const spaySession = () => { try { return localStorage.getItem('vxw-spay-sess') || ''; } catch (e) { return ''; } };
+const setSpaySession = t => { try { t ? localStorage.setItem('vxw-spay-sess', t) : localStorage.removeItem('vxw-spay-sess'); } catch (e) {} };
+/* подключение приложения: код на экране, подтверждение кнопкой в боте */
+function spayConnect(home) {
+  spayShell('Starlify Pay', `<p class="muted">Подключи приложение к боту, чтобы видеть свой профиль и проекты. Секретная фраза и ключи никуда не передаются.</p>
+    <button class="btn primary" id="sp-link">Подключить</button><div id="sp-code"></div>`, home);
+  $('#sp-link').onclick = async e => {
+    const btn = e.currentTarget; btn.disabled = true;
+    let x; try { x = await spayApi('link_start', {}); } catch (err) { btn.disabled = false; $('#sp-err').textContent = err.message; return; }
+    const box = $('#sp-code'); if (!box) return;
+    btn.hidden = true;
+    box.innerHTML = `<p class="muted">Открой бота и подтверди, если там тот же код:</p><h2 style="letter-spacing:.3em;text-align:center">${esc(x.code)}</h2>
+      <a class="btn primary" href="https://t.me/StarlifyWalletBot?start=link_${esc(x.link)}" target="_blank" rel="noopener" style="text-decoration:none">Открыть бота</a>`;
+    const wait = async () => {
+      if (!box.isConnected) return;
+      try {
+        const j = await spayApi('link_poll', { link: x.link, secret: x.secret });
+        if (j.token) { setSpaySession(j.token); if (box.isConnected) render('spay'); return; }
+      } catch (err) { if (/устарел/.test(err.message)) { if (box.isConnected) { box.innerHTML = ''; btn.hidden = false; btn.disabled = false; $('#sp-err').textContent = err.message; } return; } }
+      setTimeout(wait, 3000);
+    };
+    setTimeout(wait, 3000);
+  };
 }
 const spayRole = { owner: 'владелец', admin: 'админ', viewer: 'наблюдатель' };
 const spayRow = (k, v) => `<div><span>${k}</span><span>${v}</span></div>`;
@@ -2343,17 +2398,18 @@ async function spayRun(button, action, body, done) {
 }
 V.spay = () => {
   const home = () => { S.spay = null; render('settings'); };
-  if (!TG_INIT) {
-    spayShell('Starlify Pay', `<p class="muted">Проекты и балансы открываются в кошельке внутри Telegram: так мы знаем, что это ты.</p>
-      <a class="btn primary" href="https://t.me/StarlifyWalletBot?start=pay" target="_blank" rel="noopener" style="text-decoration:none">Открыть бота</a>`, home);
-    return;
-  }
+  if (!TG_INIT && !spaySession()) return spayConnect(home);
   if (S.spay) return spayProject(S.spay);
   spayShell('Starlify Pay', '<div class="spin"></div>', home);
   spayRun(null, 'projects', {}, j => {
     spayShell('Starlify Pay', `<p class="muted">Выбери проект.</p>
       ${j.projects.length ? `<div class="list group">${j.projects.map(p => `<button class="setting" data-p="${p.id}"><i class="s-ico">${ic('layers', 22)}</i><span>${esc(p.name)} · ${spayRole[p.role]}</span></button>`).join('')}</div>` : '<p class="muted">Проектов пока нет.</p>'}
-      ${spayField('sp-name', 'Название нового проекта', 'maxlength="40"')}<button class="btn primary" id="sp-new">Создать проект</button>`, home);
+      ${spayField('sp-name', 'Название нового проекта', 'maxlength="40"')}<button class="btn primary" id="sp-new">Создать проект</button>
+      ${TG_INIT ? '' : '<p class="muted" id="sp-who"></p><button class="btn" id="sp-off">Отключить приложение</button>'}`, home);
+    if (!TG_INIT) {
+      $('#sp-off').onclick = () => { spayApi('logout', {}).catch(() => {}); setSpaySession(''); S.spay = null; render('spay'); };
+      spayApi('profile', {}).then(p => { const el = $('#sp-who'); if (el) el.textContent = 'Профиль: ' + [p.name, p.username && '@' + p.username].filter(Boolean).join(' · '); }).catch(() => {});
+    }
     app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { S.spay = b.dataset.p; render('spay'); });
     $('#sp-new').onclick = e => spayRun(e.target, 'create', { name: $('#sp-name').value }, p => { S.spay = p.id; render('spay'); });
   });
@@ -2420,6 +2476,7 @@ function spayProject(id) {
     app.querySelectorAll('[data-add]').forEach(b => b.onclick = () => spayRun(b, 'add', { id, username: val('#sp-user'), role: b.dataset.add }, open));
     app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => spayRun(b, 'remove', { id, user: Number(b.dataset.del) }, open));
     on('#sp-leave', b => spayRun(b, 'leave', { id }, list));
+    if (!TG_INIT) app.querySelectorAll('#sp-key, #sp-user, [data-add], [data-del]').forEach(el => { (el.closest('.field') || el).hidden = true; });
   }
 
   function deposit() {
@@ -4574,7 +4631,7 @@ if (!TW || !MN || !window.crypto?.subtle) {
   app.innerHTML = '<div class="view"><h2>Не удалось загрузить кошелёк</h2><p class="muted">Обнови страницу. Если не помогает, открой сайт в Chrome, Safari или Firefox по адресу https://…</p></div>';
   return;
 }
-if (location.hostname === 'localhost') window.__vxw = { S, refresh, render, makeWallet, buildTransfer, stonSimulate, swapTokens, getSeqno, estimateFee, readWallets, switchWallet, tcParse, tcSessions, tcBuild, emulateBocFee };
+if (location.hostname === 'localhost') window.__vxw = { S, refresh, render, makeWallet, buildTransfer, stonSimulate, swapTokens, saveWalletRecord, getSeqno, estimateFee, readWallets, switchWallet, tcParse, tcSessions, tcBuild, emulateBocFee };
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 const st0 = loadStore();
 const tcBoot = tcFromUrl();            // запрос подключения из универсальной ссылки (например, Fragment)
