@@ -576,7 +576,8 @@
   .rcv-addr{font-family:inherit;font-size:16px;font-weight:600;letter-spacing:.01em;line-height:1.4;color:var(--text);overflow-wrap:anywhere;word-break:break-all;max-width:100%}
   .rcv-addr.cp{background:none;border:0;padding:6px 0 0;cursor:pointer;text-align:center}
   .rcv-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .rcv-actions .btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;white-space:nowrap;font-size:16px}
+  .rcv-actions .btn{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;white-space:nowrap;font-size:16px;min-width:0;padding-inline:12px}
+  .rcv-actions .btn span{overflow:hidden;text-overflow:ellipsis}
   .rcv-actions .btn:last-child:nth-child(odd){grid-column:1/-1}
   /* несколько получателей */
   .multi-row{background:var(--card);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
@@ -1132,6 +1133,7 @@ html[data-theme=light] .view.send::before,html[data-theme=light] .view.swap::bef
 .pad button.fp{background:none;color:var(--text)}
 .pad button.fp svg{display:block}
 .list-head .head-tools{display:flex;gap:14px}
+@media (max-width:420px){html body .panel .list-head > span.head-tools{gap:12px;font-size:13px}}
 .mg-row{display:flex;align-items:center;gap:14px;padding:10px 12px 10px 0;min-height:60px}
 .mg-row .ico{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--raised)}
 .mg-row .ico :is(img,svg){width:40px;height:40px}

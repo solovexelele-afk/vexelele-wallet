@@ -486,6 +486,14 @@ const IC = {
   chev: '<path d="m9 18 6-6-6-6"/>',
   arrow: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
   check: '<path d="M20 6 9 17l-5-5"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  lock: '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  fingerprint: '<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4M14 13.12c0 2.38 0 6.38-1 8.88M17.29 21.02c.12-.6.43-2.3.5-3.02M2 12a10 10 0 0 1 18-6M2 16h.01M21.8 16c.2-2 .131-5.354 0-6M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2M8.65 22c.21-.66.45-1.32.57-2M9 6.8a6 6 0 0 1 9 5.2v2"/>',
+  volume: '<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>',
+  file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4M10 9H8M16 13H8M16 17H8"/>',
+  bell: '<path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/>',
+  help: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
   del: '<path d="M10 5a2 2 0 0 0-1.344.519l-6.328 5.74a1 1 0 0 0 0 1.481l6.328 5.741A2 2 0 0 0 10 19h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2z"/><path d="m12 9 6 6"/><path d="m18 9-6 6"/>',
@@ -2948,7 +2956,9 @@ const shownActs = e => { const l = (e.actions || []).filter(a => a.type !== 'Con
 function actRow(e, a, when, scam) {
   const x = actInfo(a);
   const state = (e.in_progress ? ' · в обработке' : '') + (a.status !== 'ok' ? ' · ошибка' : '');
-  const sums = x.sums.map(s => `<span class="${s.cls}">${S.hide ? '••••' : esc(s.text)}</span>`).join('');
+  /* длинный тикер (часто у скама) обрезаем, чтобы он не сжимал описание операции */
+  const cut = t => t.replace(/^([−+]?[\d\s.,]+ )(.{8,})$/, (m, n, sym) => n + sym.slice(0, 6) + '…');
+  const sums = x.sums.map(s => `<span class="${s.cls}">${S.hide ? '••••' : esc(cut(s.text))}</span>`).join('');
   return `<div class="ev-act"><div class="ico ${x.dir}">${ic(x.icon)}</div>
     <div class="mid"><b>${esc(x.title)}${state ? `<i>${state}</i>` : ''}${scam ? SCAM_TAG : ''}</b><small>${esc(x.sub)}</small>${x.comment && !scam ? `<em class="bubble">${esc(x.comment)}</em>` : ''}</div>
     <div class="right">${sums}<small>${esc(when)}</small></div></div>`;
@@ -4031,10 +4041,10 @@ V.settings = () => {
     : `<span style="width:${sz}px;height:${sz}px;border-radius:50%;background:var(--raised);display:grid;place-items:center;font-weight:700;font-size:${Math.round(sz * .42)}px;flex:none">${esc((tgName[0] || '?').toUpperCase())}</span>`;
   const list = app.querySelector('.list.group'), view = list.parentElement;
   const page = S.setPage || '';
-  const PAGES = { prof: ['Профиль', 'user', []], wal: ['Кошелёк', 'wallet', ['b-wallets', 'b-book', 'b-tc', 'b-phrase']], ntf: ['Уведомления', 'activity', ['b-notify', 'b-sound']], sec: ['Безопасность', 'key', ['b-pin', 'b-bio', 'b-webbio', 'b-lock', 'b-hidescam']], app: ['Настройки приложения', 'settings', ['b-sound', 'b-theme', 'b-fiat', 'b-lang']] };
+  const PAGES = { prof: ['Профиль', 'user', []], wal: ['Кошелёк', 'wallet', ['b-wallets', 'b-book', 'b-tc', 'b-phrase']], ntf: ['Уведомления', 'bell', ['b-notify', 'b-sound']], sec: ['Безопасность', 'shield', ['b-pin', 'b-bio', 'b-webbio', 'b-lock', 'b-hidescam']], app: ['Настройки приложения', 'settings', ['b-sound', 'b-theme', 'b-fiat', 'b-lang']] };
   const row = (id, icon, name) => `<button class="setting" id="${id}"><i class="s-ico">${ic(icon, 22)}</i><span>${name}</span></button>`;
   const card = html => { const d = document.createElement('div'); d.className = 'list group'; d.innerHTML = html; list.before(d); return d; };
-  const icons = { 'b-wallets': 'layers', 'b-book': 'edit', 'b-tc': 'link', 'b-phrase': 'key', 'b-pin': 'key', 'b-bio': 'check', 'b-webbio': 'check', 'b-lock': 'clock', 'b-notify': 'activity', 'b-hidescam': 'eyeOff', 'b-sound': 'activity', 'b-theme': 'image', 'b-lang': 'refresh', 'b-fiat': 'percent' };
+  const icons = { 'b-wallets': 'layers', 'b-book': 'edit', 'b-tc': 'link', 'b-phrase': 'key', 'b-pin': 'key', 'b-bio': 'fingerprint', 'b-webbio': 'fingerprint', 'b-lock': 'clock', 'b-notify': 'bell', 'b-hidescam': 'eyeOff', 'b-sound': 'volume', 'b-theme': 'image', 'b-lang': 'globe', 'b-fiat': 'percent' };
   for (const [id, n] of Object.entries(icons)) document.getElementById(id)?.insertAdjacentHTML('afterbegin', `<i class="s-ico">${ic(n, 22)}</i>`);
   view.classList.add('prof');
   if (page) {
@@ -4079,15 +4089,15 @@ V.settings = () => {
     const link = (id, name, icon, href) => `<a class="setting" id="${id}" href="${href}" target="_blank" rel="noopener"><span>${name}</span><i class="s-ico">${ic(icon, 22)}</i></a>`;
     if (tgu) card(`<button class="setting pcard" id="pg-prof">${tgPhoto(40)}<span class="pc"><b>${esc(tgName)}</b><small>${esc(tgSub)}</small></span>${ic('chev', 16)}</button>`);
     card(`<button class="setting pcard" id="b-custom">${walletAvatar(loadStore(), 40)}<span class="pc"><b>${esc(walletName())} <em>${esc(VER_NAME[S.ver] || S.ver || '')}</em></b><small>Кастомизировать</small></span>${ic('chev', 16)}</button>`);
-    const g1 = group(['b-phrase']); g1.insertAdjacentHTML('beforeend', line('pg-sec', 'Безопасность', 'key'));
+    const g1 = group(['b-phrase']); g1.insertAdjacentHTML('beforeend', line('pg-sec', 'Безопасность', 'shield'));
     const g2 = group([]);
-    g2.insertAdjacentHTML('beforeend', line('pg-ntf', 'Уведомления', 'activity') + line('pg-wal', 'Кошелёк и адреса', 'wallet')
+    g2.insertAdjacentHTML('beforeend', line('pg-ntf', 'Уведомления', 'bell') + line('pg-wal', 'Кошелёк и адреса', 'wallet')
       + (S.watch ? '' : `<button class="setting" id="b-ver"><span>Версия кошелька</span><span class="setting-val">${esc(VER_NAME[S.ver] || S.ver)}${ic('chev', 16)}</span></button>`));
     for (const id of ['b-fiat', 'b-tc', 'b-lang', 'b-theme']) { const el = document.getElementById(id); if (el) g2.append(el); }
-    card(line('b-spay', 'Starlify Pay', 'layers') + link('l-help', 'Справка', 'check', 'https://starlify.xyz/help.html') + link('l-support', 'Поддержка', 'send', 'https://starlify.xyz/contact.html')
+    card(line('b-spay', 'Starlify Pay', 'layers') + link('l-help', 'Справка', 'help', 'https://starlify.xyz/help.html') + link('l-support', 'Поддержка', 'send', 'https://starlify.xyz/contact.html')
       + link('l-download', 'Скачать приложения', 'down', 'https://starlify.xyz/download.html')
-      + link('l-privacy', 'Политика конфиденциальности', 'key', 'https://starlify.xyz/privacy.html') + link('l-terms', 'Условия использования', 'check', 'https://starlify.xyz/terms.html'));
-    card(line('b-locknow', 'Заблокировать', 'key'));
+      + link('l-privacy', 'Политика конфиденциальности', 'shield', 'https://starlify.xyz/privacy.html') + link('l-terms', 'Условия использования', 'file', 'https://starlify.xyz/terms.html'));
+    card(line('b-locknow', 'Заблокировать', 'lock'));
     card('').append($('#b-del'));
     $('#b-del').innerHTML = `<span>Удалить кошелёк</span><i class="s-ico">${ic('x', 22)}</i>`;
     list.insertAdjacentHTML('beforebegin', `<p class="version">Версия ${APP_VER} · Starlify Wallet</p>`);
@@ -4813,6 +4823,7 @@ V.xconfirm = () => {
 };
 
 V.xdone = r => {
+  if (!r) return render('home');
   if (r.ok) chime('ok');
   app.innerHTML = `<div class="view sheet">${tronHeader(r.ok ? 'Обмен отправлен' : 'Обмен не прошёл')}
     <div class="rcv-card">${r.ok ? `<p class="rcv-name">Транзакция отправлена в сеть</p><p class="rcv-addr">${esc(r.id)}</p><p class="muted">Между сетями монеты приходят от секунд до нескольких минут.</p>
