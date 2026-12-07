@@ -786,6 +786,12 @@
 .view.burnv:has(.burn-hero)>p.muted{text-align:center;margin-bottom:auto}
 html body .view.burnv:has(.burn-hero) #b-go{margin-top:0!important}
 html body .view.burnv:not(:has(.burn-hero)) .btn{margin-top:8px!important;position:static}
+@media (min-width:960px){
+  body.has-side main>.view.coin2.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-content:start;align-items:start;column-gap:28px;width:100%!important;max-width:1180px!important}
+  .view.coin2.two>.sheet-head,.view.coin2.two>.coin-net{grid-column:1/-1}
+  .view.coin2.two>.cc-l,.view.coin2.two>.cc-r{display:flex;flex-direction:column;gap:12px;min-width:0}
+  .view.coin2.two .cc-r>.coin-h:first-child{margin-top:0}
+}
 #side{display:none}
 .wide-dl{display:none;text-decoration:none;text-align:center}
 @media (min-width:960px){.wide-dl{display:flex;align-items:center;justify-content:center}.side-dl{margin-top:auto;text-decoration:none}}

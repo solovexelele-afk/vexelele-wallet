@@ -3316,6 +3316,22 @@ async function burnNow(d, secretKey) {
   }
 }
 
+/* на компьютере экран монеты в две колонки: слева цена и сведения, справа баланс и история */
+function coinColumns() {
+  const view = app.querySelector('.view.coin2');
+  if (!view || !matchMedia('(min-width:960px)').matches) return;
+  const left = document.createElement('div'), right = document.createElement('div');
+  left.className = 'cc-l'; right.className = 'cc-r';
+  let toRight = false;
+  for (const el of [...view.children].slice(2)) {          // первые два — шапка и сеть
+    if (el.matches('.coin-h') && el.nextElementSibling?.matches('.coin-card')) toRight = true;
+    if (el.matches('.coin-about, #coin-info') || (el.matches('.coin-h') && !el.nextElementSibling?.matches('.coin-card'))) toRight = false;
+    if (el.matches('.coin-hh, .coin-hist')) toRight = true;
+    (toRight ? right : left).appendChild(el);
+  }
+  view.append(left, right);
+  view.classList.add('two');
+}
 V.asset = id => {
   id = String(id || 'TON'); S.assetId = id;
   const isTon = id === 'TON', isMkt = id.startsWith('mkt:');
@@ -3362,11 +3378,12 @@ V.asset = id => {
   </div>`;
   $('#b-back').onclick = () => render('home');
   { const m = $('#a-menu'); if (m) m.onclick = () => tokenMenu(j.jetton.address); }
+  coinColumns();
   priceChart($('#pchart'), cg);
   coinOverview($('#coin-info'), cg);
   { const sw = $('#a-swap'); if (sw) { sw.onclick = () => { S.swap = isTon ? { from: 'TON', to: POPULAR[0].id, amount: '', slip: 0.01 } : null; render('swap'); }; $('#a-addr').onclick = () => copy(S.addr, 'Адрес скопирован'); } }
   { const st = $('#a-stake'); if (st) st.onclick = openStake; }
-  app.querySelectorAll('.coin-hist .item.ev').forEach((el, i) => { if (i > 2) el.remove(); });
+  app.querySelectorAll('.coin-hist .item.ev').forEach((el, i) => { if (i > (matchMedia('(min-width:960px)').matches ? 7 : 2)) el.remove(); });
   $('#a-all').onclick = () => { S.tab = 'history'; render('home'); };
   { const sb = $('#a-send'); if (sb) sb.onclick = () => { S.draft = null; render('send', isTon ? 'TON' : j?.jetton.address); }; }
   { const rb = $('#a-recv'); if (rb) rb.onclick = () => render('receive'); }
