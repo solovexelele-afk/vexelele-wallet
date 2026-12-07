@@ -57,6 +57,7 @@ const I18N = {
   "USDT — стейблкоин компании Tether, его цена привязана к доллару США.": "USDT is a stablecoin by Tether, pegged to the US dollar.",
   "Адрес TRON считается из твоей секретной фразы, ничего нового запоминать не нужно. Ключи по-прежнему только у тебя. Нужен один раз ПИН-код, чтобы показать адрес: дальше он считается сам при каждом входе.": "The TRON address is derived from your secret phrase, there is nothing new to remember. The keys stay with you. Enter your PIN once to show the address; after that it is derived at every sign-in.",
   "Подключи приложение к боту, чтобы видеть свой профиль и проекты. Секретная фраза и ключи никуда не передаются.": "Connect the app to the bot to see your profile and projects. Your secret phrase and keys are never sent.",
+  "API-ключ и команда настраиваются только в кошельке, открытом из бота в Telegram.": "API keys and the team are managed only in the wallet opened from the Telegram bot.",
   "В боте нажми Start и «Это я», если там тот же код:": "In the bot, press Start and “It’s me” if the code matches:",
   "Отключить приложение": "Disconnect the app",
   "Подключи приложение к боту заново": "Connect the app to the bot again",
@@ -2485,6 +2486,8 @@ function spayProject(id) {
     app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => spayRun(b, 'remove', { id, user: Number(b.dataset.del) }, open));
     on('#sp-leave', b => spayRun(b, 'leave', { id }, list));
     if (!TG_INIT) app.querySelectorAll('#sp-key, #sp-user, [data-add], [data-del]').forEach(el => { (el.closest('.field') || el).hidden = true; });
+    if (!TG_INIT) $('#sp-ren')?.insertAdjacentHTML('afterend', '<p class="muted">API-ключ и команда настраиваются только в кошельке, открытом из бота в Telegram.</p>');
+    if (!TG_INIT) app.querySelectorAll('.view.spay h3').forEach(h => { if (h.textContent === 'API') h.hidden = true; if (h.textContent === 'Команда') { h.hidden = true; if (h.nextElementSibling?.tagName === 'P') h.nextElementSibling.hidden = true; } });
   }
 
   function deposit() {
@@ -2517,7 +2520,7 @@ function spayProject(id) {
 function spayDock(active, pick) {
   const view = app.querySelector('.view'); if (!view) return;
   const at = SPAY_DOCK.findIndex(d => d[0] === active);
-  view.classList.add('has-dock');
+  view.classList.add('has-dock', 'spay');
   view.insertAdjacentHTML('beforeend', `<nav class="dock"><div class="pill-nav" style="--at:${at}"><i class="glide"></i>${SPAY_DOCK.map(([k, i, n]) => `<button type="button" data-sp="${k}" class="${k === active ? 'on' : ''}">${ic(i, 22)}<span>${n}</span></button>`).join('')}</div></nav>`);
   view.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => pick(b.dataset.sp));
 }

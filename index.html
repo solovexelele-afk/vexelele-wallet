@@ -747,6 +747,15 @@
   .view.swap .sheet-head h2{flex:1;text-align:left;margin:0}
   .view.swap .got{flex:1;min-width:0;overflow:hidden;font-size:36px;color:var(--muted)}
 }
+/* проект Starlify Pay на компьютере: одна карточка, меню разделов остаётся */
+@media (min-width:960px){
+  body.has-side main>.view.spay.spay{display:flex;flex-direction:column;flex:0 0 auto;margin:auto;width:100%;max-width:600px;min-height:0;padding:28px;gap:16px;background:rgba(127,127,127,.05);border:1px solid var(--line);border-radius:28px}
+  body.has-side main>.view.spay.spay{align-items:stretch}
+  body.has-side .view.spay>*{width:100%;max-width:none;box-sizing:border-box;align-self:stretch}
+  body.has-side .view.spay>.m-top{display:flex}
+  body.has-side .view.spay>.dock{display:flex;position:static;order:-1;width:auto;margin:0;padding:0;background:none;transform:none}
+  body.has-side .view.spay>.dock .pill-nav{width:100%}
+}
 #side{display:none}
 .wide-dl{display:none;text-decoration:none;text-align:center}
 @media (min-width:960px){.wide-dl{display:flex;align-items:center;justify-content:center}.side-dl{margin-top:auto;text-decoration:none}}
