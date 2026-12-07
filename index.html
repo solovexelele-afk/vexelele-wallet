@@ -792,6 +792,9 @@ html body .view.burnv:not(:has(.burn-hero)) .btn{margin-top:8px!important;positi
   .view.coin2.two>.cc-l,.view.coin2.two>.cc-r{display:flex;flex-direction:column;gap:12px;min-width:0}
   .view.coin2.two .cc-r>.coin-h:first-child{margin-top:0}
 }
+/* «назад» всегда поверх заголовка: он растянут на всю ширину и перехватывал нажатия */
+.view .back,.view .sheet-head .round{z-index:5}
+.view:not(.prof)>.back{position:relative}
 #side{display:none}
 .wide-dl{display:none;text-decoration:none;text-align:center}
 @media (min-width:960px){.wide-dl{display:flex;align-items:center;justify-content:center}.side-dl{margin-top:auto;text-decoration:none}}
