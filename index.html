@@ -1131,19 +1131,18 @@ html body .pill-nav[data-dir] .glide{animation:dstretch .38s ease-out}
   html body .view>button.back{width:40px;height:40px;min-height:40px;flex:none;align-self:flex-start;border-radius:50%;background:var(--card);display:grid;place-content:center;place-items:center;padding:0;font-size:0;line-height:0;gap:0}
   html body .view>button.back svg{width:20px;height:20px;color:var(--text)}
 }
-/* ПИН-код: крупный заголовок, полоски, клавиши на всё свободное место */
+/* ПИН-код как в Tonkeeper: заголовок и точки по центру, небольшие плоские цифры внизу */
 @media (max-width:959px){
-  html body .view.pin-view{justify-content:flex-start;align-items:stretch;min-height:0!important;height:calc(100dvh - 32px);flex:1 0 auto;gap:10px;text-align:left}
+  html body .view.pin-view{justify-content:flex-start;align-items:center;min-height:0!important;height:calc(100dvh - 32px);flex:1 0 auto;gap:8px;text-align:center}
   html body .view.pin-view::after{display:none}
-  html body .view.pin-view>.back{margin:0!important}
-  html body .view.pin-view>h2{margin:18px 0 0!important;padding:0!important;font-size:46px!important;line-height:1.08;max-width:6.8em!important;width:auto!important;height:auto!important;position:static!important;white-space:normal!important;overflow:visible!important;text-align:left!important;align-self:flex-start!important}
-  html body .view.pin-view>p{text-align:left;margin:0;font-size:16px}
-  html body .view.pin-view>.dots{align-self:stretch;gap:8px;margin:18px 0 0}
-  html body .view.pin-view>.dots i{flex:1;width:auto;height:6px;border:0;border-radius:3px;background:var(--line)}
-  html body .view.pin-view>.dots i.on{background:var(--text)}
-  html body .view.pin-view>.err{text-align:left}
-  html body .view.pin-view>.pad{flex:1;width:100%;max-width:none;min-height:272px;margin:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:0;justify-items:stretch;align-items:stretch}
-  html body .view.pin-view>.pad button{width:100%;height:100%;border-radius:20px;background:none;border:0;font-size:36px;font-weight:600;padding:0}
+  html body .view.pin-view>.back{margin:0!important;align-self:flex-start}
+  html body .view.pin-view>h2{margin:auto 0 0!important;padding:0!important;font-size:22px!important;line-height:1.25;width:auto!important;height:auto!important;position:static!important;white-space:normal!important;overflow:visible!important;align-self:center!important;text-align:center!important}
+  html body .view.pin-view>p{margin:0;font-size:14px;text-align:center}
+  html body .view.pin-view>.dots{margin:16px 0 0;gap:16px}
+  html body .view.pin-view>.dots i{width:12px;height:12px}
+  html body .view.pin-view>.err{margin-bottom:auto}
+  html body .view.pin-view>.pad{width:100%;max-width:360px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:64px;gap:0;margin:0;justify-items:stretch}
+  html body .view.pin-view>.pad button{width:100%;height:64px;border-radius:16px;background:none;border:0;font-size:27px;font-weight:600;padding:0}
   html body .view.pin-view>.pad button:active{background:var(--card)}
 }
 </style>
