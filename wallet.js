@@ -1092,6 +1092,7 @@ V.welcome = () => {
     </ul>
     <div class="cta">
       <button class="btn primary" id="b-add">Добавить кошелёк</button>
+      ${window.NativeApp || TG_INIT ? '' : '<a class="btn wide-dl" href="download.html" target="_blank" rel="noopener">Скачать приложения</a>'}
     </div>
   </div>`;
   bindInstall();
@@ -4525,7 +4526,7 @@ function sideDraw() {
     <button type="button" class="side-i" data-add="new">${ic('plus', 20)}<span>Создать кошелёк</span></button>
     <button type="button" class="side-i" data-add="imp">${ic('key', 20)}<span>Добавить по фразе</span></button>
     <div class="side-h">Разделы</div>
-    ${item('tokens', 'wallet', 'Кошелёк')}${item('send', 'up', 'Отправить')}${item('recv', 'down', 'Получить')}${item('swap', 'updown', 'Обмен')}${item('history', 'clock', 'Операции')}${item('nft', 'gem', 'NFT')}${item('set', 'settings', 'Ещё')}`;
+    ${item('tokens', 'wallet', 'Кошелёк')}${item('send', 'up', 'Отправить')}${item('recv', 'down', 'Получить')}${item('swap', 'updown', 'Обмен')}${item('history', 'clock', 'Операции')}${item('nft', 'gem', 'NFT')}${item('set', 'settings', 'Ещё')}${window.NativeApp || TG_INIT ? '' : `<a class="side-i side-dl" href="download.html" target="_blank" rel="noopener">${ic('down', 20)}<span>Скачать приложения</span></a>`}`;
   el.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { if (b.dataset.w === w.active) render('wallets'); else switchWallet(b.dataset.w); });
   el.querySelector('[data-add="new"]').onclick = async () => { S.adding = true; S.newWords = await MN.generateMnemonic(); render('create'); };
   el.querySelector('[data-add="imp"]').onclick = () => { S.adding = true; render('import'); };
