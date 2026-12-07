@@ -1472,6 +1472,7 @@ function renderHome() {
   $('#b-link').onclick = () => WIDE.matches && !window.NativeApp?.decodeQR && !('BarcodeDetector' in window) ? render('tcLink') : openScanner(handleScan);
   app.querySelectorAll('[data-own]').forEach(b => b.onclick = () => render('nft', +b.dataset.own));
   if (main && !test) showApy();
+  fitOps();
   app.querySelectorAll('#ops .item.ev').forEach(el => el.onclick = () => render('tx', S.events[+el.dataset.i]));
   $('#b-hist').onclick = () => { S.tab = 'history'; renderHome(); scrollTo(0, 0); };
   $('#b-addr').onclick = () => copy(S.addr, 'Адрес скопирован');
@@ -1528,6 +1529,17 @@ function filterEvents() {
   });
   close();
 }
+/* на компьютере операций ровно столько, сколько влезает до низа левой колонки */
+function fitOps() {
+  const box = document.getElementById('ops');
+  if (!box || !matchMedia('(min-width:960px)').matches) return;
+  requestAnimationFrame(() => {
+    const rows = [...box.querySelectorAll('.item.ev')];
+    rows.forEach(r => { r.hidden = false; });
+    while (rows.length > 3 && box.scrollHeight > box.clientHeight + 1) rows.pop().hidden = true;
+  });
+}
+addEventListener('resize', fitOps);
 function opsPreview() {
   const box = document.createElement('div'), q = S.evQuery, f = S.evFilter;
   S.evFilter = '';
