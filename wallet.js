@@ -1469,7 +1469,7 @@ function renderHome() {
     ${main ? `<section class="panel"><header><h3>Операции</h3><button type="button" data-t="history">Все ›</button></header><div class="list" id="ops">${opsPreview()}</div></section>` : ''}
     ${own.length ? `<button type="button" class="sec" data-t="nft">NFT · ${(S.nfts || []).filter(n => !isScamNft(n)).length} ›</button><div class="coll">${own.map(([n, i]) => `<button type="button" data-own="${i}"><img src="${nftImg(n)}" alt=""><span>${esc(n.metadata?.name || n.dns || 'NFT')}</span></button>`).join('')}</div>` : ''}
   </div>`;
-  $('#b-link').onclick = () => canScan() ? openScanner(handleScan) : render('tcLink');
+  $('#b-link').onclick = () => WIDE.matches && !window.NativeApp?.decodeQR && !('BarcodeDetector' in window) ? render('tcLink') : openScanner(handleScan);
   app.querySelectorAll('[data-own]').forEach(b => b.onclick = () => render('nft', +b.dataset.own));
   if (main && !test) showApy();
   app.querySelectorAll('#ops .item.ev').forEach(el => el.onclick = () => render('tx', S.events[+el.dataset.i]));
@@ -2012,7 +2012,15 @@ V.tcList = () => {
   app.querySelectorAll('[data-off]').forEach(b => b.onclick = async () => { b.disabled = true; await tcDisconnect(list[+b.dataset.off]); toast('Сайт отключён'); render('tcList'); });
 };
 /* ---------- сканер QR: камера на весь экран, фонарик, картинка из галереи ---------- */
-const canScan = () => !!(window.NativeApp?.decodeQR || 'BarcodeDetector' in window);
+const canScan = () => true;
+/* там, где браузер сам не читает QR (Safari на iPhone), по требованию грузим jsQR; подмену файла отсекает integrity */
+let jsqrWait = null;
+const loadJsQR = () => window.jsQR ? Promise.resolve() : jsqrWait || (jsqrWait = new Promise((ok, no) => {
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'; s.integrity = 'sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx'; s.crossOrigin = 'anonymous';
+  s.onload = ok; s.onerror = () => { jsqrWait = null; s.remove(); no(new Error('jsqr')); };
+  document.head.appendChild(s);
+}));
 let scanStream = null, scanTimer = 0, scanBox = null;
 function stopScan() {
   clearTimeout(scanTimer); scanTimer = 0;
@@ -2027,13 +2035,16 @@ function closeScanner() {
 }
 async function decodeQR(canvas) {
   if (window.NativeApp?.decodeQR) return NativeApp.decodeQR(canvas.toDataURL('image/jpeg', 0.85)) || '';
-  const det = new BarcodeDetector({ formats: ['qr_code'] });
-  const found = await det.detect(canvas);
-  return found?.[0]?.rawValue || '';
+  if ('BarcodeDetector' in window) {
+    const found = await new BarcodeDetector({ formats: ['qr_code'] }).detect(canvas);
+    return found?.[0]?.rawValue || '';
+  }
+  await loadJsQR();
+  const d = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+  return window.jsQR(d.data, d.width, d.height)?.data || '';
 }
 /* onText возвращает true, если QR подошёл: тогда сканер закрывается */
 function openScanner(onText) {
-  if (!canScan()) return toast('Этот браузер не умеет читать QR. Вставь адрес вручную');
   closeScanner();
   const box = scanBox = document.createElement('div');
   box.className = 'scanner';
@@ -4658,7 +4669,7 @@ if (!TW || !MN || !window.crypto?.subtle) {
   app.innerHTML = '<div class="view"><h2>Не удалось загрузить кошелёк</h2><p class="muted">Обнови страницу. Если не помогает, открой сайт в Chrome, Safari или Firefox по адресу https://…</p></div>';
   return;
 }
-if (location.hostname === 'localhost') window.__vxw = { S, refresh, render, makeWallet, buildTransfer, stonSimulate, swapTokens, saveWalletRecord, getSeqno, estimateFee, readWallets, switchWallet, tcParse, tcSessions, tcBuild, emulateBocFee };
+if (location.hostname === 'localhost') window.__vxw = { S, refresh, render, makeWallet, buildTransfer, stonSimulate, swapTokens, saveWalletRecord, decodeQR, getSeqno, estimateFee, readWallets, switchWallet, tcParse, tcSessions, tcBuild, emulateBocFee };
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 const st0 = loadStore();
 const tcBoot = tcFromUrl();            // запрос подключения из универсальной ссылки (например, Fragment)
