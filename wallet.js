@@ -41,6 +41,11 @@ const APP_VER = '2.2';
 function lang() { try { const l = localStorage.getItem('vxw-lang'); if (l === 'ru' || l === 'en') return l; } catch (e) {} return (navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en'; }
 function numLocale() { return lang() === 'en' ? 'en-US' : 'ru'; }
 const I18N = {
+  "Проверьте сеть": "Check the network",
+  "Понятно": "Got it",
+  "Отправляйте на этот адрес только": "Send to this address only",
+  "в сети": "on the network",
+  "Другая монета или сеть: деньги могут пропасть навсегда.": "A different coin or network: the money may be lost forever.",
   "Мой": "Mine",
   "Обзор": "Overview",
   "Капитализация": "Market cap",
@@ -3211,6 +3216,7 @@ V.receiveTon = () => {
   draw();
   $('#amt').oninput = draw;
   const rc = $('#b-rcur'); if (rc) rc.onclick = () => { cur = cur === 'TON' ? 'UAH' : 'TON'; rc.textContent = cur === 'UAH' ? FC : cur; draw(); };
+  rcvWarn('GRAM, USDT и токены этой сети', 'The Open Network');
   $('#b-back').onclick = () => render(S.rcvFrom || 'receive');
   { const bn = $('#b-copyname'); if (bn) bn.onclick = () => copy(S.tonName, 'Имя скопировано'); }
   $('#b-copy').onclick = () => copy(S.addr, 'Адрес скопирован');
@@ -4226,6 +4232,14 @@ V.receive = () => {
     openRcv(c.k, c.nets[0], 'receive');
   });
 };
+/* предупреждение при выборе монеты и сети: чужая сеть = деньги пропали */
+function rcvWarn(what, net) {
+  const box = document.createElement('div');
+  box.className = 'rcv-warn'; box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-modal', 'true');
+  box.innerHTML = `<div><h3>Проверьте сеть</h3><p>Отправляйте на этот адрес только <b>${esc(what)}</b> в сети <b>${esc(net)}</b>.</p><p class="muted">Другая монета или сеть: деньги могут пропасть навсегда.</p><button type="button" class="btn primary">Понятно</button></div>`;
+  app.querySelector('.view')?.appendChild(box);
+  box.querySelector('button').onclick = () => box.remove();
+}
 function openRcv(coin, net, from) {
   S.rcvFrom = from;
   if (net === 'ton') return render('receiveTon');
@@ -4249,6 +4263,7 @@ V.chnrcv = arg => {
     <div class="rcv-actions"><button class="btn primary" id="b-copy">${ic('copy', 18)}<span>Копировать</span></button>${chnId(coin, net) || net === 'trc' ? `<button class="btn" id="b-sendc">${ic('up', 18)}<span>Отправить</span></button>` : ''}<a class="btn" href="${esc(CH_SCAN[net] || '#')}${esc(addr)}" target="_blank" rel="noopener">В обозревателе</a></div>
     <p class="muted">Отправляйте только ${esc(sym)} через сеть ${esc(n.sub)}, иначе монеты будут утеряны.${coin === 'USDT' ? ' Минимум пополнения: 1 USDT.' : ''}</p></div>`;
   if (window.qrcode) { const q = qrcode(0, 'M'); q.addData(addr); q.make(); $('#qr').innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); }
+  rcvWarn(sym, n.sub);
   $('#b-back').onclick = () => render(S.rcvFrom === 'coin' ? 'chncoin' : S.rcvFrom === 'home' ? 'home' : CH_COINS.find(x => x.k === coin)?.nets.length > 1 ? 'rcvnet' : 'receive', S.rcvFrom === 'coin' ? S.coinId : coin);
   $('#b-copy').onclick = () => copy(addr, 'Адрес скопирован');
   $('#b-addr').onclick = () => copy(addr, 'Адрес скопирован');
