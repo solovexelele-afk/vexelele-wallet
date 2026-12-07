@@ -3180,7 +3180,7 @@ V.tokinfo = id => {
 V.burn = () => {
   const d = S.burn, j = d && jettonById(d.id); if (!j || S.watch) return render('home');
   const a = assets().find(x => x.id === j.jetton.address);
-  app.innerHTML = `<div class="view">${tronHeader('Сжечь токен')}
+  app.innerHTML = `<div class="view burnv">${tronHeader('Сжечь токен')}
     <p class="muted">Сожжённые токены уничтожаются навсегда, вернуть их нельзя.</p>
     <div class="field sp-dest"><input id="burn-amt" inputmode="decimal" placeholder="Сколько сжечь" autocomplete="off" value="${esc(d.amount)}"><button type="button" id="sp-mine">Всё</button></div>
     <p class="muted">Баланс: ${esc(exactUnits(a.units, a.decimals))} ${esc(a.symbol)}</p>
@@ -3246,7 +3246,8 @@ V.burnconfirm = () => {
   const a = assets().find(x => x.id === j.jetton.address), tg = burnNeedsTg(j);
   const draft = { kind: 'burn', asset: a.id, symbol: a.symbol, amount: d.amount };
   const row = (k, v) => `<div><span>${k}</span><span>${v}</span></div>`;
-  app.innerHTML = `<div class="view">${tronHeader('Подтверждение')}
+  app.innerHTML = `<div class="view burnv">${tronHeader('Подтверждение')}
+    <div class="burn-hero"><div class="ico">${assetLogo(a)}</div><b>−${esc(d.amount)} ${esc(a.symbol)}</b></div>
     <div class="sum">${row('Токен', esc(a.name || a.symbol))}${row('Баланс', `${esc(exactUnits(a.units, a.decimals))} ${esc(a.symbol)}`)}
       ${row('Будет сожжено', `<b>${esc(d.amount)} ${esc(a.symbol)}</b>`)}${row('Комиссия сети', '<span id="fee">считаю…</span>')}</div>
     <p class="muted">Это навсегда. ${tg ? 'Потом подтверди в боте и введи ПИН-код.' : 'Потом введи ПИН-код.'}</p>
