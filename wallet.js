@@ -34,12 +34,135 @@ try {
 } catch (e) {}
 const TW = window.TonWeb, MN = TW && TW.mnemonic;
 const app = document.getElementById('app');
+const APP_VER = '2.1';
 /* ---------- язык интерфейса (RU по умолчанию / EN) ----------
    Перевод — отдельный слой поверх готового интерфейса: логику и работу с ключами не трогает.
    При сбое просто остаётся русский. Переключение — в настройках (с перезагрузкой страницы). */
 function lang() { try { const l = localStorage.getItem('vxw-lang'); if (l === 'ru' || l === 'en') return l; } catch (e) {} return (navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en'; }
 function numLocale() { return lang() === 'en' ? 'en-US' : 'ru'; }
 const I18N = {
+  "Управление": "Manage",
+  "Отправлять можно во всех этих сетях.": "You can send on all of these networks.",
+  "Адрес или имя": "Address or name",
+  "Обмен в других сетях": "Swap on other networks",
+  "Сервис предоставлен": "Service provided by",
+  "Условия": "Terms",
+  "Политика": "Privacy",
+  "Не удалось загрузить": "Could not load",
+  "Повторить": "Retry",
+  "1Д": "1D",
+  "7Д": "7D",
+  "1М": "1M",
+  "1Г": "1Y",
+  "Ваш баланс": "Your balance",
+  "Стейкинг TON": "TON staking",
+  "Стейкинг GRAM": "GRAM staking",
+  "История транзакций": "Transaction history",
+  "Смотреть все": "View all",
+  "О токене": "About the token",
+  "Ссылки": "Links",
+  "сайт": "website",
+  "документация": "docs",
+  "Не удалось загрузить операции.": "Could not load transactions.",
+  "Открыть в обозревателе": "Open in explorer",
+  "Открыть TRON": "Open TRON",
+  "Выберите сеть": "Choose a network",
+  "Кастомизировать": "Customize",
+  "Уведомления": "Notifications",
+  "Кошелёк и адреса": "Wallet and addresses",
+  "Версия кошелька": "Wallet version",
+  "Справка": "Help",
+  "Поддержка": "Support",
+  "Скачать приложения": "Get the apps",
+  "Политика конфиденциальности": "Privacy policy",
+  "Условия использования": "Terms of use",
+  "Кошелёк всегда можно разблокировать ПИН-кодом.": "You can always unlock the wallet with your PIN.",
+  "Через это время без действий кошелёк заблокируется.": "The wallet locks after this much inactivity.",
+  "Подозрительные токены и операции не показываются.": "Suspicious tokens and transactions are hidden.",
+  "Уведомления о входящих": "Incoming alerts",
+  "Сообщать, когда на кошелёк пришли деньги.": "Tell me when money arrives.",
+  "Звук при отправке и получении.": "Sound on send and receive.",
+  "Основная валюта": "Main currency",
+  "Украинская гривна": "Ukrainian hryvnia",
+  "Евро": "Euro",
+  "Польский злотый": "Polish zloty",
+  "Казахстанский тенге": "Kazakhstani tenge",
+  "Российский рубль": "Russian ruble",
+  "Британский фунт": "British pound",
+  "Швейцарский франк": "Swiss franc",
+  "Чешская крона": "Czech koruna",
+  "Шведская крона": "Swedish krona",
+  "Норвежская крона": "Norwegian krone",
+  "Датская крона": "Danish krone",
+  "Венгерский форинт": "Hungarian forint",
+  "Румынский лей": "Romanian leu",
+  "Болгарский лев": "Bulgarian lev",
+  "Молдавский лей": "Moldovan leu",
+  "Белорусский рубль": "Belarusian ruble",
+  "Грузинский лари": "Georgian lari",
+  "Армянский драм": "Armenian dram",
+  "Азербайджанский манат": "Azerbaijani manat",
+  "Узбекский сум": "Uzbek som",
+  "Киргизский сом": "Kyrgyz som",
+  "Турецкая лира": "Turkish lira",
+  "Израильский шекель": "Israeli shekel",
+  "Дирхам ОАЭ": "UAE dirham",
+  "Индийская рупия": "Indian rupee",
+  "Китайский юань": "Chinese yuan",
+  "Японская иена": "Japanese yen",
+  "Южнокорейская вона": "South Korean won",
+  "Тайский бат": "Thai baht",
+  "Канадский доллар": "Canadian dollar",
+  "Австралийский доллар": "Australian dollar",
+  "Бразильский реал": "Brazilian real",
+  "Системный": "System",
+  "Английский": "English",
+  "Русский": "Russian",
+  "Цветовая схема": "Color scheme",
+  "Системное": "System",
+  "Новогоднее": "Winter",
+  "Тёмное": "Dark",
+  "Светлое": "Light",
+  "Главный экран": "Home screen",
+  "Все активы": "All assets",
+  "Закреплённые": "Pinned",
+  "Вручную": "Manual",
+  "Создайте резервную копию своего кошелька вручную, записав секретную фразу.": "Back up your wallet by writing down the secret phrase.",
+  "Проверка безопасности": "Security check",
+  "Никогда не делитесь секретной фразой ни с кем.": "Never share your secret phrase with anyone.",
+  "Если у кого-то есть ваша секретная фраза, он сможет получить доступ к кошельку и вывести средства.": "Anyone with your secret phrase can access the wallet and take the funds.",
+  "Поддержка Starlify никогда не попросит вашу секретную фразу.": "Starlify support will never ask for your secret phrase.",
+  "Я понимаю, что передача секретной фразы может привести к": "I understand that sharing my secret phrase may lead to",
+  "безвозвратной потере средств.": "permanent loss of funds.",
+  "Ваша секретная фраза": "Your secret phrase",
+  "Запишите эти слова с их номерами и сохраните в надёжном месте. Никому их не отправляйте.": "Write these words down with their numbers and keep them safe. Never send them to anyone.",
+  "Проверить резервную копию": "Verify backup",
+  "Резервная копия сделана": "Backup done",
+  "Добавить кошелёк": "Add wallet",
+  "Новый кошелёк": "New wallet",
+  "Создать новую секретную фразу": "Create a new secret phrase",
+  "У меня уже есть": "I already have one",
+  "Войти по секретной фразе": "Sign in with a secret phrase",
+  "Создать новую фразу из 24 слов": "Create a new 24-word phrase",
+  "Существующий кошелёк": "Existing wallet",
+  "Импорт по секретной фразе из Tonkeeper, MyTonWallet и других": "Import a secret phrase from Tonkeeper, MyTonWallet and others",
+  "Кастомизируйте свой кошелёк": "Customize your wallet",
+  "Имя и значок кошелька хранятся только на этом устройстве.": "The name and icon are stored only on this device.",
+  "Имя кошелька": "Wallet name",
+  "Значок": "Icon",
+  "Проекты и балансы открываются в кошельке внутри Telegram: так мы знаем, что это ты.": "Projects and balances open in the wallet inside Telegram: that is how we know it is you.",
+  "Открыть бота": "Open the bot",
+  "Адрес получателя (T…)": "Recipient address (T…)",
+  "Макс": "Max",
+  "Баланс загружается…": "Loading balance…",
+  "Выбери слова под этими номерами.": "Pick the words with these numbers.",
+  "Установить приложение": "Install the app",
+  "Доступ ограничен": "Access restricted",
+  "Обмен между сетями": "Cross-network swap",
+  "Всё": "All",
+  "Показать или скрыть": "Show or hide",
+  "Закрепить": "Pin",
+  "Открепить": "Unpin",
   'Назад': 'Back', 'Закрыть': 'Close', 'Настройки': 'Settings', 'Кошелёк': 'Wallet', 'Кошельки': 'Wallets',
   'Активы': 'Assets', 'История': 'History', 'Операции': 'Transactions', 'Операций с TON пока нет': 'No TON transactions yet',
   'Отправить': 'Send', 'Получить': 'Receive', 'Обмен': 'Swap', 'Обменять': 'Swap', 'Обновить': 'Refresh',
@@ -47,7 +170,7 @@ const I18N = {
   'Проверка': 'Verification', 'Удалить': 'Delete', 'Стереть': 'Erase', 'Сумма': 'Amount', 'Адрес': 'Address',
   'Валюта': 'Currency', 'Комментарий': 'Comment', 'Кому': 'To', 'Комиссия сети': 'Network fee', 'Всего спишется': 'Total charged',
   'Отправляешь': 'You send', 'Получатель получит': 'The recipient gets', 'считаю…': 'calculating…', 'Загружаю…': 'Loading…',
-  'Ищу кошелёк…': 'Looking for wallet…', 'МАКС': 'MAX', 'Скопировать слова': 'Copy words', 'Валюта': 'Currency', 'Запросить сумму (необязательно)': 'Request amount (optional)', 'Сюда приходят TON, USDT и любые токены сети TON': 'Receives TON, USDT and any TON tokens', 'Отправить нескольким': 'Send to several', 'Нескольким': 'Multi-send', 'Адрес UQ… или EQ…': 'Address UQ… or EQ…', 'Сумма в TON': 'Amount in TON', 'Добавить получателя': 'Add recipient', 'Комментарий для всех': 'Comment for all', 'Итого без комиссии': 'Total without fee', 'Адреса проверены полностью': 'Addresses fully checked', 'Да, отправить почти весь баланс': 'Yes, send almost everything', 'Кошелёк активирован': 'Wallet activated', 'Отправлено': 'Sent', 'Скрыть скам': 'Hide scam', 'Скам': 'Scam', 'Вызов контракта': 'Contract call', 'Получено NFT': 'NFT received', 'Отправлено NFT': 'NFT sent', 'Подтвердить действие': 'Confirm action', 'Весь баланс': 'Whole balance', 'Комиссия': 'Fee', 'Получатель': 'Recipient', 'Версия 2.1 · Starlify Wallet': 'Version 1.5 · Starlify Wallet', 'Пока нет операций. Нажми «Получить», чтобы пополнить кошелёк': 'No transactions yet. Tap “Receive” to top up your wallet', 'NFT пока нет': 'No NFTs yet', 'Версия 1.0 · Starlify Wallet': 'Version 1.0 · Starlify Wallet', 'UQ…, EQ… или имя.ton': 'UQ…, EQ… or name.ton', 'Отдаёшь': 'You send', '1 tsTON стоит дороже 1 TON, поэтому монет выходит меньше, а сумма в деньгах та же. Цена tsTON растёт за счёт наград.': '1 tsTON costs more than 1 TON, so you get fewer coins worth the same money. The tsTON price grows with rewards.', 'Ставка Tonstakers меняется, доход не гарантирован. Комиссии обмена не учтены.': 'The Tonstakers rate changes and income is not guaranteed. Swap fees are not included.', 'Какой NFT отправить': 'Which NFT to send', 'На этом кошельке нет NFT': 'This wallet has no NFTs', 'Создать новый кошелёк': 'Create new wallet', 'Добавить по секретной фразе': 'Add with recovery phrase', 'Название': 'Name', 'Стикер': 'Sticker', 'Аа': 'Aa', 'Цвет': 'Color', 'Сохранить': 'Save', 'Забыл(а) ПИН-код': 'Forgot PIN', '☆ В избранное': '☆ Add to favorites', '★ В избранном': '★ In favorites', 'Имя получателя': 'Recipient name', 'В этом QR нет адреса TON': 'No TON address in this QR', 'Поставить фото': 'Add photo', 'Сменить фото': 'Change photo', 'Убрать': 'Remove', 'Пополнить': 'Deposit', 'Обменять': 'Swap', 'Крипта': 'Crypto', 'Коллекции ›': 'Collections ›', 'Сменить ПИН-код': 'Change PIN', 'Старый ПИН-код': 'Current PIN', 'Введи текущий код': 'Enter your current PIN', 'Новый ПИН-код': 'New PIN', '6 цифр': '6 digits', 'ПИН-код изменён': 'PIN changed', 'Не получилось сменить ПИН-код': 'Could not change PIN', 'Поделиться': 'Share', 'Введи те же 6 цифр ещё раз.': 'Enter the same 6 digits again.', '6 цифр. Нужен, чтобы открыть кошелёк и подтвердить перевод.': '6 digits. Needed to open the wallet and confirm a transfer.', 'Здесь появятся твои картинки, подарки и юзернеймы': 'Your pictures, gifts and usernames will show up here', 'Получить NFT': 'Receive NFT', 'Мои данные': 'My data', 'Настройки приложения': 'App settings', 'Заблокировать': 'Lock', 'Удалить кошелёк': 'Remove wallet', 'За неделю': 'Per week', 'За месяц': 'Per month', 'За год': 'Per year', 'Это в TON, если вывести сейчас': 'In TON if withdrawn now', 'Курс TON': 'TON price', 'День': 'Day', 'Неделя': 'Week', 'Месяц': 'Month', 'Год': 'Year', 'Заблокировать кошелёк': 'Lock wallet', 'Безопасность': 'Security', 'Приложение': 'App', 'По стоимости это': 'Worth about', 'Ещё': 'More', 'Все ›': 'All ›', 'Стейкинг': 'Staking', 'Застейкать': 'Stake', 'Вывести': 'Withdraw', 'Вывод из стейкинга': 'Unstake', 'Пока нет операций': 'No transactions yet', 'Стейкинг TON (обмен на tsTON)': 'Stake TON (swap to tsTON)', 'Вход по отпечатку': 'Fingerprint unlock', 'Уведомления о поступлениях': 'Incoming alerts', 'Войти по отпечатку': 'Use fingerprint', 'Включить отпечаток': 'Enable fingerprint', 'Отпечаток включён': 'Fingerprint enabled', 'Не получилось включить отпечаток': 'Could not enable fingerprint', 'Адрес похож на знакомый, но это другой.': 'This address looks like a known one but is different.', 'Адрес проверен полностью': 'I checked the full address', 'За месяц пришло': 'Received this month', 'Ушло': 'Sent', 'Поиск: имя, адрес, сумма, комментарий': 'Search: name, address, amount, comment', 'Все': 'All', 'Таких операций нет': 'No such transactions', 'После перевода на кошельке ничего не останется.': 'Nothing will be left in the wallet.', 'Да, отправить всё': 'Yes, send everything', 'Сайт списывает почти весь баланс TON.': 'This site takes almost your whole TON balance.', 'Подтверждай, только если доверяешь ему.': 'Confirm only if you trust it.', 'Да, понимаю': 'Yes, I understand', 'всё': 'all', 'весь баланс': 'whole balance',
+  'Ищу кошелёк…': 'Looking for wallet…', 'МАКС': 'MAX', 'Скопировать слова': 'Copy words', 'Валюта': 'Currency', 'Запросить сумму (необязательно)': 'Request amount (optional)', 'Сюда приходят TON, USDT и любые токены сети TON': 'Receives TON, USDT and any TON tokens', 'Отправить нескольким': 'Send to several', 'Нескольким': 'Multi-send', 'Адрес UQ… или EQ…': 'Address UQ… or EQ…', 'Сумма в TON': 'Amount in TON', 'Добавить получателя': 'Add recipient', 'Комментарий для всех': 'Comment for all', 'Итого без комиссии': 'Total without fee', 'Адреса проверены полностью': 'Addresses fully checked', 'Да, отправить почти весь баланс': 'Yes, send almost everything', 'Кошелёк активирован': 'Wallet activated', 'Отправлено': 'Sent', 'Скрыть скам': 'Hide scam', 'Скам': 'Scam', 'Вызов контракта': 'Contract call', 'Получено NFT': 'NFT received', 'Отправлено NFT': 'NFT sent', 'Подтвердить действие': 'Confirm action', 'Весь баланс': 'Whole balance', 'Комиссия': 'Fee', 'Получатель': 'Recipient', 'Версия ${APP_VER} · Starlify Wallet': 'Version 1.5 · Starlify Wallet', 'Пока нет операций. Нажми «Получить», чтобы пополнить кошелёк': 'No transactions yet. Tap “Receive” to top up your wallet', 'NFT пока нет': 'No NFTs yet', 'Версия 1.0 · Starlify Wallet': 'Version 1.0 · Starlify Wallet', 'UQ…, EQ… или имя.ton': 'UQ…, EQ… or name.ton', 'Отдаёшь': 'You send', '1 tsTON стоит дороже 1 TON, поэтому монет выходит меньше, а сумма в деньгах та же. Цена tsTON растёт за счёт наград.': '1 tsTON costs more than 1 TON, so you get fewer coins worth the same money. The tsTON price grows with rewards.', 'Ставка Tonstakers меняется, доход не гарантирован. Комиссии обмена не учтены.': 'The Tonstakers rate changes and income is not guaranteed. Swap fees are not included.', 'Какой NFT отправить': 'Which NFT to send', 'На этом кошельке нет NFT': 'This wallet has no NFTs', 'Создать новый кошелёк': 'Create new wallet', 'Добавить по секретной фразе': 'Add with recovery phrase', 'Название': 'Name', 'Стикер': 'Sticker', 'Аа': 'Aa', 'Цвет': 'Color', 'Сохранить': 'Save', 'Забыл(а) ПИН-код': 'Forgot PIN', '☆ В избранное': '☆ Add to favorites', '★ В избранном': '★ In favorites', 'Имя получателя': 'Recipient name', 'В этом QR нет адреса TON': 'No TON address in this QR', 'Поставить фото': 'Add photo', 'Сменить фото': 'Change photo', 'Убрать': 'Remove', 'Пополнить': 'Deposit', 'Обменять': 'Swap', 'Крипта': 'Crypto', 'Коллекции ›': 'Collections ›', 'Сменить ПИН-код': 'Change PIN', 'Старый ПИН-код': 'Current PIN', 'Введи текущий код': 'Enter your current PIN', 'Новый ПИН-код': 'New PIN', '6 цифр': '6 digits', 'ПИН-код изменён': 'PIN changed', 'Не получилось сменить ПИН-код': 'Could not change PIN', 'Поделиться': 'Share', 'Введи те же 6 цифр ещё раз.': 'Enter the same 6 digits again.', '6 цифр. Нужен, чтобы открыть кошелёк и подтвердить перевод.': '6 digits. Needed to open the wallet and confirm a transfer.', 'Здесь появятся твои картинки, подарки и юзернеймы': 'Your pictures, gifts and usernames will show up here', 'Получить NFT': 'Receive NFT', 'Мои данные': 'My data', 'Настройки приложения': 'App settings', 'Заблокировать': 'Lock', 'Удалить кошелёк': 'Remove wallet', 'За неделю': 'Per week', 'За месяц': 'Per month', 'За год': 'Per year', 'Это в TON, если вывести сейчас': 'In TON if withdrawn now', 'Курс TON': 'TON price', 'День': 'Day', 'Неделя': 'Week', 'Месяц': 'Month', 'Год': 'Year', 'Заблокировать кошелёк': 'Lock wallet', 'Безопасность': 'Security', 'Приложение': 'App', 'По стоимости это': 'Worth about', 'Ещё': 'More', 'Все ›': 'All ›', 'Стейкинг': 'Staking', 'Застейкать': 'Stake', 'Вывести': 'Withdraw', 'Вывод из стейкинга': 'Unstake', 'Пока нет операций': 'No transactions yet', 'Стейкинг TON (обмен на tsTON)': 'Stake TON (swap to tsTON)', 'Вход по отпечатку': 'Fingerprint unlock', 'Уведомления о поступлениях': 'Incoming alerts', 'Войти по отпечатку': 'Use fingerprint', 'Включить отпечаток': 'Enable fingerprint', 'Отпечаток включён': 'Fingerprint enabled', 'Не получилось включить отпечаток': 'Could not enable fingerprint', 'Адрес похож на знакомый, но это другой.': 'This address looks like a known one but is different.', 'Адрес проверен полностью': 'I checked the full address', 'За месяц пришло': 'Received this month', 'Ушло': 'Sent', 'Поиск: имя, адрес, сумма, комментарий': 'Search: name, address, amount, comment', 'Все': 'All', 'Таких операций нет': 'No such transactions', 'После перевода на кошельке ничего не останется.': 'Nothing will be left in the wallet.', 'Да, отправить всё': 'Yes, send everything', 'Сайт списывает почти весь баланс TON.': 'This site takes almost your whole TON balance.', 'Подтверждай, только если доверяешь ему.': 'Confirm only if you trust it.', 'Да, понимаю': 'Yes, I understand', 'всё': 'all', 'весь баланс': 'whole balance',
   'Адресная книга': 'Address book', 'Авто-блокировка': 'Auto-lock', 'Оформление': 'Appearance', 'Язык': 'Language',
   'Стандартное': 'Standard', 'Серое': 'Gray', 'Скрывать скам': 'Hide scam', 'Скрыть нулевые': 'Hide zero', 'Показать нулевые': 'Show zero',
   'Скрыть баланс': 'Hide balance', 'Показать баланс': 'Show balance', 'Показать секретную фразу': 'Show recovery phrase',
@@ -127,6 +250,11 @@ const I18N = {
   'Запросить сумму в TON (необязательно)': 'Request an amount in TON (optional)'
 };
 const I18N_RULES = [
+  [/^(.+) за 24ч$/, m => `${m[1]} 24h`],
+  [/^Баланс: (.+)$/, m => `Balance: ${m[1]}`],
+  [/^Версия (\S+) · Starlify Wallet$/, m => `Version ${m[1]} · Starlify Wallet`],
+  [/^Адрес (\S+)$/, m => `${m[1]} address`],
+  [/^Последняя (\S+)$/, m => `Last on ${m[1]}`],
   [/^Отправить(?: (.+))?$/, m => 'Send' + (m[1] ? ' ' + m[1] : '')],
   [/^(.+?) → ≈ (.+?)\. Токены придут через несколько секунд$/, m => `${m[1]} → ≈ ${m[2]}. Tokens will arrive in a few seconds`],
   [/^«(.+?)» отправлен на (.+)$/, m => `“${m[1]}” sent to ${m[2]}`],
@@ -628,6 +756,8 @@ function setAddr() {
 function lock() {
   if (S.keyPair) { S.keyPair.secretKey.fill(0); }
   S.keyPair = null; S.wallet = null; S.balance = 0; S.jettons = []; S.events = []; S.nfts = []; S.loaded = false;
+  const pk = document.getElementById('picker'); if (pk) pk.hidden = true;
+  S.newWords = null; S.backup = null;
   render('unlock');
 }
 let idle;
@@ -819,7 +949,7 @@ function pinPad(opts) {
 }
 
 /* ---------- views ---------- */
-let navTimer = 0, goingBack = false;
+let navTimer = 0, goingBack = false, inView = false;
 const hist = [];
 const NOBACK = new Set(['trxdone', 'chndone', 'welcome']);
 const NOHIST = new Set(['trxdone', 'chndone', 'pin', 'unlock', 'setpass']);
@@ -828,14 +958,16 @@ function render(view, arg) {
   if (S.watch && WATCH_BLOCK.has(view)) { toast('Это кошелёк только для просмотра: ключей здесь нет'); if (S.view === 'home') return; view = 'home'; arg = undefined; }
   const prev = S.view, prevArg = S.viewArg;
   if (view === 'home') hist.length = 0;
-  else if (prev && prev !== view && !goingBack && !NOHIST.has(prev)) { hist.push([prev, prevArg]); if (hist.length > 30) hist.shift(); }
+  else if (prev && prev !== view && !goingBack && !inView && !NOHIST.has(prev)) { hist.push([prev, prevArg]); if (hist.length > 30) hist.shift(); }
   const wasBack = goingBack; goingBack = false;
   S.view = view; S.viewArg = arg;
   const sp = document.getElementById('splash');
   if (sp && !sp.dataset.out) { sp.dataset.out = '1'; setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 320); }, Math.max(0, 700 - performance.now())); }
   document.body.classList.remove('still');
-  try { (V[view] || V.welcome)(arg); }
+  const outer = inView; inView = true;
+  try { (V[view] || V.welcome)(arg); inView = outer; }
   catch (e) {
+    inView = outer;
     console.error(e);
     if (view !== 'home' && V.home) { S.view = 'home'; try { V.home(); } catch (e2) { console.error(e2); } }
     toast('Что-то пошло не так, экран перезапущен');
@@ -1023,6 +1155,7 @@ V.setpass = arg => {
   pinPad({
     title: arg.migrate ? 'Теперь вход по ПИН-коду' : 'Придумай ПИН-код',
     sub: '6 цифр. Нужен, чтобы открыть кошелёк и подтвердить перевод.', len: PIN_NEW,
+    back: arg.migrate ? null : () => render(readWallets()?.list.length ? 'wallets' : 'welcome'),
     check: async p1 => {
       pinPad({
         title: 'Повтори ПИН-код', sub: 'Введи те же 6 цифр ещё раз.', len: PIN_NEW,
@@ -1162,7 +1295,7 @@ V.wallets = async () => {
     <button class="add-card" id="b-newwallet">${ic('plus', 24)}<span><b>Новый кошелёк</b><small>Создать новую фразу из 24 слов</small></span>${ic('chev', 16)}</button>
     <button class="add-card" id="b-impwallet">${ic('key', 24)}<span><b>Существующий кошелёк</b><small>Импорт по секретной фразе из Tonkeeper, MyTonWallet и других</small></span>${ic('chev', 16)}</button>
   </div>`;
-  $('#b-back').onclick = () => render(S.raw ? 'home' : 'welcome');
+  $('#b-back').onclick = () => { const h = S.raw && hist.pop(); if (h) { goingBack = true; return render(h[0], h[1]); } render(S.raw ? 'home' : 'welcome'); };
   app.querySelectorAll('.wpick').forEach(b => b.onclick = () => { if (b.dataset.id === w.active) render('home'); else switchWallet(b.dataset.id); });
   app.querySelectorAll('.wedit').forEach(b => b.onclick = () => render('rename', b.dataset.id));
   $('#b-newwallet').onclick = async () => { S.adding = true; S.newWords = await MN.generateMnemonic(); render('create'); };
@@ -1381,6 +1514,8 @@ function openStake() { S.swap = { from: 'TON', to: POPULAR.find(t => t.symbol ==
 window.appBack = () => {
   const picker = document.getElementById('picker');
   if (picker && !picker.hidden) { picker.hidden = true; return true; }
+  const warn = document.querySelector('#app .warn-back');
+  if (warn) { warn.remove(); return true; }
   if (document.querySelector('#app .spin') && S.view !== 'home') return true; // идёт отправка
   if (S.view === 'home') {
     if (S.tab === 'tokens') return false;
@@ -3431,7 +3566,7 @@ V.settings = () => {
     card(line('b-locknow', 'Заблокировать', 'key'));
     card('').append($('#b-del'));
     $('#b-del').innerHTML = `<span>Удалить кошелёк</span><i class="s-ico">${ic('x', 22)}</i>`;
-    list.insertAdjacentHTML('beforebegin', '<p class="version">Версия 1.9 · Starlify Wallet</p>');
+    list.insertAdjacentHTML('beforebegin', `<p class="version">Версия ${APP_VER} · Starlify Wallet</p>`);
     if ($('#b-ver')) $('#b-ver').onclick = () => render('setver');
     $('#b-custom').onclick = () => render('rename', { id: readWallets().active, from: 'settings' });
   }
@@ -3570,7 +3705,8 @@ function showPhrase(w) {
   $('#b-done').onclick = () => { if (w.length !== 24) return $('#b-back').click(); S.newWords = w.slice(); S.backup = S.newWords; render('confirm'); };
   $('#b-back').onclick = () => render(S.banned ? 'banned' : 'settings');
   $('#b-copy').onclick = () => copySeed(w);
-  setTimeout(() => { if (S.view === 'phrase') render('settings'); }, 60000);
+  clearTimeout(showPhrase.t);
+  showPhrase.t = setTimeout(() => { if (S.view === 'phrase') render('settings'); }, 60000);
 }
 
 async function switchNet() {
