@@ -58,7 +58,7 @@ const I18N = {
   "Адрес TRON считается из твоей секретной фразы, ничего нового запоминать не нужно. Ключи по-прежнему только у тебя. Нужен один раз ПИН-код, чтобы показать адрес: дальше он считается сам при каждом входе.": "The TRON address is derived from your secret phrase, there is nothing new to remember. The keys stay with you. Enter your PIN once to show the address; after that it is derived at every sign-in.",
   "Подключи приложение к боту, чтобы видеть свой профиль и проекты. Секретная фраза и ключи никуда не передаются.": "Connect the app to the bot to see your profile and projects. Your secret phrase and keys are never sent.",
   "API-ключ и команда настраиваются только в кошельке, открытом из бота в Telegram.": "API keys and the team are managed only in the wallet opened from the Telegram bot.",
-  "В боте нажми Start и «Это я», если там тот же код:": "In the bot, press Start and “It’s me” if the code matches:",
+  "Отправь этот код боту @StarlifyWalletBot или нажми «Открыть бота», затем «Это я»:": "Send this code to @StarlifyWalletBot or press “Open the bot”, then “It’s me”:",
   "Отключить приложение": "Disconnect the app",
   "Подключи приложение к боту заново": "Connect the app to the bot again",
   "Нет доступа к камере. Разреши доступ или выбери картинку из галереи.": "No camera access. Allow it or pick a picture from the gallery.",
@@ -2371,9 +2371,8 @@ function spayConnect(home) {
     let x; try { x = await spayApi('link_start', {}); } catch (err) { btn.disabled = false; $('#sp-err').textContent = err.message; return; }
     const box = $('#sp-code'); if (!box) return;
     btn.hidden = true;
-    box.innerHTML = `<p class="muted">В боте нажми Start и «Это я», если там тот же код:</p><h2 style="letter-spacing:.3em;text-align:center">${esc(x.code)}</h2>
+    box.innerHTML = `<p class="muted">Отправь этот код боту @StarlifyWalletBot или нажми «Открыть бота», затем «Это я»:</p><h2 style="letter-spacing:.3em;text-align:center">${esc(x.code)}</h2>
       <a class="btn primary" href="https://t.me/StarlifyWalletBot?start=link_${esc(x.link)}" target="_blank" rel="noopener" style="text-decoration:none">Открыть бота</a>`;
-    box.querySelector('a').click(); // сразу открываем бота, кнопка остаётся на случай блокировки
     let timer, busy = false;
     const back = () => { if (!document.hidden) wait(); };
     const stop = () => { clearTimeout(timer); document.removeEventListener('visibilitychange', back); };
