@@ -1018,7 +1018,13 @@ input.pick-q{background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http:/
 .coin-links{display:flex;flex-wrap:wrap;gap:8px}
 .coin-links a{background:var(--card);border-radius:18px;padding:8px 16px;color:var(--text);font-size:13px;font-weight:600;text-decoration:none}
 .coin2 #coin-info{display:flex;flex-direction:column;gap:10px}
-.coin2 .coin-ico{width:52px;height:52px;margin:0 4px}
+.coin2 .coin-ico{width:52px;height:52px;margin:0;flex:none}
+.coin-id{display:flex;align-items:center;gap:12px;margin:0 4px;min-width:0}
+.coin-id>div:last-child{display:flex;flex-direction:column;min-width:0}
+.coin-id b{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.coin-id small{color:var(--muted);font-size:14px}
+.view.coin2 .sheet-head h2{visibility:hidden}
+.view.coin2>.coin-net{display:none}
 .coin2 .coin-ico :is(svg,img){width:52px;height:52px}
 .coin2 .pc{background:none;border:0;padding:0;margin:0}
 .coin2 .pc-top,.coin2 .pc-date{padding:0 4px}

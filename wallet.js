@@ -3065,7 +3065,7 @@ function priceChart(host, cgId) {
   let load;
   const draw = pts => {
     const plot = host.querySelector('.pc-plot'); if (!plot) return;
-    if (!pts || pts.length < 2) { plot.innerHTML = '<p class="muted pc-empty">Не удалось загрузить<br><button type="button" class="pc-retry">Повторить</button></p>'; plot.querySelector('.pc-retry').onclick = load; return; }
+    if (!pts || pts.length < 2) { plot.innerHTML = '<p class="muted pc-empty">Не удалось загрузить<br><button type="button" class="pc-retry">Повторить</button></p>'; plot.querySelector('.pc-retry').onclick = load; const stale = seq; setTimeout(() => { if (host.isConnected && seq === stale) load(); }, 15000); return; }
     const step = Math.max(1, Math.floor(pts.length / 140)), p = pts.filter((_, i) => i % step === 0 || i === pts.length - 1);
     const ys = p.map(x => x[1]), lo = Math.min(...ys), hi = Math.max(...ys), span = hi - lo || 1, W = 340, H = 150;
     const X = i => (i / (p.length - 1)) * W, Y = v => 8 + (1 - (v - lo) / span) * (H - 16);
@@ -3128,20 +3128,25 @@ const coinLinks = cg => !cg ? '' : `<h3 class="coin-h">Ссылки</h3><div cla
   .map(l => `<a href="${l[1]}" target="_blank" rel="noopener">${l[0]}</a>`).join('')}</div>`;
 // обзор монеты: капитализация, предложение, объём (CoinGecko)
 const CG_INFO = {};
-async function coinOverview(host, cgId) {
+async function coinOverview(host, cgId, tries = 0) {
   if (!host || !cgId) return;
+  const again = () => {
+    if (!CG_INFO[cgId]) { try { CG_INFO[cgId] = JSON.parse(localStorage.getItem('vxw-cg-' + cgId)) || undefined; } catch (e) {} if (CG_INFO[cgId]) return coinOverview(host, cgId); }
+    if (tries < 3) setTimeout(() => { if (host.isConnected) coinOverview(host, cgId, tries + 1); }, 8000);
+  };
   try {
     if (!CG_INFO[cgId]) {
       const r = await fetch(`https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${cgId}`);
-      if (!r.ok) return;
+      if (!r.ok) return again();
       CG_INFO[cgId] = (await r.json())[0];
+      try { localStorage.setItem('vxw-cg-' + cgId, JSON.stringify(CG_INFO[cgId])); } catch (e) {}
     }
     const c = CG_INFO[cgId]; if (!c || !host.isConnected) return;
     const n = v => v >= 1e9 ? fmt(v / 1e9, 2) + 'B' : v >= 1e6 ? fmt(v / 1e6, 2) + 'M' : fmt(v, 0);
     const rows = [['Капитализация', c.market_cap, ' $'], ['Общее предложение', c.total_supply, ''], ['Объём в обращении', c.circulating_supply, ''], ['Объём за 24 ч', c.total_volume, ' $']].filter(x => x[1] > 0);
     host.innerHTML = `<h3 class="coin-h">Обзор</h3><div class="coin-card">${rows.map(x => `<div class="coin-line"><span>${x[0]}</span><b>${n(x[1])}${x[2]}</b></div>`).join('')}</div>
       <p class="coin-src">Данные: <a href="https://www.coingecko.com/ru/coins/${encodeURIComponent(cgId)}" target="_blank" rel="noopener">CoinGecko</a></p>`;
-  } catch (e) { /* без обзора */ }
+  } catch (e) { again(); }
 }
 
 /* ---------- токен: «три точки», сведения и сжигание (TEP-74) ---------- */
@@ -3361,7 +3366,7 @@ V.asset = id => {
   const tile = (id, icon, text, off) => `<button class="tile" id="${id}"${off ? ' disabled' : ''}>${ic(icon, 20)}<span>${text}</span></button>`;
   app.innerHTML = `<div class="view coin2">${j ? tronHeader(name).replace('<span></span>', '<button class="round" id="a-menu" type="button" aria-label="Ещё">⋯</button>') : tronHeader(isTon ? 'Gram' : name)}
     <p class="coin-net${isMkt ? '' : ' net-ton'}">${isMkt ? esc(symbol) : ''}</p>
-    <div class="ico coin-ico">${logo}</div>
+    <div class="coin-id"><div class="ico coin-ico">${logo}</div><div><b>${esc(isTon ? 'Gram' : name)}</b><small>${esc(isMkt ? symbol : 'TON')}</small></div></div>
     ${cg ? '<div id="pchart"></div>' : price ? `<p class="coin-price">$${fmt(price, price < 0.01 ? 6 : price < 1 ? 4 : 2)}${chg}</p>` : ''}
     ${isMkt ? `<div class="note">Здесь только цена ${esc(symbol)}. Монеты, которые кошелёк умеет хранить, есть в списке «Получить».</div>` : `
     <h3 class="coin-h">Ваш баланс</h3>
