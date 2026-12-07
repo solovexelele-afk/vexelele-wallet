@@ -1065,6 +1065,39 @@ html[data-theme=light] .view.send::before,html[data-theme=light] .view.swap::bef
 .view.custom .stickers .st svg{stroke:var(--text);color:var(--text)}
 .view.custom .colors{display:flex;flex-wrap:wrap;gap:10px}
 .view.custom .colors .cl{width:34px;height:34px}
+.item .right{max-width:58%;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.item .mid b{white-space:nowrap;overflow:hidden}
+.item .right small{overflow:hidden;text-overflow:ellipsis}
+.pad button.fp{background:none;color:var(--text)}
+.pad button.fp svg{display:block}
+.list-head .head-tools{display:flex;gap:14px}
+.mg-row{display:flex;align-items:center;gap:14px;padding:10px 12px 10px 0;min-height:60px}
+.mg-row .ico{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--raised)}
+.mg-row .ico :is(img,svg){width:40px;height:40px}
+.mg-row>div:not(.ico){flex:1;min-width:0;display:flex;flex-direction:column}
+.mg-row b,.mg-row small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mg-row small{color:var(--muted);font-size:13px}
+.mg-row button{flex:none;width:34px;height:34px;padding:0;border:0;background:none;color:var(--muted);display:grid;place-items:center}
+.mg-row button.on{color:var(--text)}
+@media (max-width:959px){
+  .pin-view h2{font-size:21px}
+  .pin-view .muted{font-size:14px}
+  .pin-view .dots{margin:14px 0 4px;gap:14px}
+  .pin-view .dots i{width:12px;height:12px}
+  .pin-view .pad{grid-template-columns:repeat(3,64px);gap:12px 26px}
+  .pin-view .pad button{width:64px;height:64px;font-size:25px}
+  html body .view.welcome{min-height:0;flex:1 0 auto;gap:10px}
+  .welcome .preview{padding:12px 16px}
+  .welcome .preview-head{margin-bottom:6px}
+  .welcome .preview-row{padding:6px 0}
+  .welcome .welcome-hero{gap:8px;padding-top:0}
+  .welcome h1{font-size:28px;line-height:1.15;margin:4px 0 0}
+  .welcome .welcome-hero>p{font-size:13px}
+  .welcome .feats li{padding:7px 0}
+  .welcome .feats b{font-size:14px}
+  .welcome .feats small{font-size:12px}
+  body:has(.view.welcome){min-height:100dvh}
+}
 </style>
 </head>
 <body>
