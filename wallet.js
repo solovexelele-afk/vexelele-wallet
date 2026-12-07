@@ -41,6 +41,50 @@ const APP_VER = '2.2';
 function lang() { try { const l = localStorage.getItem('vxw-lang'); if (l === 'ru' || l === 'en') return l; } catch (e) {} return (navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en'; }
 function numLocale() { return lang() === 'en' ? 'en-US' : 'ru'; }
 const I18N = {
+  "Сжечь": "Burn",
+  "Сжечь токен": "Burn token",
+  "Скрыть с главной": "Hide from home",
+  "Показать на главной": "Show on home",
+  "Токен скрыт. Вернуть: «Управление» на главной": "Token hidden. Bring it back via “Manage” on home",
+  "Токен снова на главной": "Token is back on home",
+  "Тикер": "Ticker",
+  "Знаков после запятой": "Decimals",
+  "Проверенный": "Verified",
+  "Не проверен": "Not verified",
+  "Всего выпущено": "Total supply",
+  "Держателей": "Holders",
+  "Можно довыпускать": "Mintable",
+  "Да": "Yes",
+  "Нет": "No",
+  "Сожжённые токены уничтожаются навсегда, вернуть их нельзя.": "Burned tokens are destroyed forever and cannot be restored.",
+  "Сколько сжечь": "Amount to burn",
+  "Дальше": "Next",
+  "Проверь сумму": "Check the amount",
+  "Столько токенов нет": "You do not have that many tokens",
+  "Токен": "Token",
+  "Баланс": "Balance",
+  "Будет сожжено": "Will be burned",
+  "Это навсегда. Потом подтверди в боте и введи ПИН-код.": "This is permanent. Next, confirm in the bot and enter your PIN.",
+  "Это навсегда. Потом введи ПИН-код.": "This is permanent. Next, enter your PIN.",
+  "Это навсегда.": "This is permanent.",
+  "Потом подтверди в боте и введи ПИН-код.": "Next, confirm in the bot and enter your PIN.",
+  "Потом введи ПИН-код.": "Next, enter your PIN.",
+  "Жду кнопку в чате с ботом…": "Waiting for the button in the bot chat…",
+  "Сжигаю…": "Burning…",
+  "Жду подтверждения сети, не отправляй повторно": "Waiting for the network, do not send again",
+  "Сожжено": "Burned",
+  "Не сожжено": "Not burned",
+  "Пока не подтверждено": "Not confirmed yet",
+  "Готово": "Done",
+  "Не получилось": "Failed",
+  "Контракт отклонил сжигание. Токены остались на месте, списана только комиссия.": "The contract rejected the burn. Tokens are untouched, only the fee was charged.",
+  "Сеть не показала сжигание. Проверь историю и баланс, прежде чем пробовать снова.": "The network has not shown the burn. Check history and balance before retrying.",
+  "Связь прервалась. Проверь историю и баланс, прежде чем пробовать снова.": "Connection lost. Check history and balance before retrying.",
+  "Не получилось проверить контракт, попробуй позже": "Could not check the contract, try later",
+  "Этот токен не даёт себя сжечь: контракт отклоняет операцию. Ничего не отправлено.": "This token cannot be burned: the contract rejects it. Nothing was sent.",
+  "Сжигание отменено в Telegram": "Burn cancelled in Telegram",
+  "Нет подтверждения в Telegram, начни заново": "No confirmation in Telegram, start over",
+  "GRAM, USDT и токены этой сети": "GRAM, USDT and tokens of this network",
   "Проверьте сеть": "Check the network",
   "Понятно": "Got it",
   "Отправляйте на этот адрес только": "Send to this address only",
@@ -294,6 +338,10 @@ const I18N = {
   'Запросить сумму в TON (необязательно)': 'Request an amount in TON (optional)'
 };
 const I18N_RULES = [
+  [/^Минимум (.+) · комиссии ≈ (\$[^ ]+)(.*)$/, m => `Minimum ${m[1]} · fees ≈ ${m[2]}${m[3].replace(' мин', ' min')}`],
+  [/^Для комиссии нужно (.+)$/, m => `You need ${m[1]} for the fee`],
+  [/^(.+) уничтожены$/, m => `${m[1]} destroyed`],
+  [/^Сжечь (\d.*)$/, m => `Burn ${m[1]}`],
   [/^«(.+)» на этом устройстве$/, m => `“${m[1]}” on this device`],
   [/^Профиль: (.+)$/, m => `Profile: ${m[1]}`],
   [/^Имя (\.\S+)$/, m => `${m[1]} name`],
@@ -2456,7 +2504,7 @@ const SPAY_DOCK = [['home', 'wallet', 'Главная'], ['jar', 'stake', 'Ко�
 function spayProject(id) {
   const list = () => { S.spay = null; render('spay'); };
   const marks = { sent: 'обрабатывается', done: 'выполнен', failed: 'не прошёл', check: 'проверяется', paid: 'оплачен', active: 'ждёт оплаты', expired: 'просрочен' };
-  let p, tab = 'home';
+  let p, tab = 'home', inSub = false;
   spayShell('Проект', '<div class="spin"></div>', list);
   spayRun(null, 'project', { id }, j => open(j));
   const on = (sel, fn) => { const el = $(sel); if (el) el.onclick = () => fn(el); };
@@ -2464,12 +2512,26 @@ function spayProject(id) {
   const open = (j, next) => { if (S.spay !== id) return; p = j; show(next || tab); };
   const reload = next => spayRun(null, 'project', { id }, j => open(j, next));
   /* экран внутри вкладки (пополнить, вывести, счёт): назад возвращает на вкладку */
-  const sub = (title, body) => { spayShell(title, body, () => show(tab)); scrollTo(0, 0); };
+  const sub = (title, body) => { inSub = true; spayShell(title, body, () => show(tab)); scrollTo(0, 0); };
+  /* вывод подтверждают в чате с ботом, поэтому баланс на экране перепроверяем сами */
+  const freeText = () => `Доступно ${p.available} GRAM. От ${p.min} GRAM, комиссия сервиса ${p.percent}% и сети ${p.gas} GRAM.`;
+  const fresh = () => spayApi('project', { id }).then(n => {
+    if (S.spay !== id || !p || JSON.stringify(n) === JSON.stringify(p)) return;
+    p = n;
+    const free = $('#sp-free'); if (free) free.textContent = freeText();
+    const typing = [...app.querySelectorAll('input')].some(i => i.value || i === document.activeElement);
+    if (!inSub && !typing && !$('#sp-keyout')?.textContent) show(tab);
+  }).catch(() => {});
+  clearInterval(S.spTimer);
+  const timer = S.spTimer = setInterval(() => {
+    if (S.view !== 'spay' || S.spay !== id) return clearInterval(timer);
+    if (!document.hidden) fresh();
+  }, 8000);
   const rows = (items, empty) => items.length ? `<div class="sum">${items.join('')}</div>` : `<p class="muted">${empty}</p>`;
   const payouts = () => rows(p.withdrawals.map(w => spayRow(`${esc(w.amount)} GRAM → ${esc(short(w.dest))}`, marks[w.status] || '')), 'Выводов пока нет.');
 
   function show(next) {
-    tab = next;
+    tab = next; inSub = false;
     const owner = p.role === 'owner', manage = p.role !== 'viewer';
     const act = (aid, icon, name) => `<button class="act" id="${aid}"><b>${ic(icon, 24)}</b>${name}</button>`;
     const off = '<p class="muted">Балансы пока выключены.</p>';
@@ -2527,9 +2589,10 @@ function spayProject(id) {
     on('#sp-cc', () => copy(p.comment, 'Комментарий скопирован'));
   }
   function withdraw() {
-    sub('Вывести', `<p class="muted">Доступно ${esc(p.available)} GRAM. От ${esc(p.min)} GRAM, комиссия сервиса ${p.percent}% и сети ${esc(p.gas)} GRAM.</p>
+    sub('Вывести', `<p class="muted" id="sp-free">${esc(freeText())}</p>
       <div class="field sp-dest"><input id="sp-dest" placeholder="Адрес получателя" autocomplete="off" autocapitalize="off" spellcheck="false">${S.addr && !S.watch ? '<button type="button" id="sp-mine">Мой</button>' : ''}</div>${spayField('sp-sum', 'Сумма или «все»', 'inputmode="decimal"')}<button class="btn primary" id="sp-quote">Дальше</button>`);
     on('#sp-mine', () => { $('#sp-dest').value = S.addr; });
+    fresh();
     on('#sp-quote', b => spayRun(b, 'quote', { id, dest: val('#sp-dest'), amount: val('#sp-sum') }, q => {
       spayShell('Проверь вывод', `<div class="sum">${spayRow('Адрес', esc(q.dest))}${spayRow('Сумма вывода', esc(q.amount) + ' GRAM')}${spayRow(`Комиссия сервиса ${p.percent}%`, esc(q.fee) + ' GRAM')}${spayRow('Комиссия сети', esc(q.gas) + ' GRAM')}${spayRow('Придёт', `<b>${esc(q.receive)} GRAM</b>`)}</div>
         <button class="btn primary" id="sp-ok">Подтвердить вывод</button>`, withdraw);
@@ -3154,13 +3217,23 @@ const jettonById = id => S.jettons.find(x => String(x.jetton.address).toLowerCas
 function tokenMenu(id) {
   const box = document.createElement('div');
   box.className = 'rcv-warn tmenu';
-  box.innerHTML = `<div><button type="button" class="btn" data-m="info">О токене</button>${S.watch ? '' : '<button type="button" class="btn danger" data-m="burn">Сжечь</button>'}<button type="button" class="btn" data-m="">Закрыть</button></div>`;
+  const key = 'asset:' + (jettonById(id)?.jetton.address || id), hidden = getRowHidden().includes(key);
+  box.innerHTML = `<div><button type="button" class="btn" data-m="info">О токене</button><button type="button" class="btn" data-m="hide">${hidden ? 'Показать на главной' : 'Скрыть с главной'}</button>${S.watch ? '' : '<button type="button" class="btn danger" data-m="burn">Сжечь</button>'}<button type="button" class="btn" data-m="">Закрыть</button></div>`;
   app.querySelector('.view')?.appendChild(box);
   box.onclick = e => {
     const b = e.target.closest('[data-m]');
     if (!b && e.target !== box) return;
     box.remove();
     if (b?.dataset.m === 'info') render('tokinfo', id);
+    if (b?.dataset.m === 'hide') {
+      const off = getRowHidden().filter(k => k !== key);
+      try {
+        localStorage.setItem('vxw-hidden', JSON.stringify(hidden ? off : [...off, key]));
+        if (!hidden) localStorage.setItem('vxw-pins', JSON.stringify(getRowPins().filter(k => k !== key)));
+      } catch (e) {}
+      toast(hidden ? 'Токен снова на главной' : 'Токен скрыт. Вернуть: «Управление» на главной');
+      render('home');
+    }
     if (b?.dataset.m === 'burn') { S.burn = { id, amount: '' }; render('burn'); }
   };
 }
