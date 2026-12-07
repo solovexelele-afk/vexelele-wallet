@@ -591,9 +591,7 @@
   html body .view.welcome{min-height:calc(119vh - 150px);gap:18px}
   html body .view.welcome .feats{margin:0}
   html body .view.welcome .cta{margin-top:auto}
-  html body .view.imp{min-height:calc(119vh - 150px)}
-  html body .view.imp textarea{min-height:190px}
-  html body .view.imp #b-ok{margin-top:auto}
+  html body .view.imp textarea{min-height:140px}
 
   /* ===== Новогоднее оформление (по умолчанию): спокойный графит, снег только на карте баланса ===== */
   html[data-theme="ny"] body{--bg:#121315;--deep:#0e0f11;--card:#1a1b1e;--raised:#242629;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.11);--text:#f3f4f6;--text2:#a4a8b0;--muted:#7d828b;--acc:#e9b659;--acc-fill:#e9b659}
@@ -1101,6 +1099,59 @@ html[data-theme=light] .view.send::before,html[data-theme=light] .view.swap::bef
 html[data-theme=light] body header.top{background:var(--bg)!important}
 html[data-theme=light] body .view.welcome .preview{background:var(--card)!important}
 .picker.full .pick-q{margin-top:12px}
+/* сканер */
+.scanner{position:fixed;inset:0;z-index:90;background:#000;color:#fff;overflow:hidden;animation:fade .2s;text-align:center}
+.scanner.out{opacity:0;transition:opacity .2s}
+.scanner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sc-frame{position:absolute;left:50%;top:50%;width:min(78vw,56vh,360px);aspect-ratio:1;transform:translate(-50%,-54%);border-radius:26px;box-shadow:0 0 0 200vmax rgba(0,0,0,.66)}
+.sc-frame i{position:absolute;width:38px;height:38px;border:solid #fff;border-width:0}
+.sc-frame i:nth-of-type(1){left:-2px;top:-2px;border-width:4px 0 0 4px;border-top-left-radius:26px}
+.sc-frame i:nth-of-type(2){right:-2px;top:-2px;border-width:4px 4px 0 0;border-top-right-radius:26px}
+.sc-frame i:nth-of-type(3){left:-2px;bottom:-2px;border-width:0 0 4px 4px;border-bottom-left-radius:26px}
+.sc-frame i:nth-of-type(4){right:-2px;bottom:-2px;border-width:0 4px 4px 0;border-bottom-right-radius:26px}
+.sc-frame b{position:absolute;left:8%;right:8%;top:8%;height:2px;border-radius:2px;background:#fff;box-shadow:0 0 10px rgba(255,255,255,.7);animation:scline 2.2s ease-in-out infinite alternate}
+@keyframes scline{to{top:92%}}
+.scanner h2{position:absolute;left:20px;right:20px;top:13%;margin:0;font-size:21px;color:#fff}
+.sc-close{position:absolute;left:16px;top:calc(14px + env(safe-area-inset-top,0px));width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;z-index:2}
+.sc-msg{position:absolute;left:24px;right:24px;bottom:200px;margin:0;font-size:14px;color:#fff}
+.sc-retry{position:absolute;left:50%;top:48%;transform:translateX(-50%);border:0;border-radius:99px;padding:12px 22px;background:#fff;color:#000;font:600 15px var(--sans);z-index:2}
+.sc-torch{position:absolute;left:50%;bottom:122px;transform:translateX(-50%);width:62px;height:62px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;display:grid;place-items:center}
+.sc-torch.on{background:#fff;color:#000}
+.sc-torch[hidden],.sc-retry[hidden]{display:none}
+.sc-file{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(34px + env(safe-area-inset-bottom,0px));white-space:nowrap;border-radius:99px;padding:15px 28px;background:rgba(255,255,255,.18);color:#fff;font-weight:600;font-size:16px;cursor:pointer}
+/* нижняя панель: капля тянется за пальцем, значок подпрыгивает, экран въезжает в ту же сторону */
+html body .pill-nav .glide{transition:transform .38s cubic-bezier(.3,1.25,.5,1)}
+html body .pill-nav[data-dir] .glide{animation:dstretch .38s ease-out}
+@keyframes dstretch{45%{scale:1.38 .92}}
+.pill-nav button.on svg{animation:dpop .36s cubic-bezier(.3,1.6,.5,1)}
+@keyframes dpop{0%{transform:scale(.7)}}
+.pill-nav button{transition:transform .12s,color .2s}
+/* одна кнопка «назад» на всех экранах */
+@media (max-width:959px){
+  html body .view>button.back{width:40px;height:40px;min-height:40px;flex:none;align-self:flex-start;border-radius:50%;background:var(--card);display:grid;place-items:center;padding:0;font-size:0;gap:0}
+  html body .view>button.back svg{width:20px;height:20px;color:var(--text)}
+}
+/* ПИН-код: точки по центру, крупные цифры внизу */
+@media (max-width:959px){
+  html body .view.pin-view{justify-content:flex-start;min-height:0;flex:1 0 auto}
+  html body .view.pin-view>h2{margin-top:auto}
+  html body .view.pin-view>.err{margin-bottom:auto}
+  html body .view.pin-view::after{display:none}
+  html body .view.pin-view .pad{width:100%;grid-template-columns:repeat(3,1fr);gap:4px 0;justify-items:stretch}
+  html body .view.pin-view .pad button{width:100%;height:68px;border-radius:18px;background:none;font-size:30px;font-weight:600}
+  html body .view.pin-view .pad button:active{background:var(--card)}
+}
+/* вкладки: содержимое въезжает с той же стороны, карточки по очереди; панель стоит на месте */
+@media (prefers-reduced-motion:no-preference){
+  html body .view.from-r,html body .view.from-l{animation:none!important}
+  html body .view.from-r>:not(.dock){animation:tabr .34s cubic-bezier(.22,.8,.3,1) backwards}
+  html body .view.from-l>:not(.dock){animation:tabl .34s cubic-bezier(.22,.8,.3,1) backwards}
+  html body .view[class*="from-"]>:nth-child(2){animation-delay:.04s}
+  html body .view[class*="from-"]>:nth-child(3){animation-delay:.08s}
+  html body .view[class*="from-"]>:nth-child(n+4):not(.dock){animation-delay:.12s}
+}
+@keyframes tabr{from{opacity:0;transform:translateX(26px)}}
+@keyframes tabl{from{opacity:0;transform:translateX(-26px)}}
 </style>
 </head>
 <body>
