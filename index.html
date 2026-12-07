@@ -755,6 +755,12 @@
   body.has-side .view.spay>.m-top{display:flex}
   body.has-side .view.spay>.dock{display:flex;position:static;order:-1;width:auto;margin:0;padding:0;background:none;transform:none}
   body.has-side .view.spay>.dock .pill-nav{width:100%}
+  /* вместо телефонной «пилюли»: плоские вкладки под названием проекта */
+  body.has-side .view.spay>.m-top{order:-2;justify-content:space-between}
+  body.has-side .view.spay>.dock .pill-nav{display:flex;gap:24px;height:auto;min-height:0;padding:0;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;backdrop-filter:none}
+  body.has-side .view.spay .pill-nav .glide,body.has-side .view.spay .pill-nav button svg{display:none}
+  body.has-side .view.spay .pill-nav button{flex:none;width:auto;height:34px;min-height:0;padding:0;justify-content:flex-start;margin:0 0 -1px;background:none;border:0;border-bottom:2px solid transparent;border-radius:0;font-size:15px;color:var(--muted)}
+  body.has-side .view.spay .pill-nav button.on{color:var(--text);border-bottom-color:var(--text)}
 }
 #side{display:none}
 .wide-dl{display:none;text-decoration:none;text-align:center}
