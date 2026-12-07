@@ -2860,6 +2860,8 @@ function actInfo(a) {
   const mine = x => (x?.address || '').toLowerCase() === S.raw;
   const who = x => { if (!x) return ''; if (x.name) return x.name; try { return short(new TW.utils.Address(x.address).toString(true, true, true, S.net === 'testnet')); } catch (e) { return short(x.address || ''); } };
   const sum = (v, dec, sym, plus) => ({ cls: plus ? 'plus' : 'minus', text: `${plus ? '+' : '−'}${fmtAmt(Number(v) / 10 ** dec, dec)} ${sym}` });
+  const b = a.JettonBurn;
+  if (b) return { dir: 'out', icon: 'up', title: 'Сожжено', sub: b.jetton?.name || '', sums: [sum(b.amount, b.jetton?.decimals ?? 9, b.jetton?.symbol || '', false)] };
   const t = a.TonTransfer || a.JettonTransfer;
   if (t) {
     const inc = mine(t.recipient);
@@ -3142,6 +3144,177 @@ async function coinOverview(host, cgId) {
   } catch (e) { /* без обзора */ }
 }
 
+/* ---------- токен: «три точки», сведения и сжигание (TEP-74) ---------- */
+const jettonById = id => S.jettons.find(x => String(x.jetton.address).toLowerCase() === String(id).toLowerCase());
+function tokenMenu(id) {
+  const box = document.createElement('div');
+  box.className = 'rcv-warn tmenu';
+  box.innerHTML = `<div><button type="button" class="btn" data-m="info">О токене</button>${S.watch ? '' : '<button type="button" class="btn danger" data-m="burn">Сжечь</button>'}<button type="button" class="btn" data-m="">Закрыть</button></div>`;
+  app.querySelector('.view')?.appendChild(box);
+  box.onclick = e => {
+    const b = e.target.closest('[data-m]');
+    if (!b && e.target !== box) return;
+    box.remove();
+    if (b?.dataset.m === 'info') render('tokinfo', id);
+    if (b?.dataset.m === 'burn') { S.burn = { id, amount: '' }; render('burn'); }
+  };
+}
+V.tokinfo = id => {
+  const j = jettonById(id); if (!j) return render('home');
+  const addr = new TW.utils.Address(j.jetton.address).toString(true, true, true, S.net === 'testnet');
+  const row = (k, v) => `<div><span>${k}</span><span>${v}</span></div>`;
+  app.innerHTML = `<div class="view">${tronHeader('О токене')}
+    <div class="sum">${row('Название', esc(j.jetton.name || '—'))}${row('Тикер', esc(j.jetton.symbol || '—'))}${row('Знаков после запятой', Number(j.jetton.decimals ?? 9))}
+      ${row('Проверка', isScamJetton(j) ? SCAM_TAG : j.jetton.verification === 'whitelist' ? 'Проверенный' : 'Не проверен')}<div id="ti-more"></div></div>
+    <button type="button" class="rcv-addr cp" id="b-addr">${esc(addr)}</button>
+    <p class="muted" id="ti-desc"></p></div>`;
+  $('#b-back').onclick = () => render('asset', id);
+  $('#b-addr').onclick = () => copy(addr, 'Адрес скопирован');
+  get(`/v2/jettons/${encodeURIComponent(j.jetton.address)}`).then(m => {
+    const el = $('#ti-more'); if (S.view !== 'tokinfo' || !el) return;
+    const supply = Number(m.total_supply) / 10 ** Number(m.metadata?.decimals ?? 9);
+    el.outerHTML = row('Всего выпущено', fmt(supply, 2)) + row('Держателей', fmt(m.holders_count || 0, 0)) + row('Можно довыпускать', m.mintable ? 'Да' : 'Нет');
+    if (!isScamJetton(j)) $('#ti-desc').textContent = String(m.metadata?.description || '').slice(0, 300);
+  }).catch(() => {});
+};
+V.burn = () => {
+  const d = S.burn, j = d && jettonById(d.id); if (!j || S.watch) return render('home');
+  const a = assets().find(x => x.id === j.jetton.address);
+  app.innerHTML = `<div class="view">${tronHeader('Сжечь токен')}
+    <p class="muted">Сожжённые токены уничтожаются навсегда, вернуть их нельзя.</p>
+    <div class="field sp-dest"><input id="burn-amt" inputmode="decimal" placeholder="Сколько сжечь" autocomplete="off" value="${esc(d.amount)}"><button type="button" id="sp-mine">Всё</button></div>
+    <p class="muted">Баланс: ${esc(exactUnits(a.units, a.decimals))} ${esc(a.symbol)}</p>
+    <button class="btn primary" id="b-next">Дальше</button><div class="err" id="err" role="alert"></div></div>`;
+  $('#b-back').onclick = () => render('asset', d.id);
+  $('#sp-mine').onclick = () => { $('#burn-amt').value = exactUnits(a.units, a.decimals); };
+  $('#b-next').onclick = () => {
+    const v = $('#burn-amt').value.trim().replace(',', '.');
+    const bad = !/^\d+(\.\d+)?$/.test(v) || (v.split('.')[1] || '').length > a.decimals;
+    const units = bad ? null : toUnits(v, a.decimals);
+    if (bad || units.isZero()) return void ($('#err').textContent = 'Проверь сумму');
+    if (units.gt(new TW.utils.BN(String(a.units)))) return void ($('#err').textContent = 'Столько токенов нет');
+    if (S.balance < +JETTON_GAS) return void ($('#err').textContent = `Для комиссии нужно ${JETTON_GAS} TON`);
+    d.amount = v; render('burnconfirm');
+  };
+};
+/* точная запись баланса из минимальных единиц, без округления */
+function exactUnits(units, dec) {
+  const s = String(units).padStart(dec + 1, '0');
+  return dec ? (s.slice(0, -dec) + '.' + s.slice(-dec)).replace(/\.?0+$/, '') : s;
+}
+function buildBurn(d, secretKey, seqno) {
+  const a = assets().find(x => x.id === d.asset);
+  const body = new TW.boc.Cell();
+  body.bits.writeUint(0x595f07bc, 32);               // jetton burn
+  body.bits.writeUint(0, 64);                        // query_id
+  body.bits.writeCoins(toUnits(d.amount, a.decimals));
+  body.bits.writeAddress(S.addrObj);                 // сдача газа возвращается мне
+  body.bits.writeBit(0);                             // без custom_payload
+  // только свой жетон-кошелёк: никаких «сжигающих» адресов
+  const jw = new TW.utils.Address(a.wallet).toString(true, true, true, S.net === 'testnet');
+  return S.wallet.methods.transfer({ secretKey, toAddress: jw, amount: TW.utils.toNano(JETTON_GAS), seqno, payload: body, sendMode: 3 }).getQuery();
+}
+const isBurnOf = (act, asset) => act.type === 'JettonBurn' && String(act.JettonBurn?.jetton?.address).toLowerCase() === String(asset).toLowerCase();
+const traceFailed = t => !!t && (t.transaction?.success === false || (t.children || []).some(traceFailed));
+/* пробный прогон без подписи: поддерживает ли контракт сжигание и сколько это стоит */
+async function burnCheck(d) {
+  const q = await buildBurn(d, null, await getSeqno());
+  const boc = TW.utils.bytesToBase64(await q.toBoc(false));
+  const r = await fetchRetry(api() + '/v2/wallet/emulate', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ boc, params: [{ address: S.raw, balance: Math.round(Math.max(S.balance, 1) * 1e9) }] }) });
+  if (!r.ok) throw new Error('Не получилось проверить контракт, попробуй позже');
+  const j = await r.json();
+  const ok = !traceFailed(j.trace) && (j.event?.actions || []).some(x => isBurnOf(x, d.asset) && x.status === 'ok');
+  if (!ok) throw new Error('Этот токен не даёт себя сжечь: контракт отклоняет операцию. Ничего не отправлено.');
+  return Math.max(0, -Number(j.event?.extra || 0)) / 1e9;
+}
+/* привязанный Telegram подтверждает сжигание настоящих токенов; скам жжётся без него */
+const burnNeedsTg = j => !isScamJetton(j) && !!(TG_INIT || spaySession());
+async function burnAskTg(symbol, amount, alive) {
+  const x = await spayApi('burn_ask', { symbol, amount });
+  for (let i = 0; i < 100 && alive(); i++) {
+    await new Promise(res => setTimeout(res, 3000));
+    const r = await spayApi('burn_poll', { id: x.id });
+    if (r.state === 'ok') return true;
+    if (r.state === 'no') throw new Error('Сжигание отменено в Telegram');
+  }
+  if (!alive()) return false;
+  throw new Error('Нет подтверждения в Telegram, начни заново');
+}
+V.burnconfirm = () => {
+  const d = S.burn, j = d && jettonById(d.id); if (!j || !d.amount) return render('home');
+  const a = assets().find(x => x.id === j.jetton.address), tg = burnNeedsTg(j);
+  const draft = { kind: 'burn', asset: a.id, symbol: a.symbol, amount: d.amount };
+  const row = (k, v) => `<div><span>${k}</span><span>${v}</span></div>`;
+  app.innerHTML = `<div class="view">${tronHeader('Подтверждение')}
+    <div class="sum">${row('Токен', esc(a.name || a.symbol))}${row('Баланс', `${esc(exactUnits(a.units, a.decimals))} ${esc(a.symbol)}`)}
+      ${row('Будет сожжено', `<b>${esc(d.amount)} ${esc(a.symbol)}</b>`)}${row('Комиссия сети', '<span id="fee">считаю…</span>')}</div>
+    <p class="muted">Это навсегда. ${tg ? 'Потом подтверди в боте и введи ПИН-код.' : 'Потом введи ПИН-код.'}</p>
+    <button class="btn danger" id="b-go" disabled>Сжечь</button><div class="err" id="err" role="alert"></div></div>`;
+  const view = app.firstElementChild, alive = () => view.isConnected;
+  $('#b-back').onclick = () => render('burn');
+  burnCheck(draft).then(fee => {
+    if (!alive()) return;
+    $('#fee').textContent = `≈ ${fmt(fee, 4)} TON`; $('#b-go').disabled = false;
+  }).catch(e => { if (alive()) { $('#fee').textContent = '—'; $('#err').textContent = e.message || String(e); } });
+  $('#b-go').onclick = async () => {
+    const btn = $('#b-go'); if (btn.disabled) return;
+    btn.disabled = true; $('#err').textContent = '';
+    try {
+      if (tg) {
+        $('#err').textContent = 'Жду кнопку в чате с ботом…';
+        if (!await burnAskTg(a.symbol, d.amount, alive)) return;
+      }
+    } catch (e) { if (alive()) { $('#err').textContent = e.message || String(e); btn.disabled = false; } return; }
+    let used = false;
+    pinPad({ title: 'Введи ПИН-код', sub: `Сжечь ${d.amount} ${a.symbol}`, back: () => render('burnconfirm'),
+      check: async pin => {
+        let kp;
+        try { const words = await decryptWords(pin); kp = await MN.mnemonicToKeyPair(words); words.fill(''); } catch (e) { return false; }
+        if (!used) { used = true; burnNow(draft, kp.secretKey); }
+        return true;
+      } });
+  };
+};
+async function burnNow(d, secretKey) {
+  if (S.burning) { secretKey.fill(0); return; }          // повторная отправка невозможна, пока идёт первая
+  S.burning = true;
+  app.innerHTML = `<div class="view status"><div class="spin"></div><h2>Сжигаю…</h2><p class="muted">Жду подтверждения сети, не отправляй повторно</p></div>`;
+  const finish = (state, title, text) => {
+    S.burning = false; S.burn = null;
+    app.innerHTML = `<div class="view status"><div class="big ${state === 'ok' ? 'ok-state' : state === 'fail' ? 'fail' : ''}">${ic(state === 'ok' ? 'check' : state === 'fail' ? 'x' : 'clock', 36)}</div>
+      <h2>${title}</h2><p class="muted">${esc(text)}</p><button class="btn primary" id="b-home">Готово</button></div>`;
+    $('#b-home').onclick = () => { S.tab = 'history'; render('home'); refresh(); };
+    refresh(); setTimeout(refresh, 12000);
+  };
+  let sent = false;
+  try {
+    const events = () => get(`/v2/accounts/${encodeURIComponent(S.raw)}/events?limit=20`).then(r => r.events || []);
+    const seen = new Set((await events()).map(e => e.event_id));
+    const cell = await buildBurn(d, secretKey, await getSeqno());
+    secretKey.fill(0);
+    const boc = TW.utils.bytesToBase64(await cell.toBoc(false));
+    sent = true;   // дальше сеть могла получить сообщение даже при ошибке связи
+    const r = await fetchRetry(api() + '/v2/blockchain/message', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ boc }) });
+    if (!r.ok) { sent = false; throw new Error('Сеть отклонила операцию (' + r.status + ')'); }
+    for (let i = 0; i < 30; i++) {
+      await new Promise(res => setTimeout(res, S.burnPoll || 3000));
+      let list; try { list = await events(); } catch (e) { continue; }
+      for (const e of list) {
+        if (seen.has(e.event_id) || e.in_progress) continue;
+        const act = (e.actions || []).find(x => isBurnOf(x, d.asset));
+        if (act?.status === 'ok') { chime('ok'); return finish('ok', 'Сожжено', `${d.amount} ${d.symbol} уничтожены`); }
+        if (act) return finish('fail', 'Не сожжено', 'Контракт отклонил сжигание. Токены остались на месте, списана только комиссия.');
+      }
+    }
+    finish('wait', 'Пока не подтверждено', 'Сеть не показала сжигание. Проверь историю и баланс, прежде чем пробовать снова.');
+  } catch (e) {
+    secretKey.fill(0);
+    if (sent) finish('wait', 'Пока не подтверждено', 'Связь прервалась. Проверь историю и баланс, прежде чем пробовать снова.');
+    else finish('fail', 'Не получилось', e.message || String(e));
+  }
+}
+
 V.asset = id => {
   id = String(id || 'TON'); S.assetId = id;
   const isTon = id === 'TON', isMkt = id.startsWith('mkt:');
@@ -3169,7 +3342,7 @@ V.asset = id => {
     : e => String(e.actions?.[0]?.JettonTransfer?.jetton?.address || '').toLowerCase() === raw;
   const cg = isTon ? CG_ID.TON : mkt ? mkt.id : pop?.symbol === 'USD₮' ? CG_ID.USDT : '';
   const tile = (id, icon, text, off) => `<button class="tile" id="${id}"${off ? ' disabled' : ''}>${ic(icon, 20)}<span>${text}</span></button>`;
-  app.innerHTML = `<div class="view coin2">${tronHeader(isTon ? 'Gram' : name)}
+  app.innerHTML = `<div class="view coin2">${j ? tronHeader(name).replace('<span></span>', '<button class="round" id="a-menu" type="button" aria-label="Ещё">⋯</button>') : tronHeader(isTon ? 'Gram' : name)}
     <p class="coin-net${isMkt ? '' : ' net-ton'}">${isMkt ? esc(symbol) : ''}</p>
     <div class="ico coin-ico">${logo}</div>
     ${cg ? '<div id="pchart"></div>' : price ? `<p class="coin-price">$${fmt(price, price < 0.01 ? 6 : price < 1 ? 4 : 2)}${chg}</p>` : ''}
@@ -3187,6 +3360,7 @@ V.asset = id => {
     ${coinLinks(cg)}
   </div>`;
   $('#b-back').onclick = () => render('home');
+  { const m = $('#a-menu'); if (m) m.onclick = () => tokenMenu(j.jetton.address); }
   priceChart($('#pchart'), cg);
   coinOverview($('#coin-info'), cg);
   { const sw = $('#a-swap'); if (sw) { sw.onclick = () => { S.swap = isTon ? { from: 'TON', to: POPULAR[0].id, amount: '', slip: 0.01 } : null; render('swap'); }; $('#a-addr').onclick = () => copy(S.addr, 'Адрес скопирован'); } }
@@ -4681,7 +4855,7 @@ if (!TW || !MN || !window.crypto?.subtle) {
   app.innerHTML = '<div class="view"><h2>Не удалось загрузить кошелёк</h2><p class="muted">Обнови страницу. Если не помогает, открой сайт в Chrome, Safari или Firefox по адресу https://…</p></div>';
   return;
 }
-if (location.hostname === 'localhost') window.__vxw = { S, refresh, render, makeWallet, buildTransfer, stonSimulate, swapTokens, saveWalletRecord, decodeQR, getSeqno, estimateFee, readWallets, switchWallet, tcParse, tcSessions, tcBuild, emulateBocFee };
+if (location.hostname === 'localhost') window.__vxw = { S, refresh, render, makeWallet, buildTransfer, stonSimulate, swapTokens, saveWalletRecord, decodeQR, burnCheck, burnNow, buildBurn, burnNeedsTg, actInfo, exactUnits, getSeqno, estimateFee, readWallets, switchWallet, tcParse, tcSessions, tcBuild, emulateBocFee };
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 const st0 = loadStore();
 const tcBoot = tcFromUrl();            // запрос подключения из универсальной ссылки (например, Fragment)
