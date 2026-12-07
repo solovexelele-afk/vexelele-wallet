@@ -41,6 +41,7 @@ const APP_VER = '2.2';
 function lang() { try { const l = localStorage.getItem('vxw-lang'); if (l === 'ru' || l === 'en') return l; } catch (e) {} return (navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en'; }
 function numLocale() { return lang() === 'en' ? 'en-US' : 'ru'; }
 const I18N = {
+  "Мой": "Mine",
   "Обзор": "Overview",
   "Капитализация": "Market cap",
   "Общее предложение": "Total supply",
@@ -288,7 +289,6 @@ const I18N = {
   'Запросить сумму в TON (необязательно)': 'Request an amount in TON (optional)'
 };
 const I18N_RULES = [
-  [/^На мой кошелёк · (.+)$/, m => `To my wallet · ${m[1]}`],
   [/^«(.+)» на этом устройстве$/, m => `“${m[1]}” on this device`],
   [/^Профиль: (.+)$/, m => `Profile: ${m[1]}`],
   [/^Имя (\.\S+)$/, m => `${m[1]} name`],
@@ -2500,7 +2500,7 @@ function spayProject(id) {
   }
   function withdraw() {
     sub('Вывести', `<p class="muted">Доступно ${esc(p.available)} GRAM. От ${esc(p.min)} GRAM, комиссия сервиса ${p.percent}% и сети ${esc(p.gas)} GRAM.</p>
-      ${spayField('sp-dest', 'Адрес получателя')}${S.addr && !S.watch ? `<button class="btn" id="sp-mine">На мой кошелёк · ${esc(short(S.addr))}</button>` : ''}${spayField('sp-sum', 'Сумма или «все»', 'inputmode="decimal"')}<button class="btn primary" id="sp-quote">Дальше</button>`);
+      <div class="field sp-dest"><input id="sp-dest" placeholder="Адрес получателя" autocomplete="off" autocapitalize="off" spellcheck="false">${S.addr && !S.watch ? '<button type="button" id="sp-mine">Мой</button>' : ''}</div>${spayField('sp-sum', 'Сумма или «все»', 'inputmode="decimal"')}<button class="btn primary" id="sp-quote">Дальше</button>`);
     on('#sp-mine', () => { $('#sp-dest').value = S.addr; });
     on('#sp-quote', b => spayRun(b, 'quote', { id, dest: val('#sp-dest'), amount: val('#sp-sum') }, q => {
       spayShell('Проверь вывод', `<div class="sum">${spayRow('Адрес', esc(q.dest))}${spayRow('Сумма вывода', esc(q.amount) + ' GRAM')}${spayRow(`Комиссия сервиса ${p.percent}%`, esc(q.fee) + ' GRAM')}${spayRow('Комиссия сети', esc(q.gas) + ' GRAM')}${spayRow('Придёт', `<b>${esc(q.receive)} GRAM</b>`)}</div>
