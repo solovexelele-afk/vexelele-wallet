@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src https://tonapi.io https://api.trongrid.io https://solana-rpc.publicnode.com https://bsc-rpc.publicnode.com https://ethereum-rpc.publicnode.com https://api.blockcypher.com https://litecoinspace.org https://mempool.space https://api.tronstack.io https://testnet.tonapi.io https://eth.blockscout.com https://api.coingecko.com https://api.ston.fi https://li.quest https://bridge.tonapi.io https://walletbot.me https://tonconnectbridge.mytonwallet.org https://starlify-bot.onrender.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https: data: blob:; connect-src https://tonapi.io https://api.trongrid.io https://solana-rpc.publicnode.com https://bsc-rpc.publicnode.com https://ethereum-rpc.publicnode.com https://api.blockcypher.com https://litecoinspace.org https://mempool.space https://api.tronstack.io https://testnet.tonapi.io https://eth.blockscout.com https://api.coingecko.com https://data-api.binance.vision https://api.ston.fi https://li.quest https://bridge.tonapi.io https://walletbot.me https://tonconnectbridge.mytonwallet.org https://starlify-bot.onrender.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#141415">
 <link rel="manifest" href="manifest.json">
@@ -652,6 +652,14 @@
   @keyframes slbk{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
   html body.nav .view{animation:slin .28s cubic-bezier(.22,.8,.3,1)!important}
   html body.nav.navb .view{animation:slbk .28s cubic-bezier(.22,.8,.3,1)!important}
+  /* у экранов с нижней панелью двигается только содержимое: сдвиг всего экрана уносил панель (position:fixed) за низ */
+  .tg-acc{display:flex;flex-direction:column;align-items:center;gap:4px;margin:4px 0 18px;text-align:center}
+.tg-acc b{font-size:20px}.tg-acc small{color:var(--muted);font-size:14px}
+.tg-ava{width:84px;height:84px;border-radius:50%;background:#2aabee;color:#fff;display:grid;place-items:center;font-weight:700;font-size:34px;flex:none;margin-bottom:8px}
+html body .view .setting.pcard>span.tg-ava.sm{flex:0 0 40px!important;width:40px;height:40px;font-size:17px;margin:0;display:grid}
+html body.nav .view.has-dock{animation:none!important}
+  html body.nav .view.has-dock>:not(.dock){animation:slin .28s cubic-bezier(.22,.8,.3,1)}
+  html body.nav.navb .view.has-dock>:not(.dock){animation:slbk .28s cubic-bezier(.22,.8,.3,1)}
   .btn,.act,.item.tap,.hero-ico{transition:transform .12s ease,opacity .12s ease}
   .btn:active,.act:active,.item.tap:active,.hero-ico:active{transform:scale(.96);opacity:.85}
   @media (prefers-reduced-motion:reduce){html body.nav .view{animation:none!important}}

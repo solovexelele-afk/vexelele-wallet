@@ -335,9 +335,25 @@ const I18N = {
   'только что': 'just now', 'UQ… или EQ…': 'UQ… or EQ…', 'UQ…, EQ… или имя.ton': 'UQ…, EQ… or name.ton', 'например 5': 'e.g. 5', 'Например, Биржа': 'e.g. Exchange',
   'Наведи камеру на QR-код адреса или счёта к оплате': 'Point the camera at an address or payment QR code', 'Имя .ton не найдено': '.ton name not found',
   'Имя .ton': '.ton name', 'Имя скопировано': 'Name copied',
-  'Запросить сумму в TON (необязательно)': 'Request an amount in TON (optional)'
+  'Запросить сумму в TON (необязательно)': 'Request an amount in TON (optional)',
+  'Все сети': 'All networks',
+  'Адреса': 'Addresses',
+  'Подключить Telegram': 'Connect Telegram',
+  'Профиль, подтверждения в боте и Starlify Pay': 'Profile, confirmations in the bot and Starlify Pay',
+  'Telegram подключён': 'Telegram connected',
+  'Статус': 'Status',
+  'Кошелёк открыт в Telegram': 'Wallet is open in Telegram',
+  'Подключено': 'Connected',
+  'Кошельков в боте': 'Wallets in the bot',
+  'Отключить Telegram': 'Disconnect Telegram',
+  'Через бота подтверждаются сжигание токенов и вывод из Starlify Pay. Секретная фраза и ключи остаются только на устройстве.': 'Token burns and Starlify Pay withdrawals are confirmed in the bot. Your secret phrase and keys stay on this device.',
+  'Подключи Telegram: аккаунт появится в настройках, важные действия будешь подтверждать в боте, заработает Starlify Pay. Секретная фраза и ключи никуда не передаются.': 'Connect Telegram: the account appears in settings, you confirm important actions in the bot and Starlify Pay starts working. Your secret phrase and keys are never sent anywhere.',
+  'Подключи приложение к боту, чтобы видеть свой профиль и проекты. Секретная фраза и ключи никуда не передаются.': 'Connect the app to the bot to see your profile and projects. Your secret phrase and keys are never sent anywhere.',
+  'Открыть в Tronscan': 'Open in Tronscan',
+  'Открыть бота': 'Open the bot'
 };
 const I18N_RULES = [
+  [/^Всего в (\d+) (?:сети|сетях)$/, m => `Total across ${m[1]} network${m[1] === '1' ? '' : 's'}`],
   [/^Минимум (.+) · комиссии ≈ (\$[^ ]+)(.*)$/, m => `Minimum ${m[1]} · fees ≈ ${m[2]}${m[3].replace(' мин', ' min')}`],
   [/^Для комиссии нужно (.+)$/, m => `You need ${m[1]} for the fee`],
   [/^(.+) уничтожены$/, m => `${m[1]} destroyed`],
@@ -1507,9 +1523,6 @@ function renderHome() {
   const own = main ? (S.nfts || []).map((n, i) => [n, i]).filter(([n]) => !isScamNft(n) && nftImg(n)).slice(0, matchMedia('(min-width:960px)').matches ? 60 : 6) : [];
   const top = (id, icon, name) => `<button type="button" class="t-ico" id="${id}" aria-label="${name}">${ic(icon, 26)}</button>`;
   app.innerHTML = `<div class="view mono${main ? '' : ' sub'}">
-    <div class="m-top">
-      <button class="wsw" id="b-wsw">${walletAvatar(loadStore(), 32)}<span>${esc(walletName())}</span>${ic('chevDown', 16)}</button>
-    </div>
     <div class="hero">
       <span class="hero-ico l">${top('b-link', 'scan', 'Подключить сайт')}</span><span class="hero-ico r">${top('b-ref', 'refresh', 'Обновить')}</span>
       <div class="balance">
@@ -1535,7 +1548,6 @@ function renderHome() {
   $('#b-send').onclick = () => { S.draft = null; S.pickKeep = null; render('sendpick'); };
   $('#b-recv').onclick = () => render('receive');
   $('#b-swap').onclick = () => { S.swap = null; render('swap'); };
-  $('#b-wsw').onclick = () => render('wallets');
   $('#b-hide').onclick = () => { S.hide = !S.hide; try { localStorage.setItem('vxw-hide', S.hide ? '1' : '0'); } catch (e) {} renderHome(); };
   $('#b-ref').onclick = async e => { e.currentTarget.classList.add('spinning'); await refresh(); };
   app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { S.tab = b.dataset.t; renderHome(); scrollTo(0, 0); });
@@ -1558,7 +1570,7 @@ function renderHome() {
   app.querySelectorAll('.item.tap').forEach(el => el.onclick = () => {
     if (el._lp) { el._lp = 0; return; }
     if (el.dataset.usdt) return render('usdt');
-    if (el.dataset.tron) return render('tron');
+    if (el.dataset.tron) return render(el.dataset.tron === 'TRX' ? 'trxcoin' : 'usdt');
     if (el.dataset.chn) return render('chncoin', el.dataset.chn);
     S.draft = null;
     render('asset', el.dataset.asset);
@@ -1707,18 +1719,30 @@ function usdtNets() {
   return out.filter(x => !off.includes(x.key));
 }
 V.usdt = () => {
-  const nets = usdtNets();
-  app.innerHTML = `<div class="view pickset">${tronHeader('USDT')}
-    <div class="rcv-actions"><button class="btn primary" id="u-recv">${ic('down', 18)}<span>Получить</span></button><button class="btn" id="u-send">${ic('up', 18)}<span>Отправить</span></button></div>
-    <h3 class="coin-h">Баланс по сетям</h3>
-    <div class="coin-card">${nets.map((n, i) => `<button type="button" class="coin-line pick" data-n="${i}"><span><b>${esc(n.name)}</b></span><b>${hid(fmtAmt(n.bal))}</b></button>`).join('')}</div></div>`;
+  const nets = usdtNets(), total = nets.reduce((a, n) => a + n.bal, 0);
+  const tile = (tid, icon, text) => `<button type="button" class="tile" id="${tid}">${ic(icon, 20)}<span>${text}</span></button>`;
+  app.innerHTML = `<div class="view coin2">${tronHeader('USDT')}
+    <p class="coin-net">Все сети</p>
+    <div class="ico coin-ico">${USDT_LOGO}</div>
+    <div id="pchart"></div>
+    <h3 class="coin-h">Ваш баланс</h3>
+    <div class="coin-card">
+      <div class="coin-row"><div class="ico">${USDT_LOGO}</div><div><b class="coin-bal">${hid(fmtAmt(total))} <span>USDT</span></b><small>Всего в ${nets.length} ${nets.length === 1 ? 'сети' : 'сетях'}</small></div></div>
+      ${nets.map((n, i) => `<button type="button" class="coin-row" data-n="${i}"><div class="ico">${(CH_NET[n.net] || CH_NET.ton).logo()}</div><div><b>${hid(fmtAmt(n.bal))} USDT</b><small>${esc(n.name)}</small></div></button>`).join('')}
+    </div>
+    <div class="tiles three">${tile('u-send', 'up', 'Отправить')}${tile('u-recv', 'down', 'Получить')}${tile('u-nets', 'copy', 'Адреса')}</div>
+    <div id="coin-info"></div>
+    ${coinLinks('tether')}</div>`;
   $('#b-back').onclick = () => renderHome();
-  $('#u-recv').onclick = () => render('rcvnet', 'USDT');
+  $('#u-recv').onclick = $('#u-nets').onclick = () => render('rcvnet', 'USDT');
   $('#u-send').onclick = () => render('sendpick', 'USDT');
   app.querySelectorAll('[data-n]').forEach(el => el.onclick = () => {
     const n = nets[+el.dataset.n];
     if (n.net === 'ton') render('asset', POPULAR[0].id); else if (n.net === 'trc') render('tron'); else render('chncoin', n.id);
   });
+  priceChart($('#pchart'), 'tether');
+  coinOverview($('#coin-info'), 'tether');
+  coinColumns();
 };
 const getRowHidden = () => { try { const p = JSON.parse(localStorage.getItem('vxw-hidden')); return Array.isArray(p) ? p : []; } catch (e) { return []; } };
 function tokensHtml(all) {
@@ -2446,10 +2470,33 @@ async function spayApi(action, body) {
   return j;
 }
 const spaySession = () => { try { return localStorage.getItem('vxw-spay-sess') || ''; } catch (e) { return ''; } };
-const setSpaySession = t => { try { t ? localStorage.setItem('vxw-spay-sess', t) : localStorage.removeItem('vxw-spay-sess'); } catch (e) {} };
+const setSpaySession = t => { try { t ? localStorage.setItem('vxw-spay-sess', t) : (localStorage.removeItem('vxw-spay-sess'), localStorage.removeItem('vxw-tg-prof')); } catch (e) {} };
+/* аккаунт Telegram, к которому подключено приложение (для настроек, без запроса к серверу) */
+const tgProfile = () => { try { return JSON.parse(localStorage.getItem('vxw-tg-prof')) || null; } catch (e) { return null; } };
+V.tg = () => {
+  const back = () => render('settings');
+  if (!TG_INIT && !spaySession()) return spayConnect(back, 'tg', 'Telegram', 'Подключи Telegram: аккаунт появится в настройках, важные действия будешь подтверждать в боте, заработает Starlify Pay.');
+  const draw = p => {
+    const name = p?.name || 'Telegram', user = p?.username ? '@' + p.username : '';
+    spayShell('Telegram', `<div class="tg-acc"><span class="tg-ava">${esc((name[0] || '?').toUpperCase())}</span><b>${esc(name)}</b>${user ? `<small>${esc(user)}</small>` : ''}</div>
+      <div class="list group">
+        <div class="setting"><span>Статус</span><span class="setting-val">${TG_INIT ? 'Кошелёк открыт в Telegram' : 'Подключено'}</span></div>
+        ${p ? `<div class="setting"><span>Кошельков в боте</span><span class="setting-val">${(p.addresses || []).length}</span></div>` : ''}
+        <a class="setting" href="https://t.me/StarlifyWalletBot" target="_blank" rel="noopener"><span>Открыть бота</span>${ic('ext', 16)}</a>
+      </div>
+      <p class="muted">Через бота подтверждаются сжигание токенов и вывод из Starlify Pay. Секретная фраза и ключи остаются только на устройстве.</p>
+      ${TG_INIT ? '' : '<button class="btn" id="tg-off">Отключить Telegram</button>'}`, back);
+    const off = $('#tg-off'); if (off) off.onclick = () => { spayApi('logout', {}).catch(() => {}); setSpaySession(''); S.spay = null; render('settings'); };
+  };
+  draw(tgProfile());
+  spayApi('profile', {}).then(p => {
+    try { localStorage.setItem('vxw-tg-prof', JSON.stringify({ name: p.name, username: p.username, addresses: p.addresses })); } catch (e) {}
+    if (S.view === 'tg') draw(p);
+  }).catch(e => { const el = $('#sp-err'); if (el && S.view === 'tg') el.textContent = e.message; });
+};
 /* подключение приложения: код на экране, подтверждение кнопкой в боте */
-function spayConnect(home) {
-  spayShell('Starlify Pay', `<p class="muted">Подключи приложение к боту, чтобы видеть свой профиль и проекты. Секретная фраза и ключи никуда не передаются.</p>
+function spayConnect(home, next = 'spay', title = 'Starlify Pay', text = 'Подключи приложение к боту, чтобы видеть свой профиль и проекты.') {
+  spayShell(title, `<p class="muted">${text} Секретная фраза и ключи никуда не передаются.</p>
     <button class="btn primary" id="sp-link">Подключить</button><div id="sp-code"></div>`, home);
   $('#sp-link').onclick = async e => {
     const btn = e.currentTarget; btn.disabled = true;
@@ -2468,7 +2515,7 @@ function spayConnect(home) {
       busy = true; clearTimeout(timer);
       try {
         const j = await spayApi('link_poll', { link: x.link, secret: x.secret });
-        if (j.token) { stop(); setSpaySession(j.token); if (box.isConnected) render('spay'); return; }
+        if (j.token) { stop(); setSpaySession(j.token); if (box.isConnected) render(next); return; }
       } catch (err) { if (/устарел/.test(err.message)) { stop(); if (box.isConnected) { box.innerHTML = ''; btn.hidden = false; btn.disabled = false; $('#sp-err').textContent = err.message; } return; } }
       busy = false; timer = setTimeout(wait, 3000);
     };
@@ -2501,7 +2548,7 @@ V.spay = () => {
       ${TG_INIT ? '' : '<p class="muted" id="sp-who"></p><button class="btn" id="sp-off">Отключить приложение</button>'}`, home);
     if (!TG_INIT) {
       $('#sp-off').onclick = () => { spayApi('logout', {}).catch(() => {}); setSpaySession(''); S.spay = null; render('spay'); };
-      spayApi('profile', {}).then(p => { const el = $('#sp-who'); if (el) el.textContent = 'Профиль: ' + [p.name, p.username && '@' + p.username].filter(Boolean).join(' · '); }).catch(() => {});
+      spayApi('profile', {}).then(p => { try { localStorage.setItem('vxw-tg-prof', JSON.stringify({ name: p.name, username: p.username, addresses: p.addresses })); } catch (e) {} const el = $('#sp-who'); if (el) el.textContent = 'Профиль: ' + [p.name, p.username && '@' + p.username].filter(Boolean).join(' · '); }).catch(() => {});
     }
     app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { S.spay = b.dataset.p; render('spay'); });
     $('#sp-new').onclick = e => spayRun(e.target, 'create', { name: $('#sp-name').value }, p => { S.spay = p.id; render('spay'); });
@@ -3129,6 +3176,19 @@ function lockLabel() { const m = lockMin(); return m > 0 ? m + ' мин' : 'Ни
 /* ---------- график цены как в CryptoBot ---------- */
 const CG_ID = { TON: 'the-open-network', BTC: 'bitcoin', LTC: 'litecoin', DOGE: 'dogecoin', ETH: 'ethereum', BNB: 'binancecoin', SOL: 'solana', USDT: 'tether', TRX: 'tron' };
 const CHART_CACHE = {};
+// Binance отдаёт свечи быстро и без лимитов; чего у него нет (USDT, токены), берём у CoinGecko
+const BN_SYM = { bitcoin: 'BTC', ethereum: 'ETH', solana: 'SOL', binancecoin: 'BNB', tron: 'TRX', dogecoin: 'DOGE', litecoin: 'LTC', 'the-open-network': 'GRAM' };
+const BN_IV = { '1': ['15m', 96], '7': ['1h', 168], '30': ['4h', 180], '365': ['1d', 365], max: ['1d', 1000] };
+async function binanceChart(cgId, days) {
+  const sym = BN_SYM[cgId]; if (!sym) return null;
+  const [iv, n] = BN_IV[days] || BN_IV['1'];
+  const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}USDT&interval=${iv}&limit=${n}`);
+  if (!r.ok) return null;
+  const k = await r.json(), now = Date.now();
+  // короткая история (монета недавно на бирже) или старые свечи: пусть рисует CoinGecko
+  if (!Array.isArray(k) || k.length < Math.min(n, 365) * .9 || now - k[k.length - 1][6] > 864e5) return null;
+  return k.map(x => [Math.min(x[6], now), +x[4]]);
+}
 const CHART_RANGES = [['1', '1Д'], ['7', '7Д'], ['30', '1М'], ['365', '1Г'], ['max', 'МАКС']];
 function priceChart(host, cgId) {
   if (!host || !cgId) return;
@@ -3155,34 +3215,42 @@ function priceChart(host, cgId) {
     const move = ev => {
       const b = plot.getBoundingClientRect(), x = Math.min(Math.max((ev.clientX - b.left) / b.width, 0), 1), i = Math.round(x * (p.length - 1));
       pr.textContent = fp(p[i][1]); dtEl.textContent = new Date(p[i][0]).toLocaleString(numLocale(), long);
-      const px = X(i) / W * b.width, py = Y(p[i][1]) / H * b.height;
-      ln.style.cssText = `display:block;left:${px}px`; dot.style.cssText = `display:block;left:${px}px;top:${py}px`;
+      const px = (X(i) / W * 100).toFixed(3), py = (Y(p[i][1]) / H * 100).toFixed(3);
+      ln.style.cssText = `display:block;left:${px}%`; dot.style.cssText = `display:block;left:${px}%;top:${py}%`;
     };
     const end = () => { pr.textContent = fp(last); dtEl.innerHTML = '&nbsp;'; ln.style.display = dot.style.display = 'none'; };
     plot.onpointerdown = ev => { try { plot.setPointerCapture(ev.pointerId); } catch (e) {} move(ev); };
     plot.onpointermove = move; plot.onpointerup = plot.onpointercancel = plot.onpointerleave = end;
   };
   load = async () => {
-    const my = ++seq, key = cgId + days;
-    if (CHART_CACHE[key]) return draw(CHART_CACHE[key]);
-    const plot = host.querySelector('.pc-plot'); if (plot) plot.innerHTML = '<div class="pc-load"></div>';
+    const my = ++seq, key = cgId + days, mem = CHART_CACHE[key];
+    if (mem) draw(mem.p);
+    if (mem && Date.now() - mem.t < 300000) return;
+    // сначала прошлые данные из памяти устройства, потом свежие поверх
+    let old = null; try { old = JSON.parse(localStorage.getItem('vxw-chart-' + key)); } catch (x) {}
+    if (Array.isArray(old)) old = { t: 0, p: old };
+    if (!mem) { if (old?.p?.length > 1) draw(old.p); else { const plot = host.querySelector('.pc-plot'); if (plot) plot.innerHTML = '<div class="pc-load"></div>'; } }
+    let pts = await binanceChart(cgId, days).catch(() => null);
     try {
-      const url = `https://api.coingecko.com/api/v3/coins/${cgId}/market_chart?vs_currency=usd&days=${days === 'max' ? 365 : days}`;
-      let r = null;
-      // бесплатный CoinGecko часто отвечает «слишком много запросов»: ждём и пробуем ещё
-      for (const pause of [0, 2500, 6000]) {
-        if (pause) await new Promise(x => setTimeout(x, pause));
-        if (my !== seq || !host.isConnected) return;
-        r = await fetch(url).catch(() => null);
-        if (r && r.ok) break;
+      if (!pts) {
+        const url = `https://api.coingecko.com/api/v3/coins/${cgId}/market_chart?vs_currency=usd&days=${days === 'max' ? 365 : days}`;
+        let r = null;
+        // бесплатный CoinGecko часто отвечает «слишком много запросов»: ждём и пробуем ещё
+        for (const pause of [0, 2500, 6000]) {
+          if (pause) await new Promise(x => setTimeout(x, pause));
+          if (my !== seq || !host.isConnected) return;
+          r = await fetch(url).catch(() => null);
+          if (r && r.ok) break;
+        }
+        if (!r || !r.ok) throw 0;
+        pts = (await r.json()).prices || [];
       }
-      if (!r || !r.ok) throw 0;
-      const j = await r.json(); CHART_CACHE[key] = j.prices || [];
-      try { localStorage.setItem('vxw-chart-' + key, JSON.stringify(CHART_CACHE[key].filter((_, i, l) => i % Math.max(1, Math.floor(l.length / 150)) === 0 || i === l.length - 1))); } catch (e) {}
-      if (my === seq && host.isConnected) draw(CHART_CACHE[key]);
+      CHART_CACHE[key] = { t: Date.now(), p: pts };
+      try { localStorage.setItem('vxw-chart-' + key, JSON.stringify({ t: Date.now(), p: pts.filter((_, i, l) => i % Math.max(1, Math.floor(l.length / 150)) === 0 || i === l.length - 1) })); } catch (e) {}
+      if (my === seq && host.isConnected) draw(pts);
     } catch (e) {
-      let old = null; try { old = JSON.parse(localStorage.getItem('vxw-chart-' + key)); } catch (x) {}
-      if (my === seq && host.isConnected) { draw(old); if (old) { const d = host.querySelector('.pc-date'); if (d) d.textContent = 'Нет связи: показаны прошлые данные'; } }
+      if (my !== seq || !host.isConnected || mem) return;
+      draw(old?.p); if (old?.p) { const d = host.querySelector('.pc-date'); if (d) d.textContent = 'Нет связи: показаны прошлые данные'; }
     }
   };
   host.querySelectorAll('.pc-tabs button').forEach(b => b.onclick = () => {
@@ -3426,7 +3494,7 @@ V.asset = id => {
   if (isMkt) {
     const m = (S.market?.list || []).find(c => 'mkt:' + c.id === id), sym = String(m?.symbol || '').toUpperCase();
     if (chnAddrs() && chnInfo(sym)) return render('chncoin', sym);
-    if (sym === 'TRX') return render('tron');
+    if (sym === 'TRX') return render(trxAddr() ? 'trxcoin' : 'tron');
   }
   const low = id.toLowerCase();
   const j = !isTon && !isMkt ? S.jettons.find(x => String(x.jetton.address).toLowerCase() === low) : null;
@@ -4088,6 +4156,11 @@ V.settings = () => {
     const line = (id, name, icon) => `<button class="setting" id="${id}"><span>${name}</span><i class="s-ico">${ic(icon, 22)}</i></button>`;
     const link = (id, name, icon, href) => `<a class="setting" id="${id}" href="${href}" target="_blank" rel="noopener"><span>${name}</span><i class="s-ico">${ic(icon, 22)}</i></a>`;
     if (tgu) card(`<button class="setting pcard" id="pg-prof">${tgPhoto(40)}<span class="pc"><b>${esc(tgName)}</b><small>${esc(tgSub)}</small></span>${ic('chev', 16)}</button>`);
+    else {
+      const tp = spaySession() ? tgProfile() || { name: 'Telegram' } : null, nm = tp ? tp.name || 'Telegram' : 'Подключить Telegram';
+      card(`<button class="setting pcard" id="b-tg"><span class="tg-ava sm">${tp ? esc((nm[0] || '?').toUpperCase()) : ic('send', 20)}</span><span class="pc"><b>${esc(nm)}</b><small>${tp ? esc(tp.username ? '@' + tp.username : 'Telegram подключён') : 'Профиль, подтверждения в боте и Starlify Pay'}</small></span>${ic('chev', 16)}</button>`);
+      $('#b-tg').onclick = () => render('tg');
+    }
     card(`<button class="setting pcard" id="b-custom">${walletAvatar(loadStore(), 40)}<span class="pc"><b>${esc(walletName())} <em>${esc(VER_NAME[S.ver] || S.ver || '')}</em></b><small>Кастомизировать</small></span>${ic('chev', 16)}</button>`);
     const g1 = group(['b-phrase']); g1.insertAdjacentHTML('beforeend', line('pg-sec', 'Безопасность', 'shield'));
     const g2 = group([]);
@@ -4365,6 +4438,35 @@ V.tron = () => {
   load();
 };
 
+/* экран монеты TRX: цена, баланс, адрес, отправка и получение */
+V.trxcoin = () => {
+  const addr = trxAddr(); if (!addr || !chnAddrs()) return render('tron');
+  const bal = () => TRXS.ok ? hid(TRX.fmtUnits(TRXS.trx, 6)) : '…';
+  const tile = (tid, icon, text) => `<button type="button" class="tile" id="${tid}">${ic(icon, 20)}<span>${text}</span></button>`;
+  app.innerHTML = `<div class="view coin2">${tronHeader('TRX')}
+    <p class="coin-net">TRON</p>
+    <div class="ico coin-ico">${TRON_LOGO}</div>
+    <div id="pchart"></div>
+    <h3 class="coin-h">Ваш баланс</h3>
+    <div class="coin-card">
+      <div class="coin-row"><div class="ico">${TRON_LOGO}</div><div><b class="coin-bal"><i id="tc-bal">${bal()}</i> <span>TRX</span></b><small>Tron</small></div></div>
+      <button type="button" class="coin-row" id="c-addr"><div class="ico">${ic('copy', 18)}</div><div><b>Адрес</b><small class="coin-addr">${esc(addr)}</small></div></button>
+    </div>
+    <div class="tiles three">${tile('c-send', 'up', 'Отправить')}${tile('c-recv', 'down', 'Получить')}${tile('c-copy', 'copy', 'Адрес')}</div>
+    <h3 class="coin-h">История транзакций</h3>
+    <div id="chist"><a class="btn" href="${CH_SCAN.trc}${esc(addr)}" target="_blank" rel="noopener">Открыть в Tronscan</a></div>
+    <div id="coin-info"></div>
+    ${coinLinks('tron')}</div>`;
+  $('#b-back').onclick = () => render('home');
+  $('#c-addr').onclick = $('#c-copy').onclick = () => copy(addr, 'Адрес скопирован');
+  $('#c-recv').onclick = () => render('tron');
+  $('#c-send').onclick = () => { S.trx = { token: 'TRX', to: '', amount: '', from: 'coin' }; render('trxsend'); };
+  priceChart($('#pchart'), 'tron');
+  coinOverview($('#coin-info'), 'tron');
+  coinColumns();
+  tronLoad().then(() => { const el = $('#tc-bal'); if (el && S.view === 'trxcoin') el.innerHTML = bal(); });
+};
+
 V.trxsend = () => {
   const addr = trxAddr(), d = S.trx || (S.trx = { token: 'USDT', to: '', amount: '' });
   let fee = null, feeErr = '', recipientNew = false, seq = 0;
@@ -4399,7 +4501,7 @@ V.trxsend = () => {
     d.fee = fee; d.amountUnits = amt;
   }
   app.querySelectorAll('[data-tk]').forEach(b => b.onclick = () => { d.token = b.dataset.tk; render('trxsend'); });
-  $('#b-back').onclick = () => render('tron');
+  $('#b-back').onclick = () => render(d.from === 'coin' ? 'trxcoin' : 'tron');
   $('#to').oninput = check; $('#amt').oninput = check;
   mountContacts('trc');
   $('#b-paste').onclick = async () => { try { $('#to').value = (await navigator.clipboard.readText()).trim(); check(); } catch (e) { toast('Нет доступа к буферу'); } };
