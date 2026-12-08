@@ -339,6 +339,7 @@ const I18N = {
   'Все сети': 'All networks',
   'Адреса': 'Addresses',
   'Подключить Telegram': 'Connect Telegram',
+  'Starlify Pay временно не работает до 1 января. Кошелёк работает как обычно.': 'Starlify Pay is temporarily unavailable until January 1. The wallet works as usual.',
   'Профиль, подтверждения в боте и Starlify Pay': 'Profile, confirmations in the bot and Starlify Pay',
   'Telegram подключён': 'Telegram connected',
   'Статус': 'Status',
@@ -2538,6 +2539,8 @@ async function spayRun(button, action, body, done) {
 }
 V.spay = () => {
   const home = () => { S.spay = null; render('settings'); };
+  // пауза, пока сервер бота выключен; с 1 января 2027 снимается сама
+  if (Date.now() < Date.parse('2027-01-01T00:00:00+03:00')) return spayShell('Starlify Pay', '<p class="muted">Starlify Pay временно не работает до 1 января. Кошелёк работает как обычно.</p>', home);
   if (!TG_INIT && !spaySession()) return spayConnect(home);
   if (S.spay) return spayProject(S.spay);
   spayShell('Starlify Pay', '<div class="spin"></div>', home);
